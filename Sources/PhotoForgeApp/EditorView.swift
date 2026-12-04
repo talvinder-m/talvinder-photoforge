@@ -206,8 +206,9 @@ struct EditorView: View {
     private struct DownloadAsk: Identifiable { let name: String; var id: String { name } }
 
     /// Preview re-renders when the edit or the tool (crop is hidden while painting) changes.
-    private var renderKey: String {
-        "\(state.historyIndex)-\(state.current.adjustments.hashValue)-\(state.current.crop.rect)-\(state.current.crop.angle)-\(state.current.crop.flipH)-\(state.current.crop.flipV)-\(state.current.base)-\(state.tool == .remove || state.tool == .background)"
+    private struct RenderKey: Equatable { var snapshot: EditSnapshot; var wholePhoto: Bool }
+    private var renderKey: RenderKey {
+        RenderKey(snapshot: state.current, wholePhoto: state.tool == .remove || state.tool == .background)
     }
 
     // MARK: Canvas
