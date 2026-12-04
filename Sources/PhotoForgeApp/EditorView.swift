@@ -1095,6 +1095,4 @@ struct ModelDownloadSheet: View {
     }
 }
 
-private extension CGSize {
-    func applyingInset(_ d: CGFloat) -> CGSize { CGSize(width: max(1, width - 2 * d), height: max(1, height - 2 * d)) }
-}
+

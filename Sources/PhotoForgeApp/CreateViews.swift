@@ -84,8 +84,13 @@ struct CreateMenu: View {
                 Button { model.createRequest = CreateRequest(kind: k, assetIDs: ids) } label: { Label(k.rawValue, systemImage: k.symbol) }
                     .disabled(ids.count < k.minCount)
             }
+            Divider()
+            Button { model.animateRequest = AnimateRequest(kind: .motion, assetIDs: Array(ids.prefix(1))) } label: { Label("3D Motion", systemImage: "cube.transparent") }
+            Button { model.animateRequest = AnimateRequest(kind: .living, assetIDs: Array(ids.prefix(1))) } label: { Label("Living Photo", systemImage: "water.waves") }
+            Button { model.animateRequest = AnimateRequest(kind: .morph, assetIDs: ids) } label: { Label("Morph", systemImage: "arrow.triangle.merge") }
+                .disabled(ids.count < 2)
         } label: { Label("Create", systemImage: "sparkles.rectangle.stack") }
-        .help("Make something new from the selected photos: collage, panorama, HDR, best group shot")
+        .help("Make something new from the selected photos: collage, panorama, HDR, best group shot, morph")
     }
 }
 

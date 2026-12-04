@@ -114,8 +114,18 @@ final class AppModel {
         colorizerCache = c
         return c
     }
+    @ObservationIgnored private var depthCache: DepthEstimator?
+    /// Depth for 3D motion (model must be installed).
+    func depthEstimator() throws -> DepthEstimator {
+        if let d = depthCache { return d }
+        let d = try DepthEstimator(compiledModelURL: models.url("DepthAnything"), computeUnits: Inpainter.defaultComputeUnits)
+        depthCache = d
+        return d
+    }
     /// Panorama, HDR, group shot, collage… (opened from the grid).
     var createRequest: CreateRequest?
+    /// 3D motion, living photo, morph (opened from the grid).
+    var animateRequest: AnimateRequest?
     let superRes = SuperResolution(modelsDirectory: Bundle.main.resourceURL?.appendingPathComponent("Models"),
                                    computeUnits: MachineProfile.detect().mlComputeUnits)
 

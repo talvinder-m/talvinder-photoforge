@@ -43,14 +43,14 @@ public enum MergeTools {
     /// Applies a homography (CI coordinates) to an image.
     public static func warp(_ image: CIImage, _ H: simd_float3x3) -> CIImage {
         let e = image.extent
-        func map(_ x: CGFloat, _ y: CGFloat) -> CIVector {
+        func map(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
             let v = H * SIMD3<Float>(Float(x), Float(y), 1)
-            return CIVector(x: CGFloat(v.x / v.z), y: CGFloat(v.y / v.z))
+            return CGPoint(x: CGFloat(v.x / v.z), y: CGFloat(v.y / v.z))
         }
         let f = CIFilter.perspectiveTransform()
         f.inputImage = image
-        f.topLeft = map(e.minX, e.maxY).cgPoint; f.topRight = map(e.maxX, e.maxY).cgPoint
-        f.bottomLeft = map(e.minX, e.minY).cgPoint; f.bottomRight = map(e.maxX, e.minY).cgPoint
+        f.topLeft = map(e.minX, e.maxY); f.topRight = map(e.maxX, e.maxY)
+        f.bottomLeft = map(e.minX, e.minY); f.bottomRight = map(e.maxX, e.minY)
         return f.outputImage ?? image
     }
 

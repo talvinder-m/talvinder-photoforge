@@ -288,6 +288,7 @@ struct PhotoGridView: View {
         .sheet(item: $tagRequest) { r in TagSheet(request: r).environment(model) }
         .sheet(item: $batchRequest) { r in BatchEditSheet(request: r).environment(model) }
         .sheet(item: Binding(get: { model.createRequest }, set: { model.createRequest = $0 })) { r in CreateSheet(request: r).environment(model) }
+        .sheet(item: Binding(get: { model.animateRequest }, set: { model.animateRequest = $0 })) { r in AnimateSheet(request: r).environment(model) }
         .inspector(isPresented: $showPreview) {
             PreviewPane(asset: sel.focused)
                 .inspectorColumnWidth(min: 260, ideal: 340, max: 620)
@@ -318,7 +319,7 @@ struct PhotoGridView: View {
                         .help("Put the selected items in an album")
                     Button { batchRequest = BatchRequest(assetIDs: ids) } label: { Label("Edit Selected", systemImage: "wand.and.stars") }
                         .help("Apply edits to all the selected photos: enhance, background, shape and size")
-                    if ids.count > 1 && filter != .sensitive { CreateMenu(ids: ids) }
+                    if filter != .sensitive { CreateMenu(ids: ids) }
                     Button { tagRequest = TagRequest(assetIDs: ids) } label: { Label("Tag", systemImage: "tag") }
                         .help("Tag the selected items")
                     if filter == .sensitive {
@@ -532,6 +533,13 @@ struct GridCell: View {
         }
         Divider()
         Button("Play Slideshow from Here") { actions.slideshowFrom(row) }
+        if !row.isVideo && actions.filter != .sensitive {
+            Menu("Animate") {
+                Button("3D Motion…") { model.animateRequest = AnimateRequest(kind: .motion, assetIDs: [row.id]) }
+                Button("Living Photo…") { model.animateRequest = AnimateRequest(kind: .living, assetIDs: [row.id]) }
+                Button("Morph…") { model.animateRequest = AnimateRequest(kind: .morph, assetIDs: ids) }.disabled(ids.count < 2)
+            }
+        }
         if ids.count > 1 && actions.filter != .sensitive {
             Menu("Create") {
                 ForEach(CreateKind.allCases) { k in

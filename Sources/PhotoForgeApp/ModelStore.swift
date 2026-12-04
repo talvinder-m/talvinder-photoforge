@@ -39,11 +39,12 @@ final class ModelStore {
     }
 
     /// Models the app knows how to use, best first.
-    static let known = ["LaMaInpaint", "MIGANInpaint", "GFPGANFace", "Colorize"]
+    static let known = ["LaMaInpaint", "MIGANInpaint", "GFPGANFace", "Colorize", "DepthAnything"]
     static let titles = ["LaMaInpaint": "Object removal — best quality (LaMa)",
                          "MIGANInpaint": "Object removal — fast (MI-GAN)",
                          "GFPGANFace": "Face restoration (GFPGAN)",
-                         "Colorize": "Colourise black-and-white photos"]
+                         "Colorize": "Colourise black-and-white photos",
+                         "DepthAnything": "3D motion — depth (Depth Anything V2)"]
 
     func url(_ name: String) -> URL { directory.appendingPathComponent("\(name).mlmodelc") }
     func isInstalled(_ name: String) -> Bool { FileManager.default.fileExists(atPath: url(name).appendingPathComponent("coremldata.bin").path) }

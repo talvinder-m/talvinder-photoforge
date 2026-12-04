@@ -606,7 +606,8 @@ public final class PhotoLibraryService: NSObject, PHPhotoLibraryChangeObserver, 
             let req = PHAssetCreationRequest.forAsset()
             let o = PHAssetResourceCreationOptions()
             o.shouldMoveFile = false
-            req.addResource(with: .photo, fileURL: fileURL, options: o)
+            let isVideo = ["mp4", "mov", "m4v"].contains(fileURL.pathExtension.lowercased())
+            req.addResource(with: isVideo ? .video : .photo, fileURL: fileURL, options: o)
             box.id = req.placeholderForCreatedAsset?.localIdentifier
             if let album, let placeholder = req.placeholderForCreatedAsset {
                 let albumReq = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: album)
