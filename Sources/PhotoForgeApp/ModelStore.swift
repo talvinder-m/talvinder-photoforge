@@ -10,7 +10,7 @@ import PFVision
 @MainActor
 @Observable
 final class ModelStore {
-    static let releaseBase = URL(string: "https://github.com/talvinder-m/talvinder-photoforge/releases/download/models-v1/")!
+    nonisolated static let releaseBase = URL(string: "https://github.com/talvinder-m/talvinder-photoforge/releases/download/models-v1/")!
 
     struct Entry: Codable, Sendable {
         var file: String

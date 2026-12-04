@@ -728,8 +728,10 @@ enum SelfTest {
             Task.detached {
                 do {
                     let m = try await ModelStore.fetchManifest()
+                    print("     manifest: \(m.models.keys.sorted())")
                     guard let e = m.models["MIGANInpaint"] else { throw ModelStore.ModelError.unavailable }
                     try await ModelStore.install("MIGANInpaint", entry: e, into: modelsDir) { _ in }
+                    print("     downloaded and checked (\(e.bytes / 1_048_576) MB)")
                 } catch { err = error }
                 sem.signal()
             }
@@ -752,6 +754,7 @@ enum SelfTest {
             let stroke = Stroke(points: [CGPoint(x: 780.0 / Double(W), y: 620.0 / Double(H))], width: 260.0 / Double(W))
             guard let mask = EditorView.maskImage([stroke], width: W, height: H) else { return false }
             let inp = try Inpainter(compiledModelURL: modelsDir.appendingPathComponent("MIGANInpaint.mlmodelc"), name: "MI-GAN", computeUnits: .cpuAndGPU)
+            print("     model loaded; filling")
             let t1 = Date()
             let out = try inp.inpaint(dirty, mask: mask)
             let secs = Date().timeIntervalSince(t1)
