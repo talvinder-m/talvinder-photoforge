@@ -969,7 +969,9 @@ enum SelfTest {
             ctx.setFillColor(CGColor(red: 0.25, green: 0.55, blue: 0.2, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: W, height: 300))
             let grey = CIImage(cgImage: ctx.makeImage()!).applyingFilter("CIPhotoEffectMono")
             let t = Date()
+            Colorizer.debug = { print("     · \($0)") }
             let out = try col.colorize(grey, saturation: 1, context: rctx)
+            Colorizer.debug = nil
             guard let cg = rctx.createCGImage(out, from: grey.extent) else { return false }
             let sky = pixel(cg, 400, 100), grass = pixel(cg, 400, 500)
             func chroma(_ p: (Double, Double, Double)) -> Double { max(p.0, p.1, p.2) - min(p.0, p.1, p.2) }

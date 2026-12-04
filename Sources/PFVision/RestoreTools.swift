@@ -178,6 +178,8 @@ public final class FaceRestorer: @unchecked Sendable {
 /// Black-and-white → colour: the model predicts colour (a, b in Lab) from brightness (L) at
 /// 256×256; the colour is scaled up and combined with the photo's own full-resolution brightness.
 public final class Colorizer: @unchecked Sendable {
+    /// Diagnostics only (self-test).
+    nonisolated(unsafe) public static var debug: ((String) -> Void)?
     private let model: MLModel
     private let lock = NSLock()
 
@@ -203,6 +205,15 @@ public final class Colorizer: @unchecked Sendable {
         let out = try model.prediction(from: MLDictionaryFeatureProvider(dictionary: ["L": MLFeatureValue(multiArray: L)]))
         lock.unlock()
         guard let ab = out.featureValue(for: "ab")?.multiArrayValue else { throw CocoaError(.coderValueNotFound) }
+        if let d = Self.debug {
+            let ls = (0..<256 * 256).map { lp[$0] }
+            var a0: Float = 1e9, a1: Float = -1e9, b0: Float = 1e9, b1: Float = -1e9
+            for y in stride(from: 0, to: 256, by: 8) { for x in stride(from: 0, to: 256, by: 8) {
+                let a = ab[[0, 0, y, x] as [NSNumber]].floatValue, b = ab[[0, 1, y, x] as [NSNumber]].floatValue
+                a0 = min(a0, a); a1 = max(a1, a); b0 = min(b0, b); b1 = max(b1, b)
+            } }
+            d("L in \(ls.min() ?? 0)…\(ls.max() ?? 0) topDown \(topDown); a \(a0)…\(a1) b \(b0)…\(b1); output shape \(ab.shape)")
+        }
         // a, b back into a float image (same row order as read), scaled to the photo.
         var abPx = [Float](repeating: 0, count: 256 * 256 * 4)
         for y in 0..<256 { for x in 0..<256 {

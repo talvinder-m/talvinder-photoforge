@@ -70,6 +70,27 @@ public final class ImageGenerator: @unchecked Sendable {
                 debugLog?("decode dividing latent by \(sf): corner \(px(g, 10, 10)) grass \(px(g, 256, 450))")
             }
         }
+        // Raw decoder behaviour on several compute units: does the output react to the input at all?
+        if let url = Optional(resourcesDir.appendingPathComponent("VAEDecoder.mlmodelc")) {
+            var rng2: RandomSource = NumPyRandomSource(seed: 7)
+            let noise = MLShapedArray<Float32>(scalars: (0..<(4 * 64 * 64)).map { _ in Float(rng2.nextNormal(mean: 0, stdev: 1)) }, shape: [1, 4, 64, 64])
+            let zeros = MLShapedArray<Float32>(repeating: 0, shape: [1, 4, 64, 64])
+            for (label, units) in [("cpu", MLComputeUnits.cpuOnly), ("gpu", .cpuAndGPU), ("all", .all)] {
+                do {
+                    let c = MLModelConfiguration(); c.computeUnits = units
+                    let m = try MLModel(contentsOf: url, configuration: c)
+                    let name = m.modelDescription.inputDescriptionsByName.keys.first!
+                    let kinds = m.modelDescription.inputDescriptionsByName.values.compactMap { $0.multiArrayConstraint }.map { "\($0.shape) type \($0.dataType.rawValue)" }
+                    var line = "decoder on \(label) [\(kinds.joined(separator: ","))]:"
+                    for (n, arr) in [("zeros", zeros), ("noise", noise), ("our latent", z)] {
+                        let r = try m.prediction(from: MLDictionaryFeatureProvider(dictionary: [name: MLMultiArray(arr)]))
+                        let o = r.featureValue(for: r.featureNames.first!)!.multiArrayValue!
+                        line += " \(n) → \(Self.stats(MLShapedArray<Float32>(converting: o)))  |"
+                    }
+                    debugLog?(line)
+                } catch { debugLog?("decoder on \(label): \(error.localizedDescription)") }
+            }
+        }
         guard let img = try decoder.decode([z], scaleFactor: 0.18215).first else { throw GenError.badInput }
         return img
     }
@@ -79,9 +100,11 @@ public final class ImageGenerator: @unchecked Sendable {
     let encoder: Encoder
     let safety: SafetyChecker
     private let lock = NSLock()
+    private var resourcesDir = URL(fileURLWithPath: "/")
 
     /// `dir` holds TextEncoder/Unet/VAEDecoder/VAEEncoder/SafetyChecker .mlmodelc, merges.txt, vocab.json.
     public init(resourcesAt dir: URL, computeUnits: MLComputeUnits) throws {
+        resourcesDir = dir
         let cfg = MLModelConfiguration(); cfg.computeUnits = computeUnits
         let tok = try BPETokenizer(mergesAt: dir.appendingPathComponent("merges.txt"), vocabularyAt: dir.appendingPathComponent("vocab.json"))
         textEncoder = TextEncoder(tokenizer: tok, modelAt: dir.appendingPathComponent("TextEncoder.mlmodelc"), configuration: cfg)
