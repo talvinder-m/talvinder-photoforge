@@ -5,7 +5,7 @@ name: Downloadable AI models
 on:
   push:
     branches: [main]
-    paths: [tools/convert_*.py, tools/discover_models.py, .github/workflows/models.yml]
+    paths: [tools/convert_*.py, tools/models.json, tools/build_models.py, tools/discover_models.py, .github/workflows/models.yml]
   workflow_dispatch:
 
 permissions:
@@ -27,41 +27,14 @@ jobs:
       - name: Python tools
         run: |
           python -m venv /tmp/mlenv
-          /tmp/mlenv/bin/pip install "numpy<2" "torch==2.4.1" "coremltools==8.1" pillow 2>&1 | tail -2
+          /tmp/mlenv/bin/pip install "numpy<2" "torch==2.4.1" "torchvision==0.19.1" "coremltools==8.1" pillow scikit-image 2>&1 | tail -2
       - name: Discover pre-converted models
         run: |
           python3 tools/discover_models.py apple/coreml-depth-anything-v2-small apple/coreml-stable-diffusion-v1-5-palettized \
             apple/coreml-stable-diffusion-v1-5 apple/coreml-stable-diffusion-2-1-base-palettized \
             coreml-community/coreml-stable-diffusion-v1-5_cn apple/coreml-stable-diffusion-xl-base-ios 2>&1 | tee discover.log
-      - name: Convert inpainting models (LaMa, MI-GAN)
-        run: |
-          mkdir -p build/models dist
-          for kind in migan lama; do
-            /tmp/mlenv/bin/python tools/convert_inpaint.py build/models $kind 2>&1 | tee -a models.log || true
-          done
-      - name: Compile, package and write manifest
-        run: |
-          set -e
-          python3 - <<'PY' | tee -a models.log
-          import hashlib, json, os, subprocess, glob
-          meta = {
-            "MIGANInpaint": {"feature": "remove", "license": "MIT", "source": "Picsart-AI-Research/MI-GAN", "quality": 1},
-            "LaMaInpaint":  {"feature": "remove", "license": "Apache-2.0", "source": "advimman/lama", "quality": 2},
-          }
-          manifest = {"version": 1, "models": {}}
-          for pkg in sorted(glob.glob("build/models/*.mlpackage")):
-              name = os.path.basename(pkg)[:-len(".mlpackage")]
-              subprocess.run(["xcrun", "coremlcompiler", "compile", pkg, "build/compiled"], check=True, capture_output=True)
-              zipname = f"{name}.mlmodelc.zip"
-              subprocess.run(["ditto", "-c", "-k", "--keepParent", f"build/compiled/{name}.mlmodelc", f"dist/{zipname}"], check=True)
-              data = open(f"dist/{zipname}", "rb").read()
-              entry = dict(meta.get(name, {}))
-              entry.update({"file": zipname, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "revision": 1})
-              manifest["models"][name] = entry
-              print("packaged", name, len(data) // 1048576, "MB")
-          json.dump(manifest, open("dist/manifest.json", "w"), indent=2)
-          print(json.dumps(manifest, indent=2))
-          PY
+      - name: Build new or changed models
+        run: python3 tools/build_models.py /tmp/mlenv/bin/python 2>&1 | tee -a models.log
       - name: Publish to the models-v1 release
         env:
           GH_TOKEN: ${{ github.token }}

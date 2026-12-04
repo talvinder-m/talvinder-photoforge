@@ -1,0 +1,6 @@
+{
+  "MIGANInpaint": {"script": "convert_inpaint.py", "arg": "migan", "revision": 1, "feature": "remove", "license": "MIT", "source": "Picsart-AI-Research/MI-GAN"},
+  "LaMaInpaint":  {"script": "convert_inpaint.py", "arg": "lama", "revision": 1, "feature": "remove", "license": "Apache-2.0", "source": "advimman/lama"},
+  "GFPGANFace":   {"script": "convert_restore.py", "arg": "gfpgan", "revision": 1, "feature": "restore", "license": "Apache-2.0", "source": "TencentARC/GFPGAN v1.4"},
+  "Colorize":     {"script": "convert_restore.py", "arg": "colorize", "revision": 1, "feature": "restore", "license": "BSD-2-Clause", "source": "richzhang/colorization (SIGGRAPH'17)"}
+}
