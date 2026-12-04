@@ -130,7 +130,7 @@ public final class DepthEstimator: @unchecked Sendable {
         case kCVPixelFormatType_OneComponent16Half:
             for y in 0..<h {
                 let r = base.advanced(by: y * row).assumingMemoryBound(to: UInt16.self)
-                for x in 0..<w { v[y * w + x] = Float(Float16(bitPattern: r[x])) }
+                for x in 0..<w { v[y * w + x] = halfToFloat(r[x]) }
             }
         case kCVPixelFormatType_OneComponent32Float:
             for y in 0..<h {
@@ -158,7 +158,7 @@ public final class DepthEstimator: @unchecked Sendable {
             for i in 0..<n { v[i] = p[i] }
         } else if a.dataType == .float16 {
             let p = a.dataPointer.assumingMemoryBound(to: UInt16.self)
-            for i in 0..<n { v[i] = Float(Float16(bitPattern: p[i])) }
+            for i in 0..<n { v[i] = halfToFloat(p[i]) }
         } else {
             for i in 0..<n { v[i] = a[i].floatValue }
         }
@@ -318,4 +318,17 @@ public enum Animator {
             }
         }
     }
+}
+
+/// IEEE half → Float (Float16 isn't available on Intel Macs).
+@inline(__always) func halfToFloat(_ h: UInt16) -> Float {
+    let sign = UInt32(h & 0x8000) << 16
+    let exp = Int((h >> 10) & 0x1F), frac = UInt32(h & 0x3FF)
+    if exp == 0 {
+        if frac == 0 { return Float(bitPattern: sign) }
+        let f = Float(frac) / 1024 * pow(2, -14)
+        return sign != 0 ? -f : f
+    }
+    if exp == 31 { return Float(bitPattern: sign | 0x7F80_0000 | (frac << 13)) }
+    return Float(bitPattern: sign | (UInt32(exp - 15 + 127) << 23) | (frac << 13))
 }
