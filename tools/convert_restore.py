@@ -116,7 +116,7 @@ def convert_gfpgan(out):
     ml = ct.convert(traced,
                     inputs=[ct.ImageType(name="image", shape=(1, 3, 512, 512), color_layout=ct.colorlayout.RGB, scale=1.0)],
                     outputs=[ct.ImageType(name="output", color_layout=ct.colorlayout.RGB)],
-                    minimum_deployment_target=ct.target.macOS14, compute_precision=ct.precision.FLOAT16,
+                    minimum_deployment_target=ct.target.macOS14, compute_precision=ct.precision.FLOAT32,
                     convert_to="mlprogram")
     ml.short_description = "GFPGAN v1.4 face restoration (aligned 512×512 face) — Apache-2.0"
     ml.license = "Apache-2.0"

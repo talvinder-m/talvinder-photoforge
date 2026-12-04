@@ -31,7 +31,11 @@ extension AppModel {
 
     /// Neural Engine where the Mac has one (fastest and coolest); otherwise GPU.
     nonisolated static var generatorComputeUnits: MLComputeUnits {
-        ProcessInfo.processInfo.environment["PF_SD_UNITS"] == "gpu" ? .cpuAndGPU : .cpuAndNeuralEngine
+        switch ProcessInfo.processInfo.environment["PF_SD_UNITS"] {
+        case "gpu": return .cpuAndGPU
+        case "cpu": return .cpuOnly
+        default: return .cpuAndNeuralEngine
+        }
     }
 }
 
