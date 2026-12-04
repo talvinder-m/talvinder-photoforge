@@ -145,7 +145,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: build/sdcache
-          key: sd15-split-einsum-v2-r1
+          key: sd15-split-einsum-v2-r2
 
       - name: Fetch image-generation model for the self-test (CI only)
         if: steps.package.outcome == 'success'
@@ -154,13 +154,26 @@ jobs:
           mkdir -p build/sdcache
           time python3 tools/fetch_sd_for_tests.py build/sdcache 2>&1 | tail -5
 
+      - name: Fetch other decoder variants to compare (CI diagnostics)
+        if: steps.package.outcome == 'success'
+        continue-on-error: true
+        run: |
+          B=https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88
+          for v in original split_einsum; do
+            d=build/probe/$v/VAEDecoder.mlmodelc; mkdir -p $d/analytics $d/weights
+            for f in analytics/coremldata.bin coremldata.bin metadata.json model.mil weights/weight.bin; do
+              curl -sSfL --retry 3 -o $d/$f "$B/$v/compiled/VAEDecoder.mlmodelc/$f" || echo "missing $v/$f"
+            done
+          done
+          du -sh build/probe/*
+
       - name: Save image-generation model cache
         if: always() && steps.package.outcome == 'success'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: build/sdcache
-          key: sd15-split-einsum-v2-r1
+          key: sd15-split-einsum-v2-r2
 
       - name: Self-test packaged app
         id: selftest
@@ -170,7 +183,7 @@ jobs:
           set -o pipefail
           APP=dist/PhotoForge.app/Contents/MacOS/PhotoForge
           mkdir -p build/sdcache
-          PF_TEST_FACES="$PWD/build/lfw" PF_TEST_SD="$PWD/build/sdcache" PF_SD_UNITS=cpu PF_SD_STEPS=12 PF_TEST_DUMP=/tmp "$APP" --selftest 2>&1 | tee selftest.log
+          PF_TEST_PROBE="$PWD/build/probe" PF_TEST_FACES="$PWD/build/lfw" PF_TEST_SD="$PWD/build/sdcache" PF_SD_UNITS=cpu PF_SD_STEPS=12 PF_TEST_DUMP=/tmp "$APP" --selftest 2>&1 | tee selftest.log
           # Intel slice via Rosetta, when the runner has it.
           if arch -x86_64 /usr/bin/true 2>/dev/null; then
             echo "== x86_64 slice (Rosetta)" | tee -a selftest.log

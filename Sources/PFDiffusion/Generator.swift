@@ -49,6 +49,25 @@ public final class ImageGenerator: @unchecked Sendable {
         return String(format: "mean %.3f sd %.3f min %.2f max %.2f nan %d", m, sd, v.min() ?? 0, v.max() ?? 0, nan)
     }
 
+    /// Diagnostics only: how a decoder model reacts to zeros and to noise.
+    public static func probeDecoder(at url: URL, units: MLComputeUnits, log: (String) -> Void) {
+        do {
+            var rng: RandomSource = NumPyRandomSource(seed: 7)
+            let noise = MLShapedArray<Float32>(scalars: (0..<(4 * 64 * 64)).map { _ in Float(rng.nextNormal(mean: 0, stdev: 1)) }, shape: [1, 4, 64, 64])
+            let zeros = MLShapedArray<Float32>(repeating: 0, shape: [1, 4, 64, 64])
+            let c = MLModelConfiguration(); c.computeUnits = units
+            let m = try MLModel(contentsOf: url, configuration: c)
+            let name = m.modelDescription.inputDescriptionsByName.keys.first!
+            var line = "\(url.deletingLastPathComponent().lastPathComponent)/\(url.lastPathComponent):"
+            for (n, arr) in [("zeros", zeros), ("noise", noise)] {
+                let r = try m.prediction(from: MLDictionaryFeatureProvider(dictionary: [name: MLMultiArray(arr)]))
+                let o = r.featureValue(for: r.featureNames.first!)!.multiArrayValue!
+                line += " \(n) → \(stats(MLShapedArray<Float32>(converting: o))) |"
+            }
+            log(line)
+        } catch { log("\(url.path): \(error.localizedDescription)") }
+    }
+
     /// Diagnostics only: encode then decode a 512×512 picture (should look like the input).
     public func roundTrip(_ image: CGImage) throws -> CGImage {
         lock.lock(); defer { lock.unlock() }

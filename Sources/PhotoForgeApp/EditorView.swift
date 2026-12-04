@@ -686,7 +686,7 @@ struct EditorView: View {
             Button { withModel("Colorize", runColorize) } label: { Label("Colourise", systemImage: "paintpalette").frame(maxWidth: .infinity) }
             VStack(alignment: .leading, spacing: 2) {
                 Text("Colour amount").font(.callout)
-                Slider(value: $colourAmount, in: 0.4...1.6).controlSize(.small)
+                Slider(value: $colourAmount, in: 0.4...2.0).controlSize(.small)
             }
             Text("Adds natural colour to black-and-white photos. Colours are the AI's best guess.")
                 .font(.caption).foregroundStyle(.secondary)

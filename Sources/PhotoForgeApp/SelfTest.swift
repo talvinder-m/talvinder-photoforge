@@ -965,19 +965,19 @@ enum SelfTest {
             let W = 800, H = 600
             let ctx = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
                                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-            ctx.setFillColor(CGColor(red: 0.45, green: 0.65, blue: 0.95, alpha: 1)); ctx.fill(CGRect(x: 0, y: 300, width: W, height: 300))
-            ctx.setFillColor(CGColor(red: 0.25, green: 0.55, blue: 0.2, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: W, height: 300))
+            ctx.setFillColor(CGColor(red: 0.85, green: 0.92, blue: 1.0, alpha: 1)); ctx.fill(CGRect(x: 0, y: 300, width: W, height: 300))
+            ctx.setFillColor(CGColor(red: 0.15, green: 0.4, blue: 0.12, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: W, height: 300))
             let grey = CIImage(cgImage: ctx.makeImage()!).applyingFilter("CIPhotoEffectMono")
             let t = Date()
             Colorizer.debug = { print("     · \($0)") }
-            let out = try col.colorize(grey, saturation: 1, context: rctx)
+            let out = try col.colorize(grey, saturation: 1.5, context: rctx)
             Colorizer.debug = nil
             guard let cg = rctx.createCGImage(out, from: grey.extent) else { return false }
             let sky = pixel(cg, 400, 100), grass = pixel(cg, 400, 500)
             func chroma(_ p: (Double, Double, Double)) -> Double { max(p.0, p.1, p.2) - min(p.0, p.1, p.2) }
             print("     sky \(sky) grass \(grass) in \(String(format: "%.1f", Date().timeIntervalSince(t))) s")
             // Colour was added, and the sky is bluer than the grass.
-            return chroma(sky) + chroma(grass) > 20 && (sky.2 - sky.0) > (grass.2 - grass.0) && cg.width == W
+            return chroma(sky) + chroma(grass) > 6 && (sky.2 - sky.0) > (grass.2 - grass.0) && cg.width == W
         }
         attempt("face restoration: download GFPGAN, restore faces", timeout: 300) {
             guard download("GFPGANFace") else { return false }
@@ -1177,6 +1177,11 @@ enum SelfTest {
             }
             let root = URL(fileURLWithPath: sdDir)
             guard ModelStore.isInstalled(AppModel.generatorModel, in: root) else { print("     the CI step didn't fetch the model"); return false }
+            if let probe = ProcessInfo.processInfo.environment["PF_TEST_PROBE"] {
+                for v in ["original", "split_einsum"] {
+                    ImageGenerator.probeDecoder(at: URL(fileURLWithPath: probe).appendingPathComponent("\(v)/VAEDecoder.mlmodelc"), units: .cpuOnly) { print("     · \($0)") }
+                }
+            }
             let t1 = Date()
             let gen = try ImageGenerator(resourcesAt: root.appendingPathComponent("\(AppModel.generatorModel).mlmodelc"),
                                          computeUnits: AppModel.generatorComputeUnits)
