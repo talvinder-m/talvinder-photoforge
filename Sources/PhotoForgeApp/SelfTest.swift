@@ -1,4 +1,5 @@
 import Foundation
+import simd
 import PFDiffusion
 import PFSafety
 import PDFKit
@@ -899,6 +900,11 @@ enum SelfTest {
             // Overlaps of 1/3: 0–1000, 700–1700, 1400–2400.
             let shots = [0, 700, 1400].compactMap { wide.cropping(to: CGRect(x: $0, y: 0, width: 1000, height: 800)) }
             _ = parts
+            if let h = MergeTools.homography(shots[1], onto: shots[0]) {
+                let c = h * SIMD3<Float>(500, 400, 1)
+                print("     shot 2 centre lands at \(Int(c.x / c.z)),\(Int(c.y / c.z)) on shot 1 (expected 1200,400)")
+            } else { print("     no homography between overlapping shots") }
+            print("     order found: \(MergeTools.order([shots[2], shots[0], shots[1]]).map { $0 === shots[0] ? 0 : $0 === shots[1] ? 1 : 2 })")
             let pano = try MergeTools.panorama([shots[2], shots[0], shots[1]])
             guard let cg = rctx.createCGImage(pano, from: pano.extent) else { return false }
             print("     \(cg.width)×\(cg.height) from 3 × 1000×800 (truth 2400×800)")
@@ -1150,7 +1156,7 @@ enum SelfTest {
                     // The small files only (tokenizer, model descriptions), to keep this quick.
                     let small = files.filter { $0.bytes < 3_000_000 }
                     count = small.count
-                    try await ModelStore.installParts("Parts", parts: small, into: into) { _ in }
+                    try await ModelStore.installParts("Parts", parts: small, into: into, log: { print("     \($0)") }) { _ in }
                     // Again: everything is reused (resumable), nothing re-downloaded.
                 } catch { err = error }
                 sem.signal()
@@ -1185,6 +1191,7 @@ enum SelfTest {
             var req = ImageGenerator.Request(prompt: "a red wooden barn, photo", image: photo, mask: mctx.makeImage()!)
             req.steps = Int(ProcessInfo.processInfo.environment["PF_SD_STEPS"] ?? "") ?? 10
             req.seed = 42
+            print("     safety check on the starting picture: \((try? gen.isSafe(photo)).map { $0 ? "safe" : "FLAGGED" } ?? "error")")
             var last = Date()
             let out = try gen.generate(req) { p in
                 if Date().timeIntervalSince(last) > 30 { print("     … \(Int(p * 100))%"); last = Date() }

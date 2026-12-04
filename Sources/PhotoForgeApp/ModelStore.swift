@@ -147,6 +147,7 @@ final class ModelStore {
 
     /// Models made of many files: each is downloaded and checked, then the folder is moved into place.
     nonisolated static func installParts(_ name: String, parts: [Part], into dir: URL,
+                                         log: (@Sendable (String) -> Void)? = nil,
                                          progress: @escaping @Sendable (Double) -> Void) async throws {
         let staging = dir.appendingPathComponent(".staging-\(name)")
         let total = Double(max(1, parts.reduce(0) { $0 + $1.bytes }))
@@ -160,7 +161,9 @@ final class ModelStore {
             }
             guard let u = URL(string: part.url) else { throw ModelError.unavailable }
             let base = done
+            log?("fetching \(part.path) (\(part.bytes) bytes)")
             let tmp = try await Downloader.fetch(u) { f in progress(min(0.99, (base + f * Double(part.bytes)) / total)) }
+            log?("  got it")
             defer { try? FileManager.default.removeItem(at: tmp) }
             try await Offload.run(.utility) { () throws -> Void in
                 let size = (try FileManager.default.attributesOfItem(atPath: tmp.path)[.size] as? Int) ?? -1

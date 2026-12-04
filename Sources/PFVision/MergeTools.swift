@@ -36,8 +36,12 @@ public enum MergeTools {
         guard (try? VNImageRequestHandler(cgImage: r, options: [:]).perform([req])) != nil,
               let obs = req.results?.first as? VNImageHomographicAlignmentObservation else { return nil }
         // Vision: maps target (moving) pixel coords → reference pixel coords, origin bottom-left, at the scaled size.
+        var M = obs.warpTransform
+        // Photos give nearly affine homographies: the perspective terms are tiny. If they aren't,
+        // the matrix came in the other (row-major) layout.
+        if abs(M[0][2]) + abs(M[1][2]) > abs(M[2][0]) + abs(M[2][1]) { M = M.transpose }
         let S = simd_float3x3(diagonal: SIMD3(1 / ms, 1 / ms, 1)), Sr = simd_float3x3(diagonal: SIMD3(rs, rs, 1))
-        return simd_inverse(Sr) * obs.warpTransform * simd_inverse(S)
+        return simd_inverse(Sr) * M * simd_inverse(S)
     }
 
     /// Applies a homography (CI coordinates) to an image.
