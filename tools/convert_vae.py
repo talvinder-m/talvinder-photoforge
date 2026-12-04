@@ -12,6 +12,7 @@ import os, sys
 import numpy as np
 import torch, torch.nn as nn
 import coremltools as ct
+import safetensors.torch  # diffusers expects it to be loaded
 from diffusers import AutoencoderKL
 from diffusers.models.attention_processor import AttnProcessor
 
