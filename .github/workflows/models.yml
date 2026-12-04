@@ -5,7 +5,7 @@ name: Downloadable AI models
 on:
   push:
     branches: [main]
-    paths: [tools/convert_inpaint.py, .github/workflows/models.yml]
+    paths: [tools/convert_*.py, tools/discover_models.py, .github/workflows/models.yml]
   workflow_dispatch:
 
 permissions:
@@ -28,6 +28,11 @@ jobs:
         run: |
           python -m venv /tmp/mlenv
           /tmp/mlenv/bin/pip install "numpy<2" "torch==2.4.1" "coremltools==8.1" pillow 2>&1 | tail -2
+      - name: Discover pre-converted models
+        run: |
+          python3 tools/discover_models.py apple/coreml-depth-anything-v2-small apple/coreml-stable-diffusion-v1-5-palettized \
+            apple/coreml-stable-diffusion-v1-5 apple/coreml-stable-diffusion-2-1-base-palettized \
+            coreml-community/coreml-stable-diffusion-v1-5_cn apple/coreml-stable-diffusion-xl-base-ios 2>&1 | tee discover.log
       - name: Convert inpainting models (LaMa, MI-GAN)
         run: |
           mkdir -p build/models dist
@@ -71,6 +76,7 @@ jobs:
         run: |
           mkdir -p /tmp/out && cp models.log /tmp/out/ 2>/dev/null || echo "no log" > /tmp/out/models.log
           cp dist/manifest.json /tmp/out/ 2>/dev/null || true
+          cp discover.log /tmp/out/ 2>/dev/null || true
           cp build/models/*_test_result.png /tmp/out/ 2>/dev/null || true
           echo "commit: ${GITHUB_SHA}" >> /tmp/out/models.log
           cd /tmp/out && git init -q -b ci-models && git config user.name ci && git config user.email ci@users.noreply.github.com
