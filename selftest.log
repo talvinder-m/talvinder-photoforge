@@ -1,0 +1,423 @@
+PhotoForge self-test · Version 15.8.2 (Build 24H232) · arm64
+PASS render synthetic images
+PASS perceptual hashes computed
+PASS pHash: exposure change 0 bits, different scene 36 bits
+PASS quality metrics
+PASS Vision feature print
+     feature-print cosine: same scene 0.998, different 0.938
+PASS feature prints rank the matching scene higher
+2026-12-04 19:47:58.572 PhotoForge[6455:23384] FBBA: creating VNFaceBBoxAligner from VNFaceDetectorRevision2: VNFaceDetectorRevision2
+PASS Vision face detector runs
+     face model: SFace face-recognition model (OpenCV, Apache-2.0) · Core ML · on-device
+PASS SFace model bundled and loads
+PASS face embedding runs (128-d, |v|=1.0000)
+PASS database end-to-end
+PASS near-duplicate group from real image hashes (["near:[1, 2]"])
+PASS editor adjustments render (640x640, extent (0.0, 0.0, 640.0, 640.0))
+PASS editor crop + straighten + flip (320x320, extent (0.0, 0.0, 320.0, 320.0))
+PASS export jpeg
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+PASS export heic
+PASS export png
+PASS export tiff
+PASS edit recipe round-trips
+PASS clusterer runs on real embeddings
+     library kind: photosLibrary; assets: ["pkg:LOCAL-1 local=true url=true", "pkg:CLOUD-2 local=false url=true", "pkg:SHOT-4 local=true url=true"]
+PASS read-only Photos library reader
+     legacy kind: legacyLibrary, 3 photos, 3 with EXIF 2014 dates
+PASS iPhoto-style folder library reader
+     system: 3 photos, 1 iCloud-only, 1 shared · other: 1
+PASS libraries are kept separate in the database
+PASS FSRCNN models bundled
+PASS Real-ESRGAN model bundled
+     FSRCNN ×2: 640x640 in 0.11 s, PSNR vs original 43.45 dB
+PASS upscale fast produces the requested size
+     Real-ESRGAN x4v3: 640x640 in 1.72 s, PSNR vs original 37.44 dB
+PASS upscale best produces the requested size
+     Lanczos: 640x640 in 0.00 s, PSNR vs original 41.16 dB
+PASS upscale standard produces the requested size
+PASS 2K output size keeps aspect ratio (2048×1365)
+     invoice photo → ["document 0.90: A page was detected with 156 characters of text", "receipt 0.95: Mentions “total”, “subtotal”, “gst”, “cgst”"]
+       OCR: 156 chars, page confidence 0.99, labels ["document", "printed_page", "screenshot"]
+PASS photographed invoice → Documents + Receipts (not Camera Photos)
+PASS QR code detected
+PASS ordinary camera photo → Camera Photos only (["camera"])
+     canon: make=Canon model=Canon EOS 80D camera=Optional(true); wa: exif=Optional(true) camera=Optional(false)
+PASS camera metadata and stripped-file detection
+     albums:
+      Bills [album, 1]
+      Trips [folder, 1]
+        Goa [album, 1]
+     iPhoto folders: 2014 [directory, 3] |   05 [directory, 3] |     03 [directory, 3] | 
+PASS albums & folders tree
+PASS slideshow request encodes for its window
+     this Mac: Apple M1 (Virtual) · 3 cores · 7 GB · Apple silicon · GPU Apple Paravirtual device · macOS macOS 15.8.2 · Rosetta false
+     tuned: 4 parallel · OCR accurate · cache 300 MB · compute all · upscaler fast
+PASS machine profile detected
+PASS Apple silicon recognised
+     video: video 320x240 2.00 s, thumbnail true, native true
+PASS video: write, probe, thumbnail, playable
+PASS folders include videos
+     VLC engine: bundled
+PASS VLC engine linked
+     library: 3 items (1 video), 1 duplicate skipped · ["Originals/2021/06/IMG_1.jpg", "Originals/2026/12/IMG_2.jpg", "Originals/2026/12/clip.mp4"]
+     after reopen: 2 items, name Goat Shed 001, albums ["Sheds:1"], trashed true, untracked 0
+PASS PhotoForge Library end-to-end
+     split: apple ["S1", "S2"], Old Mac ["pkg:E1"], key copied true, registry 2, backups 1
+PASS older combined database splits into one per library
+     carried 1 item(s): faces 1, people ["Ravi"], name Ravi at the farm, pHash true
+PASS analysis, faces and people carry over between libraries
+PASS database backups
+PASS API request parsing
+     API: no token 401, wrong 401, list 200, thumbnail 200, original 403
+PASS API tokens and permissions
+     tags ["Strawberries": 3], search 3, smart matched 4, frozen 4 smart=false
+PASS smart albums and tags are stored and matched
+     selection: range true, ⌘ true, all true, down true, ⇧→ true, box true
+PASS selection: click, ⌘, ⇧ range, box, ⌘A, arrows
+     copy out: “Goat Shed- north side.jpg” (unnamed: “IMG_7.jpg”), written true, identical true
+PASS copy out: file names and original files
+PASS private-review detector (OpenNSFW) bundled and loads
+     detector scores: ["document": "0.017", "qr": "0.000", "landscape": "0.010"], 15 ms per photo
+PASS ordinary images are not flagged
+     review: 2 items, pending after scoring 1, after clearing 2 decisions kept, 4 to recheck
+PASS private review: scores, corrections, clearing
+     … object removal: download MI-GAN, remove a painted object
+     manifest: ["Colorize", "DepthAnything", "GFPGANFace", "LaMaInpaint", "MIGANInpaint", "StableDiffusion15"]
+     downloaded and checked (23 MB)
+     model loaded; filling
+     removal: download 0.9 s, fill 0.89 s; centre now 131,166,161 (background 134,167,157), elsewhere Δ0
+PASS object removal: download MI-GAN, remove a painted object
+     … background: replace, transparency, portrait blur
+     background: corner alpha 0, centre alpha 255, white corner [255, 255, 255], blur 640×640, subject finder on test image: Subject
+PASS background: replace, transparency, portrait blur
+     … smart crop 4:5 and auto enhance
+     smart crop: ["0.10", "0.00", "0.80", "1.00"], enhance size kept true
+PASS smart crop 4:5 and auto enhance
+     … batch edit: enhance, white background, square, 1080 px
+     batch: 640×640 → 640×640
+PASS batch edit: enhance, white background, square, 1080 px
+PASS batch rename (["Farm 001", "Farm 002"])
+     … restore: fading fixed, dust cleaned (no download)
+     contrast 15 → 71; size 640×640
+PASS restore: fading fixed, dust cleaned (no download)
+     … combine: subject placed with shadow and lighting match
+     centre (229.0, 26.0, 26.0) matched (153.0, 77.0, 51.0) far (77.0, 128.0, 77.0) shadow (52.0, 86.0, 52.0); size 1200×800
+PASS combine: subject placed with shadow and lighting match
+     … panorama: three overlapping shots stitched
+     shot 2 centre lands at 1198,401 on shot 1 (expected 1200,400)
+     order found: [0, 1, 2]
+     2400×799 from 3 × 1000×800 (truth 2400×800)
+     middle (145.0, 170.0, 192.0) vs (145.0, 170.0, 192.0)
+PASS panorama: three overlapping shots stitched
+     … HDR: dark and bright shots blended
+     mean dark 38 bright 239 fused 109 (sd 21), 640×640
+PASS HDR: dark and bright shots blended
+     … collage: layouts for 2–9 photos, caption drawn
+     1080×1350, corner (255.0, 255.0, 255.0), caption dark samples 39
+PASS collage: layouts for 2–9 photos, caption drawn
+     … best group shot: handles photos with no faces
+PASS best group shot: handles photos with no faces
+     … colourise: download model, add colour to a grey photo
+     Colorize: downloaded and checked (120 MB)
+     · L in 69.25…98.1875 topDown true; a -2.0792215…0.2869721 b -24.825342…0.7455641; output shape [1, 2, 256, 256]
+     sky (242.0, 244.0, 243.0) grass (82.0, 104.0, 146.0) in 1.1 s
+PASS colourise: download model, add colour to a grey photo
+     … face restoration: download GFPGAN, restore faces
+     GFPGANFace: downloaded and checked (309 MB)
+2026-12-04 19:48:16.638 PhotoForge[6455:23454] FBBA: creating VNFaceBBoxAligner from VNFaceDetectorRevision2: VNFaceDetectorRevision2
+     Ana_Palacio/0.jpg: 1 face(s), detail 4 → 55 in 2.3 s
+PASS face restoration: download GFPGAN, restore faces
+     … 3D motion: near things move more than far ones
+     change near 48 vs far 0; 24 ms/frame at 640×480
+PASS 3D motion: near things move more than far ones
+     … living photo: painted area moves, rest still, loop is seamless
+     moving 21 still 0.0; step 6.2 vs wrap 6.4
+PASS living photo: painted area moves, rest still, loop is seamless
+     … morph: in-between frame follows the motion
+     middle frame vs true in-between: morph 0.2, plain fade 51.3; ends 0.0
+PASS morph: in-between frame follows the motion
+     … video (MP4) and GIF written
+     mp4 1.00 s 642×480; gif 30 frames
+PASS video (MP4) and GIF written
+     … depth: download Depth Anything, near/far on a real-looking scene
+     DepthAnything: downloaded and checked (43 MB)
+     518×392 map in 0.5 s; ground near 1.00 far 0.88
+PASS depth: download Depth Anything, near/far on a real-looking scene
+     … creative safety: sexual, clothing, face-swap and people-repaint requests refused
+PASS creative safety: sexual, clothing, face-swap and people-repaint requests refused
+     … poster: layouts render at size; PDF keeps the text
+     6 layouts OK; frame (249.0, 247.0, 241.0); PDF text: Hillside Morning | Spring 2026 | PhotoForge
+PASS poster: layouts render at size; PDF keeps the text
+     … compose: several photos into one scene (no AI)
+     640×640; description: a natural photo
+PASS compose: several photos into one scene (no AI)
+     … model installer: many-file download from Hugging Face, checked and resumable
+     fetching SafetyChecker.mlmodelc/analytics/coremldata.bin (207 bytes)
+       got it
+     fetching SafetyChecker.mlmodelc/coremldata.bin (1415 bytes)
+       got it
+     fetching SafetyChecker.mlmodelc/metadata.json (4339 bytes)
+       got it
+     fetching SafetyChecker.mlmodelc/model.mil (374111 bytes)
+       got it
+     fetching TextEncoder.mlmodelc/analytics/coremldata.bin (207 bytes)
+       got it
+     fetching TextEncoder.mlmodelc/coremldata.bin (825 bytes)
+       got it
+     fetching TextEncoder.mlmodelc/metadata.json (2771 bytes)
+       got it
+     fetching TextEncoder.mlmodelc/model.mil (208229 bytes)
+       got it
+     fetching Unet.mlmodelc/analytics/coremldata.bin (207 bytes)
+       got it
+     fetching Unet.mlmodelc/coremldata.bin (1207 bytes)
+       got it
+     fetching Unet.mlmodelc/metadata.json (3705 bytes)
+       got it
+     fetching merges.txt (524657 bytes)
+       got it
+     fetching vocab.json (862328 bytes)
+       got it
+     fetching VAEEncoder.mlmodelc/metadata.json (1932 bytes)
+       got it
+     fetching VAEEncoder.mlmodelc/model.mil (137384 bytes)
+       got it
+     fetching VAEEncoder.mlmodelc/coremldata.bin (315 bytes)
+       got it
+     fetching VAEEncoder.mlmodelc/analytics/coremldata.bin (243 bytes)
+       got it
+     fetching VAEDecoder.mlmodelc/metadata.json (1945 bytes)
+       got it
+     fetching VAEDecoder.mlmodelc/model.mil (178852 bytes)
+       got it
+     fetching VAEDecoder.mlmodelc/coremldata.bin (308 bytes)
+       got it
+     fetching VAEDecoder.mlmodelc/analytics/coremldata.bin (243 bytes)
+       got it
+     21 files installed and checked
+PASS model installer: many-file download from Hugging Face, checked and resumable
+     … image generation: download Stable Diffusion, fill a painted area, keep the rest
+     · input [1, 3, 512, 512] mean 0.222 sd 0.466 min -0.48 max 0.92 nan 0; raw output [1, 8, 64, 64]: mean part mean 3.146 sd 5.121 min -33.47 max 24.26 nan 0 logvar part mean -20.778 sd 4.299 min -59.96 max -15.82 nan 0
+     · latent [1, 4, 64, 64]: mean 0.573 sd 0.933 min -6.10 max 4.42 nan 0
+     · input corner (145,193,245) grass (93,155,66)
+     · decode dividing latent by 0.18215: corner (138,188,245) grass (91,152,71)
+     · decode dividing latent by 0.5: corner (134,146,165) grass (115,120,94)
+     · decode dividing latent by 1.0: corner (123,123,128) grass (120,115,97)
+     · decode dividing latent by 0.05: corner (243,255,255) grass (32,225,26)
+     · decoder on cpu [[1, 4, 64, 64] type 65568]: zeros → mean -0.178 sd 0.132 min -0.51 max 0.17 nan 0  | noise → mean -0.162 sd 0.109 min -0.98 max 0.40 nan 0  | our latent → mean -0.030 sd 0.105 min -0.36 max 0.10 nan 0  |
+     · decoder on gpu [[1, 4, 64, 64] type 65568]: zeros → mean -0.178 sd 0.132 min -0.51 max 0.17 nan 0  | noise → mean -0.162 sd 0.109 min -0.98 max 0.40 nan 0  | our latent → mean -0.030 sd 0.105 min -0.36 max 0.10 nan 0  |
+     · decoder on all [[1, 4, 64, 64] type 65568]: zeros → mean -0.178 sd 0.132 min -0.51 max 0.17 nan 0  | noise → mean -0.162 sd 0.109 min -0.98 max 0.40 nan 0  | our latent → mean -0.030 sd 0.105 min -0.36 max 0.10 nan 0  |
+     round trip corner (140.0, 190.0, 243.0) vs (145.0, 193.0, 245.0); grass (91.0, 152.0, 71.0) vs (93.0, 155.0, 66.0)
+     safety check on the starting picture: safe
+     · z0 [1, 4, 64, 64]: mean 0.573 sd 0.933 min -6.10 max 4.42 nan 0; hidden [2, 768, 1, 77]: mean -0.108 sd 1.019 min -28.12 max 33.12 nan 0; unet batch [2, 4, 64, 64]
+     · t 999 noise prediction [2, 4, 64, 64]: mean 0.009 sd 0.995 min -4.39 max 3.94 nan 0
+     … 15%
+     … 46%
+     … 76%
+     · final latent: mean 0.526 sd 0.970 min -6.10 max 4.42 nan 0
+     12 steps in 227 s (incl. loading); corner (141.0, 191.0, 244.0) vs (145.0, 193.0, 245.0); centre mean 95 sd 58 rgb 91,97,96
+PASS image generation: download Stable Diffusion, fill a painted area, keep the rest
+SELFTEST OK
+== x86_64 slice (Rosetta)
+PhotoForge self-test · Version 15.8.2 (Build 24H232) · x86_64
+PASS render synthetic images
+PASS perceptual hashes computed
+PASS pHash: exposure change 0 bits, different scene 36 bits
+PASS quality metrics
+PASS Vision feature print
+     feature-print cosine: same scene 0.998, different 0.938
+PASS feature prints rank the matching scene higher
+2026-12-04 19:52:28.307 PhotoForge[11446:35303] FBBA: creating VNFaceBBoxAligner from VNFaceDetectorRevision2: VNFaceDetectorRevision2
+PASS Vision face detector runs
+     face model: SFace face-recognition model (OpenCV, Apache-2.0) · Core ML · on-device
+PASS SFace model bundled and loads
+PASS face embedding runs (128-d, |v|=1.0000)
+PASS database end-to-end
+PASS near-duplicate group from real image hashes (["near:[1, 2]"])
+PASS editor adjustments render (640x640, extent (0.0, 0.0, 640.0, 640.0))
+PASS editor crop + straighten + flip (320x320, extent (0.0, 0.0, 320.0, 320.0))
+PASS export jpeg
+PASS export heic
+PASS export png
+PASS export tiff
+PASS edit recipe round-trips
+PASS clusterer runs on real embeddings
+     library kind: photosLibrary; assets: ["pkg:LOCAL-1 local=true url=true", "pkg:CLOUD-2 local=false url=true", "pkg:SHOT-4 local=true url=true"]
+PASS read-only Photos library reader
+     legacy kind: legacyLibrary, 3 photos, 3 with EXIF 2014 dates
+PASS iPhoto-style folder library reader
+     system: 3 photos, 1 iCloud-only, 1 shared · other: 1
+PASS libraries are kept separate in the database
+PASS FSRCNN models bundled
+PASS Real-ESRGAN model bundled
+     FSRCNN ×2: 640x640 in 0.15 s, PSNR vs original 43.45 dB
+PASS upscale fast produces the requested size
+     Real-ESRGAN x4v3: 640x640 in 15.49 s, PSNR vs original 37.48 dB
+PASS upscale best produces the requested size
+     Lanczos: 640x640 in 0.01 s, PSNR vs original 41.16 dB
+PASS upscale standard produces the requested size
+PASS 2K output size keeps aspect ratio (2048×1365)
+     invoice photo → ["document 0.90: A page was detected with 156 characters of text", "receipt 0.95: Mentions “total”, “subtotal”, “gst”, “cgst”"]
+       OCR: 156 chars, page confidence 0.99, labels ["document", "printed_page", "screenshot"]
+PASS photographed invoice → Documents + Receipts (not Camera Photos)
+PASS QR code detected
+PASS ordinary camera photo → Camera Photos only (["camera"])
+     canon: make=Canon model=Canon EOS 80D camera=Optional(true); wa: exif=Optional(true) camera=Optional(false)
+PASS camera metadata and stripped-file detection
+     albums:
+      Bills [album, 1]
+      Trips [folder, 1]
+        Goa [album, 1]
+     iPhoto folders: 2014 [directory, 3] |   05 [directory, 3] |     03 [directory, 3] | 
+PASS albums & folders tree
+PASS slideshow request encodes for its window
+     this Mac: Apple M1 (Virtual) · 3 cores · 7 GB · Apple silicon · GPU Apple Paravirtual device · macOS macOS 15.8.2 · Rosetta true
+     tuned: 4 parallel · OCR accurate · cache 300 MB · compute all · upscaler fast
+PASS machine profile detected
+     video: video 320x240 2.00 s, thumbnail true, native true
+PASS video: write, probe, thumbnail, playable
+PASS folders include videos
+     VLC engine: bundled
+PASS VLC engine linked
+     library: 3 items (1 video), 1 duplicate skipped · ["Originals/2021/06/IMG_1.jpg", "Originals/2026/12/IMG_2.jpg", "Originals/2026/12/clip.mp4"]
+     after reopen: 2 items, name Goat Shed 001, albums ["Sheds:1"], trashed true, untracked 0
+PASS PhotoForge Library end-to-end
+     split: apple ["S1", "S2"], Old Mac ["pkg:E1"], key copied true, registry 2, backups 1
+PASS older combined database splits into one per library
+     carried 1 item(s): faces 1, people ["Ravi"], name Ravi at the farm, pHash true
+PASS analysis, faces and people carry over between libraries
+PASS database backups
+PASS API request parsing
+     API: no token 401, wrong 401, list 200, thumbnail 200, original 403
+PASS API tokens and permissions
+     tags ["Strawberries": 3], search 3, smart matched 4, frozen 4 smart=false
+PASS smart albums and tags are stored and matched
+     selection: range true, ⌘ true, all true, down true, ⇧→ true, box true
+PASS selection: click, ⌘, ⇧ range, box, ⌘A, arrows
+     copy out: “Goat Shed- north side.jpg” (unnamed: “IMG_7.jpg”), written true, identical true
+PASS copy out: file names and original files
+PASS private-review detector (OpenNSFW) bundled and loads
+     detector scores: ["landscape": "0.010", "qr": "0.000", "document": "0.017"], 41 ms per photo
+PASS ordinary images are not flagged
+     review: 2 items, pending after scoring 1, after clearing 2 decisions kept, 4 to recheck
+PASS private review: scores, corrections, clearing
+     … object removal: download MI-GAN, remove a painted object
+     manifest: ["Colorize", "DepthAnything", "GFPGANFace", "LaMaInpaint", "MIGANInpaint", "StableDiffusion15"]
+     downloaded and checked (23 MB)
+     model loaded; filling
+     removal: download 1.8 s, fill 1.50 s; centre now 131,166,161 (background 134,167,157), elsewhere Δ0
+PASS object removal: download MI-GAN, remove a painted object
+     … background: replace, transparency, portrait blur
+     background: corner alpha 0, centre alpha 255, white corner [255, 255, 255], blur 640×640, subject finder on test image: Subject
+PASS background: replace, transparency, portrait blur
+     … smart crop 4:5 and auto enhance
+     smart crop: ["0.10", "0.00", "0.80", "1.00"], enhance size kept true
+PASS smart crop 4:5 and auto enhance
+     … batch edit: enhance, white background, square, 1080 px
+     batch: 640×640 → 640×640
+PASS batch edit: enhance, white background, square, 1080 px
+PASS batch rename (["Farm 001", "Farm 002"])
+     … restore: fading fixed, dust cleaned (no download)
+     contrast 15 → 71; size 640×640
+PASS restore: fading fixed, dust cleaned (no download)
+     … combine: subject placed with shadow and lighting match
+     centre (229.0, 26.0, 26.0) matched (153.0, 77.0, 51.0) far (77.0, 128.0, 77.0) shadow (52.0, 86.0, 52.0); size 1200×800
+PASS combine: subject placed with shadow and lighting match
+     … panorama: three overlapping shots stitched
+     shot 2 centre lands at 1198,399 on shot 1 (expected 1200,400)
+     order found: [0, 1, 2]
+     2386×784 from 3 × 1000×800 (truth 2400×800)
+     middle (145.0, 170.0, 192.0) vs (145.0, 170.0, 192.0)
+PASS panorama: three overlapping shots stitched
+     … HDR: dark and bright shots blended
+     mean dark 38 bright 239 fused 109 (sd 21), 640×640
+PASS HDR: dark and bright shots blended
+     … collage: layouts for 2–9 photos, caption drawn
+     1080×1350, corner (255.0, 255.0, 255.0), caption dark samples 39
+PASS collage: layouts for 2–9 photos, caption drawn
+     … best group shot: handles photos with no faces
+PASS best group shot: handles photos with no faces
+     … colourise: download model, add colour to a grey photo
+     Colorize: downloaded and checked (120 MB)
+     · L in 69.25…98.1875 topDown true; a -2.0792525…0.28694946 b -24.825771…0.74556255; output shape [1, 2, 256, 256]
+     sky (242.0, 244.0, 243.0) grass (82.0, 104.0, 146.0) in 3.6 s
+PASS colourise: download model, add colour to a grey photo
+     … face restoration: download GFPGAN, restore faces
+     GFPGANFace: downloaded and checked (309 MB)
+2026-12-04 19:53:15.549 PhotoForge[11446:36655] FBBA: creating VNFaceBBoxAligner from VNFaceDetectorRevision2: VNFaceDetectorRevision2
+     Ana_Palacio/0.jpg: 1 face(s), detail 4 → 55 in 6.1 s
+PASS face restoration: download GFPGAN, restore faces
+     … 3D motion: near things move more than far ones
+     change near 48 vs far 0; 35 ms/frame at 640×480
+PASS 3D motion: near things move more than far ones
+     … living photo: painted area moves, rest still, loop is seamless
+     moving 21 still 0.0; step 6.2 vs wrap 6.4
+PASS living photo: painted area moves, rest still, loop is seamless
+     … morph: in-between frame follows the motion
+     middle frame vs true in-between: morph 0.2, plain fade 51.3; ends 0.0
+PASS morph: in-between frame follows the motion
+     … video (MP4) and GIF written
+     mp4 1.00 s 642×480; gif 30 frames
+PASS video (MP4) and GIF written
+     … depth: download Depth Anything, near/far on a real-looking scene
+     DepthAnything: downloaded and checked (43 MB)
+     518×392 map in 2.1 s; ground near 0.99 far 0.88
+PASS depth: download Depth Anything, near/far on a real-looking scene
+     … creative safety: sexual, clothing, face-swap and people-repaint requests refused
+PASS creative safety: sexual, clothing, face-swap and people-repaint requests refused
+     … poster: layouts render at size; PDF keeps the text
+     6 layouts OK; frame (249.0, 247.0, 241.0); PDF text: Hillside Morning | Spring 2026 | PhotoForge
+PASS poster: layouts render at size; PDF keeps the text
+     … compose: several photos into one scene (no AI)
+     640×640; description: a natural photo
+PASS compose: several photos into one scene (no AI)
+     … model installer: many-file download from Hugging Face, checked and resumable
+     fetching SafetyChecker.mlmodelc/analytics/coremldata.bin (207 bytes)
+       got it
+     fetching SafetyChecker.mlmodelc/coremldata.bin (1415 bytes)
+       got it
+     fetching SafetyChecker.mlmodelc/metadata.json (4339 bytes)
+       got it
+     fetching SafetyChecker.mlmodelc/model.mil (374111 bytes)
+       got it
+     fetching TextEncoder.mlmodelc/analytics/coremldata.bin (207 bytes)
+       got it
+     fetching TextEncoder.mlmodelc/coremldata.bin (825 bytes)
+       got it
+     fetching TextEncoder.mlmodelc/metadata.json (2771 bytes)
+       got it
+     fetching TextEncoder.mlmodelc/model.mil (208229 bytes)
+       got it
+     fetching Unet.mlmodelc/analytics/coremldata.bin (207 bytes)
+       got it
+     fetching Unet.mlmodelc/coremldata.bin (1207 bytes)
+       got it
+     fetching Unet.mlmodelc/metadata.json (3705 bytes)
+       got it
+     fetching merges.txt (524657 bytes)
+       got it
+     fetching vocab.json (862328 bytes)
+       got it
+     fetching VAEEncoder.mlmodelc/metadata.json (1932 bytes)
+       got it
+     fetching VAEEncoder.mlmodelc/model.mil (137384 bytes)
+       got it
+     fetching VAEEncoder.mlmodelc/coremldata.bin (315 bytes)
+       got it
+     fetching VAEEncoder.mlmodelc/analytics/coremldata.bin (243 bytes)
+       got it
+     fetching VAEDecoder.mlmodelc/metadata.json (1945 bytes)
+       got it
+     fetching VAEDecoder.mlmodelc/model.mil (178852 bytes)
+       got it
+     fetching VAEDecoder.mlmodelc/coremldata.bin (308 bytes)
+       got it
+     fetching VAEDecoder.mlmodelc/analytics/coremldata.bin (243 bytes)
+       got it
+     21 files installed and checked
+PASS model installer: many-file download from Hugging Face, checked and resumable
+     … image generation: download Stable Diffusion, fill a painted area, keep the rest
+     image generation is for Apple silicon; skipped on this build
+PASS image generation: download Stable Diffusion, fill a painted area, keep the rest
+SELFTEST OK
