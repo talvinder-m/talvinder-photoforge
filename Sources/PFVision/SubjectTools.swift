@@ -42,8 +42,7 @@ public enum SubjectTools {
 
     /// Runs `work` on its own thread and waits at most `seconds` for it.
     static func withTimeout<T>(_ seconds: Double, _ work: @escaping () -> T?) -> T? {
-        final class Box: @unchecked Sendable { var value: T? }
-        let box = Box(), sem = DispatchSemaphore(value: 0)
+        let box = TimeoutBox<T>(), sem = DispatchSemaphore(value: 0)
         DispatchQueue.global(qos: .userInitiated).async { box.value = work(); sem.signal() }
         return sem.wait(timeout: .now() + seconds) == .timedOut ? nil : box.value
     }
@@ -129,3 +128,5 @@ public enum SubjectTools {
         return img.cropped(to: image.extent)
     }
 }
+
+final class TimeoutBox<T>: @unchecked Sendable { var value: T?; init() {} }

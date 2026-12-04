@@ -30,7 +30,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: Vendor/VLCKit.xcframework
-          key: vlckit-3-v1
+          key: vlckit-3-v2
 
       - name: Fetch VLC engine (VLCKit, LGPL-2.1)
         if: steps.vlccache.outputs.cache-hit != 'true'
@@ -39,18 +39,22 @@ jobs:
           set -o pipefail
           mkdir -p Vendor /tmp/vlc && cd /tmp/vlc
           BASE=https://download.videolan.org/pub/cocoapods/prod
-          FILE=$(curl -fsSL "$BASE/" | grep -oE 'VLCKit-3\.[0-9.]+-[0-9a-f]+-[0-9a-f]+\.tar\.xz' | sort -uV | tail -1)
-          echo "VLCKit archive: $FILE" | tee $GITHUB_WORKSPACE/vlc.log
-          curl -fsSL -o vlc.tar.xz "$BASE/$FILE"
-          tar xf vlc.tar.xz
-          find . -maxdepth 4 \( -name "*.xcframework" -o -name "VLCKit.framework" \) | tee -a $GITHUB_WORKSPACE/vlc.log
-          XC=$(find . -maxdepth 4 -name "VLCKit.xcframework" | head -1)
-          if [ -n "$XC" ]; then
-            cp -R "$XC" $GITHUB_WORKSPACE/Vendor/VLCKit.xcframework
-          else
-            FW=$(find . -maxdepth 4 -name "VLCKit.framework" | head -1)
-            xcodebuild -create-xcframework -framework "$FW" -output $GITHUB_WORKSPACE/Vendor/VLCKit.xcframework
-          fi
+          # Newest first; use the first archive that really has the macOS universal build.
+          LIST=$(curl -fsSL "$BASE/" | grep -oE 'VLCKit-3\.[0-9.]+-[0-9a-f]+-[0-9a-f]+\.tar\.xz' | sort -uVr)
+          : > $GITHUB_WORKSPACE/vlc.log
+          for FILE in $LIST; do
+            echo "trying $FILE" | tee -a $GITHUB_WORKSPACE/vlc.log
+            rm -rf /tmp/vlc/x && mkdir -p /tmp/vlc/x && cd /tmp/vlc/x
+            curl -fsSL -o vlc.tar.xz "$BASE/$FILE" || { echo "  download failed" | tee -a $GITHUB_WORKSPACE/vlc.log; continue; }
+            tar xf vlc.tar.xz || { echo "  unpack failed" | tee -a $GITHUB_WORKSPACE/vlc.log; continue; }
+            XC=$(find . -maxdepth 4 -name "VLCKit.xcframework" | head -1)
+            if [ -n "$XC" ] && ls -d "$XC"/macos-* >/dev/null 2>&1; then
+              cp -R "$XC" $GITHUB_WORKSPACE/Vendor/VLCKit.xcframework
+              echo "  using $FILE" | tee -a $GITHUB_WORKSPACE/vlc.log
+              break
+            fi
+            find . -maxdepth 4 \( -name "*.xcframework" -o -name "VLCKit.framework" \) | sed 's/^/  found /' | tee -a $GITHUB_WORKSPACE/vlc.log
+          done
           cd $GITHUB_WORKSPACE
           find Vendor/VLCKit.xcframework -maxdepth 2 | tee -a vlc.log
           BIN=$(find Vendor/VLCKit.xcframework -path "*macos*" -name VLCKit -type f | head -1)
