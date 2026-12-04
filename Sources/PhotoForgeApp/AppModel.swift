@@ -93,12 +93,8 @@ final class AppModel {
     /// The object-removal engine, loaded once (the model must be installed).
     func inpainter(_ name: String) throws -> Inpainter {
         if let i = inpainters[name] { return i }
-        #if arch(x86_64)
-        let units: MLComputeUnits = .cpuOnly           // leave the Intel GPU to the window
-        #else
-        let units: MLComputeUnits = .cpuAndGPU
-        #endif
-        let i = try Inpainter(compiledModelURL: models.url(name), name: name == "LaMaInpaint" ? "LaMa" : "MI-GAN", computeUnits: units)
+        let i = try Inpainter(compiledModelURL: models.url(name), name: name == "LaMaInpaint" ? "LaMa" : "MI-GAN",
+                              computeUnits: Inpainter.defaultComputeUnits)
         inpainters[name] = i
         return i
     }

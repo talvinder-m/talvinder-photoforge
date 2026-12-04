@@ -753,7 +753,7 @@ enum SelfTest {
             // Square spans x 700–860, y (top-left) 1200−660=540…700. One stroke across it, wide enough.
             let stroke = Stroke(points: [CGPoint(x: 780.0 / Double(W), y: 620.0 / Double(H))], width: 260.0 / Double(W))
             guard let mask = EditorView.maskImage([stroke], width: W, height: H) else { return false }
-            let inp = try Inpainter(compiledModelURL: modelsDir.appendingPathComponent("MIGANInpaint.mlmodelc"), name: "MI-GAN", computeUnits: .cpuAndGPU)
+            let inp = try Inpainter(compiledModelURL: modelsDir.appendingPathComponent("MIGANInpaint.mlmodelc"), name: "MI-GAN", computeUnits: Inpainter.defaultComputeUnits)
             print("     model loaded; filling")
             let t1 = Date()
             let out = try inp.inpaint(dirty, mask: mask)

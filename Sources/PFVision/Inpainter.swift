@@ -15,6 +15,16 @@ public final class Inpainter: @unchecked Sendable {
     private let lock = NSLock()
     static let tile = 512
 
+    /// Where the model runs: on Intel Macs the processor (leaves the integrated GPU to the
+    /// window, and avoids GPU precision issues); on Apple silicon CPU + GPU.
+    public static var defaultComputeUnits: MLComputeUnits {
+        #if arch(x86_64)
+        .cpuOnly
+        #else
+        .cpuAndGPU
+        #endif
+    }
+
     public init(compiledModelURL url: URL, name: String, computeUnits: MLComputeUnits) throws {
         let cfg = MLModelConfiguration()
         cfg.computeUnits = computeUnits
