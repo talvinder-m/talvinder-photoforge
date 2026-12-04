@@ -22,11 +22,13 @@ struct EditSnapshot: Equatable {
 }
 
 enum EditorTool: String, CaseIterable, Identifiable {
-    case enhance = "Enhance", remove = "Remove", background = "Background", crop = "Crop"
+    case enhance = "Enhance", restore = "Restore", remove = "Remove", background = "Background", combine = "Combine", crop = "Crop"
     var id: String { rawValue }
     var symbol: String {
         switch self {
         case .enhance: "wand.and.stars"
+        case .restore: "photo.badge.checkmark"
+        case .combine: "person.2.crop.square.stack"
         case .remove: "eraser.line.dashed"
         case .background: "person.crop.rectangle.badge.plus"
         case .crop: "crop.rotate"
@@ -35,6 +37,8 @@ enum EditorTool: String, CaseIterable, Identifiable {
     var hint: String {
         switch self {
         case .enhance: "One-click improvement, plus fine controls"
+        case .restore: "Old photos: fading, scratches, blurry faces, colour"
+        case .combine: "Add a person or object from another photo"
         case .remove: "Paint over something to make it disappear"
         case .background: "Cut out the subject; new background or blur"
         case .crop: "Shape, smart placement, straighten"
@@ -72,6 +76,9 @@ final class EditorState {
     // Background
     var bgFrom: Int?                          // base the background is being replaced on
     var subjectMasks: [Int: CIImage] = [:]
+    // Combine
+    var combineFrom: Int?                     // base the subject is being placed on
+    var combineSubject: CIImage?
     // AI work in progress
     var aiLabel: String?
     var aiProgress: Double?
@@ -88,9 +95,9 @@ final class EditorState {
         history = Array(history.prefix(historyIndex + 1)) + [current]
         historyIndex = history.count - 1
     }
-    func undo() { guard canUndo else { return }; historyIndex -= 1; current = history[historyIndex]; bgFrom = nil }
-    func redo() { guard canRedo else { return }; historyIndex += 1; current = history[historyIndex]; bgFrom = nil }
-    func revert() { current = EditSnapshot(); aspect = nil; bgFrom = nil; commit() }
+    func undo() { guard canUndo else { return }; historyIndex -= 1; current = history[historyIndex]; bgFrom = nil; combineFrom = nil }
+    func redo() { guard canRedo else { return }; historyIndex += 1; current = history[historyIndex]; bgFrom = nil; combineFrom = nil }
+    func revert() { current = EditSnapshot(); aspect = nil; bgFrom = nil; combineFrom = nil; commit() }
 
     /// Adds a new pixel version made by an AI step and makes it current (undoable).
     func pushBase(_ img: CIImage, step: String, transparent: Bool? = nil, previewMax: CGFloat = 1800) {
@@ -114,7 +121,9 @@ final class EditorState {
         // AI steps are recorded (they're already in the base pixels, so rendering skips them).
         for step in current.aiSteps {
             let tool: AITool = step.hasPrefix("Remove") ? .objectRemoval : step.hasPrefix("Background") ? .backgroundRemoval
-                : step.hasPrefix("Portrait") ? .depthBlur : .autoEnhance
+                : step.hasPrefix("Portrait") ? .depthBlur : step.hasPrefix("Faces") ? .faceRestore
+                : step.hasPrefix("Colour") ? .colorize : step.hasPrefix("Repair") ? .restore
+                : step.hasPrefix("Combine") ? .backgroundRemoval : .autoEnhance
             s.push(EditLayer(operation: .aiEnhance(tool: tool, model: ModelStamp(name: step, version: "1", license: "", execution: "local"), strength: 1)))
         }
         s.push(EditLayer(operation: .adjust(current.adjustments)))
@@ -138,6 +147,7 @@ struct EditorView: View {
     @State private var moreEnhance = false
     @State private var moreSave = false
     @State private var askDownload: String?
+    @State private var afterDownload: (() -> Void)?
     @FocusState private var canvasFocused: Bool
     @AppStorage("editor.showControls") private var showControls = true
 
@@ -189,7 +199,18 @@ struct EditorView: View {
         }
         .task { await load() }
         .task(id: renderKey) { await renderPreview() }
-        .onChange(of: state.tool) { _, t in if t != .background { state.bgFrom = nil }; state.strokes = [] }
+        .onChange(of: state.tool) { _, t in
+            if t != .background { state.bgFrom = nil }
+            if t != .combine { state.combineFrom = nil }
+            state.strokes = []
+        }
+        .sheet(isPresented: $pickCombine) {
+            AssetPickerSheet(title: "Choose a photo with the person or object to add", excluding: asset.id) { row in
+                pickCombine = false
+                if let row { loadCombineSubject(row) }
+            }
+            .environment(model)
+        }
         .confirmationDialog("Discard your edits?", isPresented: $confirmClose) {
             Button("Discard Edits", role: .destructive) { state.aiTask?.cancel(); dismiss() }
             Button("Keep Editing", role: .cancel) {}
@@ -197,7 +218,8 @@ struct EditorView: View {
         .sheet(item: Binding(get: { askDownload.map { DownloadAsk(name: $0) } }, set: { askDownload = $0?.name })) { ask in
             ModelDownloadSheet(name: ask.name) { ok in
                 askDownload = nil
-                if ok { runRemove() }
+                if ok { (afterDownload ?? runRemove)() }
+                afterDownload = nil
             }
             .environment(model)
         }
@@ -208,7 +230,7 @@ struct EditorView: View {
     /// Preview re-renders when the edit or the tool (crop is hidden while painting) changes.
     private struct RenderKey: Equatable { var snapshot: EditSnapshot; var wholePhoto: Bool }
     private var renderKey: RenderKey {
-        RenderKey(snapshot: state.current, wholePhoto: state.tool == .remove || state.tool == .background)
+        RenderKey(snapshot: state.current, wholePhoto: state.tool == .remove || state.tool == .background || state.tool == .combine)
     }
 
     // MARK: Canvas
@@ -364,6 +386,8 @@ struct EditorView: View {
                 Group {
                     switch state.tool {
                     case .enhance: enhancePanel
+                    case .restore: restorePanel
+                    case .combine: combinePanel
                     case .remove: removePanel
                     case .background: backgroundPanel
                     case .crop: cropPanel
@@ -633,6 +657,162 @@ struct EditorView: View {
         applyBackground()
     }
 
+    // Restore
+
+    @State private var faceStrength = 0.8
+    @State private var colourAmount = 1.0
+
+    private var restorePanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button { runRepair() } label: { Label("Repair Old Photo", systemImage: "bandage").frame(maxWidth: .infinity) }
+                .buttonStyle(.borderedProminent).controlSize(.large)
+            Text("Brings back faded colour and contrast, and cleans dust, specks and fine scratches.")
+                .font(.caption).foregroundStyle(.secondary)
+            Divider()
+            Button { withModel("GFPGANFace", runFaces) } label: { Label("Sharpen Faces", systemImage: "face.smiling").frame(maxWidth: .infinity) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Strength").font(.callout)
+                Slider(value: $faceStrength, in: 0.3...1).controlSize(.small)
+            }
+            Text("Rebuilds blurry or low-resolution faces. Lower strength keeps more of the original look.")
+                .font(.caption).foregroundStyle(.secondary)
+            modelStatus("GFPGANFace")
+            Divider()
+            Button { withModel("Colorize", runColorize) } label: { Label("Colourise", systemImage: "paintpalette").frame(maxWidth: .infinity) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Colour amount").font(.callout)
+                Slider(value: $colourAmount, in: 0.4...1.6).controlSize(.small)
+            }
+            Text("Adds natural colour to black-and-white photos. Colours are the AI's best guess.")
+                .font(.caption).foregroundStyle(.secondary)
+            modelStatus("Colorize")
+        }
+    }
+
+    @ViewBuilder private func modelStatus(_ name: String) -> some View {
+        if !model.models.isInstalled(name) {
+            Text("Needs a one-time download\(model.models.size(name).map { " (\(ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file)))" } ?? "").")
+                .font(.caption2).foregroundStyle(.tertiary)
+        }
+    }
+
+    /// Runs `action` now if the model is installed, otherwise after the download sheet finishes.
+    private func withModel(_ name: String, _ action: @escaping () -> Void) {
+        if model.models.isInstalled(name) { action() } else { afterDownload = action; askDownload = name }
+    }
+
+    private func runRepair() {
+        let ctx = model.renderer.context
+        runAI("Repairing…", step: "Repair") { base, _ in
+            RestoreTools.denoise(RestoreTools.removeDust(RestoreTools.fixFading(base, context: ctx)), amount: 0.4)
+        }
+    }
+
+    private func runFaces() {
+        let restorer: FaceRestorer
+        do { restorer = try model.faceRestorer() } catch { model.banner = "Face restoration couldn't start: \(error.localizedDescription)"; return }
+        let ctx = model.renderer.context, strength = faceStrength
+        runAI("Restoring faces…", step: "Faces restored") { base, cg in
+            guard let cg else { throw Inpainter.InpaintError.badImage }
+            let (out, n) = try restorer.restore(cg, strength: strength, context: ctx)
+            if n == 0 { throw RestoreMessage.noFaces }
+            return out
+        }
+    }
+
+    private func runColorize() {
+        let colorizer: Colorizer
+        do { colorizer = try model.colorizer() } catch { model.banner = "Colourise couldn't start: \(error.localizedDescription)"; return }
+        let ctx = model.renderer.context, amount = colourAmount
+        runAI("Adding colour…", step: "Colourised") { base, _ in try colorizer.colorize(base, saturation: amount, context: ctx) }
+    }
+
+    // Combine
+
+    @State private var pickCombine = false
+    @State private var placement = Compositing.Placement()
+
+    private var combinePanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button { pickCombine = true } label: {
+                Label(state.combineSubject == nil ? "Choose a Photo…" : "Choose Another Photo…", systemImage: "photo.on.rectangle.angled")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent).controlSize(.large)
+            Button("From a File…") { pickCombineFile() }.controlSize(.small)
+            Text("The main person or object is cut out of that photo and placed into this one. Move and size it below.")
+                .font(.caption).foregroundStyle(.secondary)
+            if state.combineSubject != nil && state.combineFrom != nil {
+                placeSlider("Size", \.height, 0.1...1.2)
+                placeSlider("Left ↔ Right", \.center.x, 0...1)
+                placeSlider("Up ↕ Down", \.center.y, 0...1)
+                Toggle("Mirror", isOn: Binding(get: { placement.flipped }, set: { placement.flipped = $0; applyCombine() }))
+                Toggle("Match the lighting", isOn: Binding(get: { placement.harmonize }, set: { placement.harmonize = $0; applyCombine() }))
+                Toggle("Shadow", isOn: Binding(get: { placement.shadow }, set: { placement.shadow = $0; applyCombine() }))
+                Button("Done") { state.combineFrom = nil }
+            }
+        }
+    }
+
+    private func placeSlider(_ label: String, _ kp: WritableKeyPath<Compositing.Placement, CGFloat>, _ range: ClosedRange<CGFloat>) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.callout)
+            Slider(value: Binding(get: { placement[keyPath: kp] }, set: { placement[keyPath: kp] = $0 }), in: range,
+                   onEditingChanged: { if !$0 { applyCombine() } }).controlSize(.small)
+        }
+    }
+    private func placeSlider(_ label: String, _ kp: WritableKeyPath<Compositing.Placement, Double>, _ range: ClosedRange<Double>) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.callout)
+            Slider(value: Binding(get: { placement[keyPath: kp] }, set: { placement[keyPath: kp] = $0 }), in: range,
+                   onEditingChanged: { if !$0 { applyCombine() } }).controlSize(.small)
+        }
+    }
+
+    private func loadCombineSubject(_ row: AssetRow) {
+        state.aiLabel = "Cutting out the subject…"
+        state.aiTask = Task {
+            let data = try? await model.mediaSource.fullImageData(for: row.localIdentifier)
+            prepareCombine(data.flatMap(EditRenderer.image(from:)))
+        }
+    }
+
+    private func pickCombineFile() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        panel.message = "Choose a photo with the person or object to add"
+        guard panel.runModal() == .OK, let url = panel.url, let data = try? Data(contentsOf: url) else { return }
+        state.aiLabel = "Cutting out the subject…"
+        state.aiTask = Task { prepareCombine(EditRenderer.image(from: data)) }
+    }
+
+    private func prepareCombine(_ img: CIImage?) {
+        let renderer = model.renderer
+        state.aiLabel = "Cutting out the subject…"
+        state.aiTask = Task {
+            let cut: CIImage? = await Offload.run {
+                guard let img, let cg = renderer.cgImage(img, maxDimension: 3000) else { return nil }
+                guard let c = Compositing.cutout(cg, context: renderer.context), let px = renderer.cgImage(c) else { return nil }
+                return CIImage(cgImage: px)
+            }
+            state.aiLabel = nil
+            guard !Task.isCancelled else { return }
+            guard let cut else { model.banner = "No clear person or object was found in that photo."; return }
+            state.combineSubject = cut
+            state.combineFrom = state.current.base
+            placement = Compositing.Placement()
+            applyCombine()
+        }
+    }
+
+    private func applyCombine() {
+        guard let from = state.combineFrom, state.bases.indices.contains(from), let subject = state.combineSubject else { return }
+        let ctx = model.renderer.context, p = placement
+        runAI("Placing…", step: "Combine", from: from) { base, _ in
+            Compositing.place(subject, onto: base, p, context: ctx)
+        }
+    }
+
     // Crop
 
     @State private var smartPlace = true
@@ -751,7 +931,7 @@ struct EditorView: View {
             guard !Task.isCancelled else { return }
             switch result {
             case .success(let img):
-                if from != nil, state.current.base != idx, state.bgFrom == idx {
+                if from != nil, state.current.base != idx, state.bgFrom == idx || state.combineFrom == idx {
                     // Changing a background option replaces the previous choice rather than stacking.
                     state.current.base = idx
                     if let last = state.current.aiSteps.indices.last { state.current.aiSteps.remove(at: last) }
@@ -785,7 +965,7 @@ struct EditorView: View {
     private func renderPreview() async {
         guard let src = state.previewSource() else { return }
         // While painting or cutting out, show the whole photo (crop applies afterwards).
-        let stack = state.stack(for: asset, includeCrop: !(state.tool == .remove || state.tool == .background))
+        let stack = state.stack(for: asset, includeCrop: !(state.tool == .remove || state.tool == .background || state.tool == .combine))
         let renderer = model.renderer
         let cg = await Offload.run { renderer.cgImage(renderer.render(src, stack: stack)) }
         if let cg { state.preview = NSImage(cgImage: cg, size: .zero) }
@@ -852,6 +1032,11 @@ struct EditorView: View {
             model.banner = "Export failed: \(error.localizedDescription)"
         }
     }
+}
+
+enum RestoreMessage: LocalizedError {
+    case noFaces
+    var errorDescription: String? { "no faces were found that are large enough to restore" }
 }
 
 /// Grey-and-white squares behind see-through areas.

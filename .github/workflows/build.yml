@@ -147,11 +147,11 @@ jobs:
         run: |
           set -o pipefail
           APP=dist/PhotoForge.app/Contents/MacOS/PhotoForge
-          "$APP" --selftest 2>&1 | tee selftest.log
+          PF_TEST_FACES="$PWD/build/lfw" "$APP" --selftest 2>&1 | tee selftest.log
           # Intel slice via Rosetta, when the runner has it.
           if arch -x86_64 /usr/bin/true 2>/dev/null; then
             echo "== x86_64 slice (Rosetta)" | tee -a selftest.log
-            arch -x86_64 "$APP" --selftest 2>&1 | tee -a selftest.log
+            PF_TEST_FACES="$PWD/build/lfw" arch -x86_64 "$APP" --selftest 2>&1 | tee -a selftest.log
           else
             echo "Rosetta not available on this runner; x86_64 slice not executed" | tee -a selftest.log
           fi

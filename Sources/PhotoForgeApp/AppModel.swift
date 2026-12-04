@@ -98,6 +98,24 @@ final class AppModel {
         inpainters[name] = i
         return i
     }
+    @ObservationIgnored private var faceRestorerCache: FaceRestorer?
+    @ObservationIgnored private var colorizerCache: Colorizer?
+    /// Face restoration engine (model must be installed).
+    func faceRestorer() throws -> FaceRestorer {
+        if let f = faceRestorerCache { return f }
+        let f = try FaceRestorer(compiledModelURL: models.url("GFPGANFace"), computeUnits: Inpainter.defaultComputeUnits)
+        faceRestorerCache = f
+        return f
+    }
+    /// Colouriser (model must be installed).
+    func colorizer() throws -> Colorizer {
+        if let c = colorizerCache { return c }
+        let c = try Colorizer(compiledModelURL: models.url("Colorize"), computeUnits: Inpainter.defaultComputeUnits)
+        colorizerCache = c
+        return c
+    }
+    /// Panorama, HDR, group shot, collage… (opened from the grid).
+    var createRequest: CreateRequest?
     let superRes = SuperResolution(modelsDirectory: Bundle.main.resourceURL?.appendingPathComponent("Models"),
                                    computeUnits: MachineProfile.detect().mlComputeUnits)
 

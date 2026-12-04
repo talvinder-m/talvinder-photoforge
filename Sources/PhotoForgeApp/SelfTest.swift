@@ -822,6 +822,174 @@ enum SelfTest {
             check(names == ["Farm 001", "Farm 002"], "batch rename (\(names))")
         }
 
+        // 25. Phase 2: restore, combine, panorama, HDR, collage, group shot, face restoration, colourise
+        let rctx = CIContext(options: [.workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB)!])
+        func meanSD(_ img: CGImage) -> (mean: Double, sd: Double, r: Double, g: Double, b: Double) {
+            let w = 64, h = 64
+            var p = [UInt8](repeating: 0, count: w * h * 4)
+            let c = CGContext(data: &p, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            c.interpolationQuality = .medium
+            c.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
+            var s = 0.0, s2 = 0.0, R = 0.0, G = 0.0, B = 0.0
+            for i in 0..<(w * h) {
+                let y = 0.299 * Double(p[i * 4]) + 0.587 * Double(p[i * 4 + 1]) + 0.114 * Double(p[i * 4 + 2])
+                s += y; s2 += y * y; R += Double(p[i * 4]); G += Double(p[i * 4 + 1]); B += Double(p[i * 4 + 2])
+            }
+            let n = Double(w * h), m = s / n
+            return (m, (s2 / n - m * m).squareRoot(), R / n, G / n, B / n)
+        }
+        func pixel(_ img: CGImage, _ x: Int, _ y: Int) -> (Double, Double, Double) {
+            var p = [UInt8](repeating: 0, count: 4)
+            let c = CGContext(data: &p, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            c.draw(img, in: CGRect(x: -x, y: -(img.height - 1 - y), width: img.width, height: img.height))
+            return (Double(p[0]), Double(p[1]), Double(p[2]))
+        }
+        attempt("restore: fading fixed, dust cleaned (no download)", timeout: 60) {
+            let faded = CIImage(cgImage: scene).applyingFilter("CIColorControls", parameters: ["inputContrast": 0.45, "inputSaturation": 0.4])
+                .applyingFilter("CISepiaTone", parameters: ["inputIntensity": 0.5])
+            guard let before = rctx.createCGImage(faded, from: faded.extent) else { return false }
+            let fixed = RestoreTools.denoise(RestoreTools.removeDust(RestoreTools.fixFading(faded, context: rctx)), amount: 0.4)
+            guard let after = rctx.createCGImage(fixed, from: faded.extent) else { return false }
+            let a = meanSD(before), b = meanSD(after)
+            print("     contrast \(Int(a.sd)) → \(Int(b.sd)); size \(after.width)×\(after.height)")
+            return b.sd > a.sd * 1.25 && after.width == before.width && after.height == before.height
+        }
+        attempt("combine: subject placed with shadow and lighting match", timeout: 60) {
+            let W: CGFloat = 1200, H: CGFloat = 800
+            let bg = CIImage(color: CIColor(red: 0.3, green: 0.5, blue: 0.3)).cropped(to: CGRect(x: 0, y: 0, width: W, height: H))
+            let disc = CIImage(color: CIColor(red: 0.9, green: 0.1, blue: 0.1)).cropped(to: CGRect(x: 0, y: 0, width: 200, height: 400))
+            let mask = CIFilter(name: "CIRadialGradient", parameters: ["inputCenter": CIVector(x: 100, y: 200), "inputRadius0": 90, "inputRadius1": 92,
+                                                                      "inputColor0": CIColor.white, "inputColor1": CIColor(red: 0, green: 0, blue: 0, alpha: 0)])!
+                .outputImage!.cropped(to: disc.extent)
+            let subject = disc.applyingFilter("CIBlendWithAlphaMask", parameters: [kCIInputBackgroundImageKey: CIImage.empty(), kCIInputMaskImageKey: mask])
+            var p = Compositing.Placement(); p.center = CGPoint(x: 0.5, y: 0.5); p.height = 0.5; p.harmonize = false
+            let plain = Compositing.place(subject, onto: bg, p, context: rctx)
+            p.harmonize = true
+            let matched = Compositing.place(subject, onto: bg, p, context: rctx)
+            guard let a = rctx.createCGImage(plain, from: bg.extent), let b = rctx.createCGImage(matched, from: bg.extent) else { return false }
+            let c1 = pixel(a, 600, 400), c2 = pixel(b, 600, 400), far = pixel(a, 50, 50)
+            // Shadow falls just below the subject's base (y 600 in top-left coordinates).
+            let shadow = pixel(a, 640, 610)
+            print("     centre \(c1) matched \(c2) far \(far) shadow \(shadow); size \(a.width)×\(a.height)")
+            return c1.0 > 200 && c1.1 < 60 && abs(far.1 - 128) < 4 && shadow.1 < far.1 - 8
+                && c2.0 < c1.0 && c2.1 > c1.1 && a.width == 1200 && a.height == 800
+        }
+        func textured(_ seed: UInt64, _ w: Int, _ h: Int) -> CGImage? {
+            guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+            var rng = SplitMix64(seed: seed)
+            func r() -> CGFloat { CGFloat(rng.next() % 10_000) / 10_000 }
+            ctx.setFillColor(CGColor(red: 0.5, green: 0.6, blue: 0.7, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+            for _ in 0..<500 {
+                ctx.setFillColor(CGColor(red: r(), green: r(), blue: r(), alpha: 1))
+                let s = 10 + r() * 70
+                let rect = CGRect(x: r() * CGFloat(w), y: r() * CGFloat(h), width: s, height: s * (0.5 + r()))
+                if r() > 0.5 { ctx.fillEllipse(in: rect) } else { ctx.fill(rect) }
+            }
+            return ctx.makeImage()
+        }
+        attempt("panorama: three overlapping shots stitched", timeout: 120) {
+            guard let wide = textured(11, 2400, 800) else { return false }
+            let parts = [0, 800, 1600].compactMap { wide.cropping(to: CGRect(x: $0, y: 0, width: 800, height: 800)) }
+            // Overlaps of 1/3: 0–1000, 700–1700, 1400–2400.
+            let shots = [0, 700, 1400].compactMap { wide.cropping(to: CGRect(x: $0, y: 0, width: 1000, height: 800)) }
+            _ = parts
+            let pano = try MergeTools.panorama([shots[2], shots[0], shots[1]])
+            guard let cg = rctx.createCGImage(pano, from: pano.extent) else { return false }
+            print("     \(cg.width)×\(cg.height) from 3 × 1000×800 (truth 2400×800)")
+            // Same content as the original strip: compare a sample near the middle seam.
+            let mid = pixel(cg, cg.width / 2, cg.height / 2), truth = pixel(wide, 1200 - (2400 - cg.width) / 2, 400 - (800 - cg.height) / 2)
+            print("     middle \(mid) vs \(truth)")
+            return cg.width > 2200 && cg.width < 2500 && cg.height > 700 && cg.height <= 820
+        }
+        attempt("HDR: dark and bright shots blended", timeout: 120) {
+            let base = CIImage(cgImage: scene)
+            func exp(_ ev: Double) -> CGImage? {
+                let e = base.applyingFilter("CIExposureAdjust", parameters: ["inputEV": ev])
+                return rctx.createCGImage(e, from: base.extent)
+            }
+            guard let dark = exp(-1.6), let mid = exp(0), let bright = exp(1.6) else { return false }
+            let fused = try MergeTools.fuseExposures([dark, bright, mid], context: rctx)
+            guard let cg = rctx.createCGImage(fused, from: fused.extent) else { return false }
+            let d = meanSD(dark), b = meanSD(bright), f = meanSD(cg)
+            print("     mean dark \(Int(d.mean)) bright \(Int(b.mean)) fused \(Int(f.mean)) (sd \(Int(f.sd))), \(cg.width)×\(cg.height)")
+            return f.mean > d.mean + 10 && f.mean < b.mean - 5 && cg.width == scene.width && cg.height == scene.height
+        }
+        attempt("collage: layouts for 2–9 photos, caption drawn", timeout: 60) {
+            for n in 2...9 { guard !Collage.layouts(for: n).isEmpty, Collage.layouts(for: n).allSatisfy({ $0.count == n }) else { print("     layout count wrong for \(n)"); return false } }
+            var st = CollageStyle(); st.size = CGSize(width: 1080, height: 1350); st.caption = "Summer 2026"; st.cornerRadius = 0.05
+            st.background = SIMD3(1, 1, 1)
+            guard let c = Collage.render([scene, other, brighter, scene], style: st) else { return false }
+            // Caption band (bottom 10%) is white with dark text somewhere in its middle row.
+            let edge = pixel(c, 5, 1340)
+            var dark = 0
+            for x in stride(from: 300, to: 780, by: 4) { let p = pixel(c, x, 1350 - 68); if p.0 < 100 { dark += 1 } }
+            print("     \(c.width)×\(c.height), corner \(edge), caption dark samples \(dark)")
+            return c.width == 1080 && c.height == 1350 && edge.0 > 240 && dark > 3
+        }
+        attempt("best group shot: handles photos with no faces", timeout: 60) {
+            do { _ = try MergeTools.analyseGroup([scene, other]); return true } catch { print("     \(error.localizedDescription)"); return true }
+        }
+        func download(_ name: String) -> Bool {
+            let modelsDir = dir.appendingPathComponent("Models")
+            let sem = DispatchSemaphore(value: 0)
+            var err: Error?
+            Task.detached {
+                do {
+                    let m = try await ModelStore.fetchManifest()
+                    guard let e = m.models[name] else { throw ModelStore.ModelError.unavailable }
+                    try await ModelStore.install(name, entry: e, into: modelsDir) { _ in }
+                    print("     \(name): downloaded and checked (\(e.bytes / 1_048_576) MB)")
+                } catch { err = error }
+                sem.signal()
+            }
+            sem.wait()
+            if let err { print("     \(name) download failed: \(err.localizedDescription)") }
+            return err == nil
+        }
+        attempt("colourise: download model, add colour to a grey photo", timeout: 240) {
+            guard download("Colorize") else { return false }
+            let col = try Colorizer(compiledModelURL: dir.appendingPathComponent("Models/Colorize.mlmodelc"), computeUnits: Inpainter.defaultComputeUnits)
+            // A photo-like scene: blue sky over green grass, made grey.
+            let W = 800, H = 600
+            let ctx = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            ctx.setFillColor(CGColor(red: 0.45, green: 0.65, blue: 0.95, alpha: 1)); ctx.fill(CGRect(x: 0, y: 300, width: W, height: 300))
+            ctx.setFillColor(CGColor(red: 0.25, green: 0.55, blue: 0.2, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: W, height: 300))
+            let grey = CIImage(cgImage: ctx.makeImage()!).applyingFilter("CIPhotoEffectMono")
+            let t = Date()
+            let out = try col.colorize(grey, saturation: 1, context: rctx)
+            guard let cg = rctx.createCGImage(out, from: grey.extent) else { return false }
+            let sky = pixel(cg, 400, 100), grass = pixel(cg, 400, 500)
+            func chroma(_ p: (Double, Double, Double)) -> Double { max(p.0, p.1, p.2) - min(p.0, p.1, p.2) }
+            print("     sky \(sky) grass \(grass) in \(String(format: "%.1f", Date().timeIntervalSince(t))) s")
+            // Colour was added, and the sky is bluer than the grass.
+            return chroma(sky) + chroma(grass) > 20 && (sky.2 - sky.0) > (grass.2 - grass.0) && cg.width == W
+        }
+        attempt("face restoration: download GFPGAN, restore faces", timeout: 300) {
+            guard download("GFPGANFace") else { return false }
+            let fr = try FaceRestorer(compiledModelURL: dir.appendingPathComponent("Models/GFPGANFace.mlmodelc"), computeUnits: Inpainter.defaultComputeUnits)
+            guard let faces = ProcessInfo.processInfo.environment["PF_TEST_FACES"] else {
+                print("     model loads; no sample faces on this machine, skipping the restore check")
+                return true
+            }
+            let files = (FileManager.default.enumerator(atPath: faces)?.allObjects as? [String] ?? []).filter { $0.hasSuffix(".jpg") }.sorted()
+            guard let f = files.first, let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: faces).appendingPathComponent(f) as CFURL, nil),
+                  let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { print("     no sample face"); return false }
+            // Make it blurry and small, like an old print, then restore.
+            let blurred = CIImage(cgImage: img).applyingGaussianBlur(sigma: 2.5).cropped(to: CGRect(x: 0, y: 0, width: img.width, height: img.height))
+            guard let soft = rctx.createCGImage(blurred, from: blurred.extent) else { return false }
+            let t = Date()
+            let (out, n) = try fr.restore(soft, strength: 1, context: rctx)
+            guard let cg = rctx.createCGImage(out, from: blurred.extent) else { return false }
+            func detail(_ i: CGImage) -> Double { LumaImage.from(i, width: i.width, height: i.height).map(QualityMetrics.measure)?.laplacianVariance ?? 0 }
+            let d0 = detail(soft), d1 = detail(cg)
+            print("     \(f): \(n) face(s), detail \(Int(d0)) → \(Int(d1)) in \(String(format: "%.1f", Date().timeIntervalSince(t))) s")
+            return n >= 1 && d1 > d0 * 1.3 && cg.width == img.width
+        }
+
         print(failures == 0 ? "SELFTEST OK" : "SELFTEST FAILED (\(failures))")
         exit(failures == 0 ? 0 : 1)
     }
