@@ -900,7 +900,7 @@ enum SelfTest {
             // Overlaps of 1/3: 0–1000, 700–1700, 1400–2400.
             let shots = [0, 700, 1400].compactMap { wide.cropping(to: CGRect(x: $0, y: 0, width: 1000, height: 800)) }
             _ = parts
-            if let h = MergeTools.homography(shots[1], onto: shots[0]) {
+            if let h = MergeTools.alignment(shots[1], onto: shots[0]) {
                 let c = h * SIMD3<Float>(500, 400, 1)
                 print("     shot 2 centre lands at \(Int(c.x / c.z)),\(Int(c.y / c.z)) on shot 1 (expected 1200,400)")
             } else { print("     no homography between overlapping shots") }
@@ -1191,6 +1191,15 @@ enum SelfTest {
             var req = ImageGenerator.Request(prompt: "a red wooden barn, photo", image: photo, mask: mctx.makeImage()!)
             req.steps = Int(ProcessInfo.processInfo.environment["PF_SD_STEPS"] ?? "") ?? 10
             req.seed = 42
+            func dump(_ img: CGImage, _ name: String) {
+                guard let out = ProcessInfo.processInfo.environment["PF_TEST_DUMP"],
+                      let d = CGImageDestinationCreateWithURL(URL(fileURLWithPath: out).appendingPathComponent(name) as CFURL, UTType.png.identifier as CFString, 1, nil) else { return }
+                CGImageDestinationAddImage(d, img, nil); CGImageDestinationFinalize(d)
+            }
+            gen.onRejected = { img in
+                dump(img, "sd-rejected.png")
+                print("     rejected picture: OpenNSFW \(String(format: "%.2f", (try? SensitiveDetector(modelsDirectory: Bundle.main.resourceURL?.appendingPathComponent("Models"))?.score(img)) ?? -1))")
+            }
             print("     safety check on the starting picture: \((try? gen.isSafe(photo)).map { $0 ? "safe" : "FLAGGED" } ?? "error")")
             var last = Date()
             let out = try gen.generate(req) { p in
@@ -1198,6 +1207,7 @@ enum SelfTest {
                 return true
             }
             let secs = Date().timeIntervalSince(t1)
+            dump(out, "sd-fill.png")
             let corner = pixel(out, 30, 30), want = pixel(photo, 30, 30)
             let centre = meanSD(out.cropping(to: CGRect(x: 196, y: 232, width: 120, height: 120))!)
             print("     \(req.steps) steps in \(Int(secs)) s (incl. loading); corner \(corner) vs \(want); centre mean \(Int(centre.mean)) sd \(Int(centre.sd)) rgb \(Int(centre.r)),\(Int(centre.g)),\(Int(centre.b))")

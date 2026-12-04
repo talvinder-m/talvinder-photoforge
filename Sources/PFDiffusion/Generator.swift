@@ -35,6 +35,8 @@ public final class ImageGenerator: @unchecked Sendable {
     }
 
     public static let side = 512
+    /// Diagnostics only (self-test): called with a result the safety check rejected, before it's discarded.
+    public var onRejected: ((CGImage) -> Void)?
     let textEncoder: TextEncoder
     let unet: Unet
     let decoder: Decoder
@@ -108,7 +110,7 @@ public final class ImageGenerator: @unchecked Sendable {
             guard progress(Double(i + 1) / Double(steps.count + 1)) else { throw GenError.cancelled }
         }
         guard let image = try decoder.decode([denoised], scaleFactor: 0.18215).first else { throw GenError.badInput }
-        guard try safety.isSafe(image) else { throw GenError.unsafe }
+        guard try safety.isSafe(image) else { onRejected?(image); throw GenError.unsafe }
         _ = progress(1)
         return image
     }

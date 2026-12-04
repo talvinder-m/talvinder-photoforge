@@ -11,7 +11,7 @@ import Vision
 /// Creative AI: fill from a description, extend, compose, restyle. Runs Stable Diffusion on this
 /// Mac (Apple silicon only). Every request and result goes through the safety checks.
 extension AppModel {
-    static let generatorModel = "StableDiffusion15"
+    nonisolated static let generatorModel = "StableDiffusion15"
 
     /// Stable Diffusion needs Apple silicon (it would take many minutes per picture on Intel).
     var canGenerate: Bool {

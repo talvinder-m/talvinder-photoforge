@@ -44,6 +44,28 @@ public enum MergeTools {
         return simd_inverse(Sr) * M * simd_inverse(S)
     }
 
+    /// Alignment for photos that may be far apart (panorama neighbours, morph pairs): the shift
+    /// from phase correlation, then Vision's homography on the pre-shifted photo for the rest.
+    /// CI coordinates (bottom-left origin), mapping `moving` onto `reference`.
+    public static func alignment(_ moving: CGImage, onto reference: CGImage) -> simd_float3x3? {
+        guard let sh = PhaseCorrelation.shift(moving, onto: reference) else { return nil }
+        // Top-left shift → CI (bottom-left): y flips, and the two heights can differ.
+        let tx = Float(sh.dx), ty = Float(Double(reference.height) - Double(moving.height) - sh.dy)
+        let T = simd_float3x3(columns: (SIMD3(1, 0, 0), SIMD3(0, 1, 0), SIMD3(tx, ty, 1)))
+        // Refine on the overlap: shift the moving photo into the reference's frame first.
+        let shifted = CIImage(cgImage: moving).transformed(by: CGAffineTransform(translationX: CGFloat(tx), y: CGFloat(ty)))
+            .cropped(to: CGRect(x: 0, y: 0, width: reference.width, height: reference.height))
+        let bg = CIImage(cgImage: reference).applyingGaussianBlur(sigma: 30).cropped(to: CGRect(x: 0, y: 0, width: reference.width, height: reference.height))
+        let ctx = CIContext(options: [.useSoftwareRenderer: false])
+        if let cg = ctx.createCGImage(shifted.composited(over: bg), from: bg.extent), let R = homography(cg, onto: reference) {
+            // Accept the refinement only if it's a small correction.
+            let c = R * SIMD3<Float>(Float(reference.width) / 2, Float(reference.height) / 2, 1)
+            let moved = hypot(c.x / c.z - Float(reference.width) / 2, c.y / c.z - Float(reference.height) / 2)
+            if moved < Float(max(reference.width, reference.height)) * 0.05, abs(R[0][2]) + abs(R[1][2]) < 1e-3 { return R * T }
+        }
+        return T
+    }
+
     /// Applies a homography (CI coordinates) to an image.
     public static func warp(_ image: CIImage, _ H: simd_float3x3) -> CIImage {
         let e = image.extent
@@ -70,7 +92,7 @@ public enum MergeTools {
     /// Where `moving` sits relative to `reference` (centre offset in reference pixels), if the two
     /// overlap convincingly.
     static func offset(_ moving: CGImage, from reference: CGImage) -> CGPoint? {
-        guard let h = homography(moving, onto: reference) else { return nil }
+        guard let h = alignment(moving, onto: reference) else { return nil }
         let W = Float(moving.width), H = Float(moving.height)
         let pts = [SIMD3<Float>(0, 0, 1), SIMD3(W, 0, 1), SIMD3(0, H, 1), SIMD3(W, H, 1), SIMD3(W / 2, H / 2, 1)].map { h * $0 }
         guard pts.allSatisfy({ abs($0.z) > 1e-4 }) else { return nil }
@@ -116,12 +138,12 @@ public enum MergeTools {
         var H = [simd_float3x3](repeating: matrix_identity_float3x3, count: images.count)
         // Chain neighbours towards the middle.
         for i in stride(from: mid - 1, through: 0, by: -1) {
-            guard let h = homography(images[i], onto: images[i + 1]) else { throw MergeError.noOverlap }
+            guard let h = alignment(images[i], onto: images[i + 1]) else { throw MergeError.noOverlap }
             H[i] = H[i + 1] * h
         }
         if mid + 1 < images.count {
             for i in (mid + 1)..<images.count {
-                guard let h = homography(images[i], onto: images[i - 1]) else { throw MergeError.noOverlap }
+                guard let h = alignment(images[i], onto: images[i - 1]) else { throw MergeError.noOverlap }
                 H[i] = H[i - 1] * h
             }
         }

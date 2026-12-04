@@ -286,7 +286,7 @@ public enum Animator {
     /// A flow field from one overall alignment: where each pixel of `reference` is found in `moving`, minus its position.
     static func globalFlow(_ moving: CGImage, onto reference: CGImage, w: Int, h: Int) -> (dx: FloatMap, dy: FloatMap) {
         var dx = [Float](repeating: 0, count: w * h), dy = dx
-        if let H = MergeTools.homography(moving, onto: reference) {
+        if let H = MergeTools.alignment(moving, onto: reference) {
             // H maps moving → reference (bottom-left origin); we want reference → moving.
             let inv = simd_inverse(H)
             for y in 0..<h { for x in 0..<w {
