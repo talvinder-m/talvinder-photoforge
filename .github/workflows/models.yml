@@ -1,0 +1,78 @@
+name: Downloadable AI models
+
+# Converts the models PhotoForge downloads on first use and publishes them to the
+# "models-v1" release (not marked latest). The app reads manifest.json from there.
+on:
+  push:
+    branches: [main]
+    paths: [tools/convert_inpaint.py, .github/workflows/models.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: models
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Python tools
+        run: |
+          python -m venv /tmp/mlenv
+          /tmp/mlenv/bin/pip install "numpy<2" "torch==2.4.1" "coremltools==8.1" pillow 2>&1 | tail -2
+      - name: Convert inpainting models (LaMa, MI-GAN)
+        run: |
+          mkdir -p build/models dist
+          for kind in migan lama; do
+            /tmp/mlenv/bin/python tools/convert_inpaint.py build/models $kind 2>&1 | tee -a models.log || true
+          done
+      - name: Compile, package and write manifest
+        run: |
+          set -e
+          python3 - <<'PY' | tee -a models.log
+          import hashlib, json, os, subprocess, glob
+          meta = {
+            "MIGANInpaint": {"feature": "remove", "license": "MIT", "source": "Picsart-AI-Research/MI-GAN", "quality": 1},
+            "LaMaInpaint":  {"feature": "remove", "license": "Apache-2.0", "source": "advimman/lama", "quality": 2},
+          }
+          manifest = {"version": 1, "models": {}}
+          for pkg in sorted(glob.glob("build/models/*.mlpackage")):
+              name = os.path.basename(pkg)[:-len(".mlpackage")]
+              subprocess.run(["xcrun", "coremlcompiler", "compile", pkg, "build/compiled"], check=True, capture_output=True)
+              zipname = f"{name}.mlmodelc.zip"
+              subprocess.run(["ditto", "-c", "-k", "--keepParent", f"build/compiled/{name}.mlmodelc", f"dist/{zipname}"], check=True)
+              data = open(f"dist/{zipname}", "rb").read()
+              entry = dict(meta.get(name, {}))
+              entry.update({"file": zipname, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "revision": 1})
+              manifest["models"][name] = entry
+              print("packaged", name, len(data) // 1048576, "MB")
+          json.dump(manifest, open("dist/manifest.json", "w"), indent=2)
+          print(json.dumps(manifest, indent=2))
+          PY
+      - name: Publish to the models-v1 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view models-v1 >/dev/null 2>&1 || \
+            gh release create models-v1 --title "PhotoForge AI models (downloaded on first use)" \
+              --notes "Core ML models PhotoForge downloads when a feature is first used. LaMa: Apache-2.0. MI-GAN: MIT." \
+              --prerelease --latest=false
+          gh release upload models-v1 dist/* --clobber 2>&1 | tee -a models.log
+      - name: Publish log to ci-models branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp models.log /tmp/out/ 2>/dev/null || echo "no log" > /tmp/out/models.log
+          cp dist/manifest.json /tmp/out/ 2>/dev/null || true
+          cp build/models/*_test_result.png /tmp/out/ 2>/dev/null || true
+          echo "commit: ${GITHUB_SHA}" >> /tmp/out/models.log
+          cd /tmp/out && git init -q -b ci-models && git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -qm "models ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-models
