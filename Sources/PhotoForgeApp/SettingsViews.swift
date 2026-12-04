@@ -41,6 +41,7 @@ struct SettingsView: View {
             SharingSettingsSection()
 
             ReviewSettingsSection()
+            AIModelsSettingsSection()
 
             Section("Categories") {
                 Toggle("Sort photos into categories (documents, receipts, screenshots, WhatsApp, …)", isOn: $model.classifyEnabled)
@@ -402,5 +403,46 @@ struct ReviewSettingsSection: View {
                 .font(.caption).foregroundStyle(.secondary)
         }
         .onAppear { name = model.reviewName }
+    }
+}
+
+// MARK: - AI models
+
+struct AIModelsSettingsSection: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Section("AI models") {
+            ForEach(ModelStore.known, id: \.self) { name in
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text(ModelStore.titles[name] ?? name)
+                        Text(status(name)).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    if model.models.isInstalled(name) {
+                        Button("Delete", role: .destructive) { model.models.remove(name) }
+                            .help("Frees the space; it downloads again the next time you use it")
+                    } else if case .downloading(let f) = model.models.states[name] ?? .unknown {
+                        ProgressView(value: f).frame(width: 90)
+                    } else {
+                        Button("Download") { Task { try? await model.models.ensure(name) } }
+                    }
+                }
+            }
+            Text("Models download the first time a feature needs them, from PhotoForge's GitHub page, and then work offline. Your photos are never uploaded. Using \(ByteCountFormatter.string(fromByteCount: Int64(model.models.installedBytes), countStyle: .file)).")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .task { _ = try? await model.models.loadManifest() }
+    }
+
+    private func status(_ name: String) -> String {
+        if model.models.isInstalled(name) { return "Downloaded" }
+        let size = model.models.size(name).map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) } ?? ""
+        switch model.models.states[name] ?? .unknown {
+        case .failed(let m): return m
+        case .installing: return "Installing…"
+        default: return size.isEmpty ? "Not downloaded" : "Not downloaded · \(size)"
+        }
     }
 }

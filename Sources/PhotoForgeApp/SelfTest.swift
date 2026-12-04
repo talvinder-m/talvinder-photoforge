@@ -700,6 +700,99 @@ enum SelfTest {
                 && cleared[ids[2]]?.override == false && cleared[ids[3]]?.override == true && pendingCleared == 4
         }
 
+        // 24. AI editing: object removal (model downloaded from the models-v1 release),
+        //     background replacement, smart crop, auto enhance, batch edits
+        attempt("object removal: download MI-GAN, remove a painted object") {
+            let modelsDir = dir.appendingPathComponent("Models")
+            let sem = DispatchSemaphore(value: 0)
+            var err: Error?
+            let t0 = Date()
+            Task.detached {
+                do {
+                    let m = try await ModelStore.fetchManifest()
+                    guard let e = m.models["MIGANInpaint"] else { throw ModelStore.ModelError.unavailable }
+                    try await ModelStore.install("MIGANInpaint", entry: e, into: modelsDir) { _ in }
+                } catch { err = error }
+                sem.signal()
+            }
+            sem.wait()
+            if let err { print("     download failed: \(err.localizedDescription)"); return false }
+            let dl = Date().timeIntervalSince(t0)
+            // A 1600×1200 gradient with a red square; paint over the square like a user would.
+            let W = 1600, H = 1200
+            guard let ctx = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                  colors: [CGColor(red: 0.25, green: 0.45, blue: 0.7, alpha: 1), CGColor(red: 0.7, green: 0.75, blue: 0.4, alpha: 1)] as CFArray,
+                                  locations: [0, 1])!
+            ctx.drawLinearGradient(grad, start: .zero, end: CGPoint(x: W, y: H), options: [])
+            let clean = ctx.makeImage()!
+            ctx.setFillColor(CGColor(red: 0.9, green: 0.05, blue: 0.05, alpha: 1))
+            ctx.fill(CGRect(x: 700, y: 500, width: 160, height: 160))            // bottom-left origin
+            let dirty = ctx.makeImage()!
+            // Square spans x 700–860, y (top-left) 1200−660=540…700. One stroke across it, wide enough.
+            let stroke = Stroke(points: [CGPoint(x: 780.0 / Double(W), y: 620.0 / Double(H))], width: 260.0 / Double(W))
+            guard let mask = EditorView.maskImage([stroke], width: W, height: H) else { return false }
+            let inp = try Inpainter(compiledModelURL: modelsDir.appendingPathComponent("MIGANInpaint.mlmodelc"), name: "MI-GAN", computeUnits: .cpuAndGPU)
+            let t1 = Date()
+            let out = try inp.inpaint(dirty, mask: mask)
+            let secs = Date().timeIntervalSince(t1)
+            func px(_ img: CGImage, _ x: Int, _ y: Int) -> (Double, Double, Double) {
+                var p = [UInt8](repeating: 0, count: 4)
+                let c = CGContext(data: &p, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                c.draw(img, in: CGRect(x: -x, y: -(img.height - 1 - y), width: img.width, height: img.height))
+                return (Double(p[0]), Double(p[1]), Double(p[2]))
+            }
+            let centre = px(out, 780, 620), want = px(clean, 780, 620), far = px(out, 100, 100), farWant = px(clean, 100, 100)
+            let diff = abs(centre.0 - want.0) + abs(centre.1 - want.1) + abs(centre.2 - want.2)
+            let untouched = abs(far.0 - farWant.0) + abs(far.1 - farWant.1) + abs(far.2 - farWant.2)
+            print(String(format: "     removal: download %.1f s, fill %.2f s; centre now %.0f,%.0f,%.0f (background %.0f,%.0f,%.0f), elsewhere Δ%.0f",
+                         dl, secs, centre.0, centre.1, centre.2, want.0, want.1, want.2, untouched))
+            return out.width == W && out.height == H && diff < 45 && centre.0 < 160 && untouched <= 3
+        }
+        attempt("background: replace, transparency, portrait blur") {
+            let src = CIImage(cgImage: scene)
+            let e = src.extent
+            // A round "subject" mask in the middle.
+            let mask = CIFilter(name: "CIRadialGradient", parameters: [
+                "inputCenter": CIVector(x: e.midX, y: e.midY), "inputRadius0": e.height * 0.25, "inputRadius1": e.height * 0.27,
+                "inputColor0": CIColor.white, "inputColor1": CIColor.black])!.outputImage!.cropped(to: e)
+            let r = EditRenderer()
+            let clear = SubjectTools.replaceBackground(src, mask: mask, with: .transparent)
+            let white = SubjectTools.replaceBackground(src, mask: mask, with: .color(red: 1, green: 1, blue: 1))
+            let blur = SubjectTools.replaceBackground(src, mask: mask, with: .blur(radius: 12))
+            guard let c = r.cgImage(clear), let w = r.cgImage(white), let b = r.cgImage(blur) else { return false }
+            func alphaAndRGB(_ img: CGImage, _ x: Int, _ y: Int) -> [UInt8] {
+                var p = [UInt8](repeating: 0, count: 4)
+                let ctx = CGContext(data: &p, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                ctx.draw(img, in: CGRect(x: -x, y: -(img.height - 1 - y), width: img.width, height: img.height))
+                return p
+            }
+            let corner = alphaAndRGB(c, 5, 5), middle = alphaAndRGB(c, c.width / 2, c.height / 2), wc = alphaAndRGB(w, 5, 5)
+            let found = SubjectTools.subjectMask(scene).map { $0.method.rawValue } ?? "none"
+            print("     background: corner alpha \(corner[3]), centre alpha \(middle[3]), white corner \(wc[0...2]), blur \(b.width)×\(b.height), subject finder on test image: \(found)")
+            return corner[3] == 0 && middle[3] == 255 && wc[0] > 250 && wc[1] > 250 && wc[2] > 250 && b.width == c.width
+        }
+        do {
+            let r = SubjectTools.smartCrop(scene, aspect: 4.0 / 5)
+            let a = (r[2] * Double(scene.width)) / (r[3] * Double(scene.height))
+            check(abs(a - 0.8) < 0.01 && r[0] >= 0 && r[1] >= 0 && r[0] + r[2] <= 1.0001 && r[1] + r[3] <= 1.0001, "smart crop 4:5 (\(r.map { String(format: "%.2f", $0) }))")
+            let enhanced = SubjectTools.autoEnhance(CIImage(cgImage: scene))
+            check(enhanced.extent == CIImage(cgImage: scene).extent, "auto enhance keeps the size")
+        }
+        attempt("batch edit: enhance, white background, square, 1080 px") {
+            let url = dir.appendingPathComponent("batch-src.jpg")
+            try writeJPEG(scene, to: url)
+            var o = BatchOptions(); o.background = .white; o.aspect = 1; o.size = .medium
+            let r = EditRenderer()
+            guard let img = AppModel.batchProcess(try Data(contentsOf: url), o, renderer: r) else { return false }
+            let w = Int(img.extent.width.rounded()), h = Int(img.extent.height.rounded())
+            print("     batch: \(scene.width)×\(scene.height) → \(w)×\(h)")
+            return abs(w - h) <= 1 && max(w, h) <= 1080
+        }
+
         // 20. Renaming rules
         do {
             var r = BatchRename(); r.mode = .pattern; r.pattern = "Farm {n}"; r.start = 1; r.padding = 3

@@ -108,7 +108,7 @@ public struct CropSpec: Codable, Sendable, Equatable {
 
 public enum AITool: String, Codable, Sendable {
     case autoEnhance, denoise, deblur, upscale, jpegArtifacts, colorize, restore, dustAndScratch,
-         faceRestore, backgroundRemoval, depthBlur, documentCleanup
+         faceRestore, backgroundRemoval, depthBlur, documentCleanup, objectRemoval, smartCrop
 }
 
 public struct ModelStamp: Codable, Sendable, Equatable {

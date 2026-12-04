@@ -60,6 +60,7 @@ struct GridActions {
     var quickLook: (AssetRow) -> Void = { _ in }
     var export: ([Int64]) -> Void
     var move: ([Int64]) -> Void = { _ in }
+    var batch: ([Int64]) -> Void = { _ in }
     var makeAlbum: (_ title: String, _ ids: [Int64]) -> Void
     var isSmartAlbum = false
 }
@@ -81,6 +82,7 @@ struct PhotoGridView: View {
     @State private var tagRequest: TagRequest?
     @FocusState private var gridFocused: Bool
     @State private var quickLook: AssetRow?
+    @State private var batchRequest: BatchRequest?
 
     private var title: String {
         switch filter {
@@ -219,6 +221,7 @@ struct PhotoGridView: View {
             quickLook: { row in withAnimation(.easeOut(duration: 0.12)) { quickLook = row } },
             export: { ids in Task { await model.exportWithPanel(ids) } },
             move: { ids in Task { await model.moveToFolderWithPanel(ids) } },
+            batch: { ids in batchRequest = BatchRequest(assetIDs: ids) },
             makeAlbum: { t, ids in newAlbum = NewAlbumRequest(isFolder: false, assetIDs: ids, initialTitle: t) },
             isSmartAlbum: { if case .album(let id) = filter { return model.albums.first { $0.id == id }?.isSmart ?? false }; return false }())
     }
@@ -283,6 +286,7 @@ struct PhotoGridView: View {
         .sheet(item: $renameRequest) { r in RenameSheet(request: r).environment(model) }
         .sheet(item: $newAlbum) { r in NewAlbumSheet(request: r).environment(model) }
         .sheet(item: $tagRequest) { r in TagSheet(request: r).environment(model) }
+        .sheet(item: $batchRequest) { r in BatchEditSheet(request: r).environment(model) }
         .inspector(isPresented: $showPreview) {
             PreviewPane(asset: sel.focused)
                 .inspectorColumnWidth(min: 260, ideal: 340, max: 620)
@@ -311,6 +315,8 @@ struct PhotoGridView: View {
                     let ids = rows.filter { sel.ids.contains($0.id) }.map(\.id)
                     AddToAlbumMenu(ids: ids) { newAlbum = NewAlbumRequest(isFolder: false, assetIDs: ids) }
                         .help("Put the selected items in an album")
+                    Button { batchRequest = BatchRequest(assetIDs: ids) } label: { Label("Edit Selected", systemImage: "wand.and.stars") }
+                        .help("Apply edits to all the selected photos: enhance, background, shape and size")
                     Button { tagRequest = TagRequest(assetIDs: ids) } label: { Label("Tag", systemImage: "tag") }
                         .help("Tag the selected items")
                     if filter == .sensitive {
@@ -492,6 +498,7 @@ struct GridCell: View {
     @ViewBuilder private var menu: some View {
         let ids = sel.ids.contains(row.id) ? Array(sel.ids) : [row.id]
         Button("Quick Look (Space)") { sel.click(row, modifiers: []); actions.quickLook(row) }
+        Button(ids.count > 1 ? "Apply Edits to \(ids.count) Photos…" : "Apply Edits…") { actions.batch(ids) }
         if row.isVideo { Button("Play") { model.playRequest = row } } else { Button("Edit…") { model.editingAsset = row } }
         Button(ids.count > 1 ? "Copy \(ids.count) Items" : "Copy") { actions.copy(ids) }
         Button(ids.count > 1 ? "Copy \(ids.count) Items to Folder…" : "Copy to Folder…") { actions.export(ids) }

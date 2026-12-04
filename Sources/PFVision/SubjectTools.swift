@@ -1,0 +1,111 @@
+import Foundation
+import Vision
+import CoreImage
+import CoreImage.CIFilterBuiltins
+import CoreGraphics
+
+/// Subject cut-out, background replacement, portrait blur and smart crop — all with
+/// Vision and Core Image built into macOS (no download).
+public enum SubjectTools {
+    public enum Method: String, Sendable { case subject = "Subject", person = "Person" }
+
+    /// A soft mask of the main subject (white = subject), same size as `image`.
+    /// Uses Vision's subject lifting (any object, people, pets); falls back to person
+    /// segmentation if subject lifting isn't available on this Mac.
+    public static func subjectMask(_ image: CGImage) -> (mask: CIImage, method: Method)? {
+        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        let req = VNGenerateForegroundInstanceMaskRequest()
+        if (try? handler.perform([req])) != nil, let obs = req.results?.first, !obs.allInstances.isEmpty,
+           let buf = try? obs.generateScaledMaskForImage(forInstances: obs.allInstances, from: handler) {
+            return (CIImage(cvPixelBuffer: buf), .subject)
+        }
+        let p = VNGeneratePersonSegmentationRequest()
+        p.qualityLevel = .accurate
+        p.outputPixelFormat = kCVPixelFormatType_OneComponent8
+        guard (try? handler.perform([p])) != nil, let buf = p.results?.first?.pixelBuffer else { return nil }
+        let m = CIImage(cvPixelBuffer: buf)
+        // Person masks come out smaller than the photo: scale to fit.
+        let sx = CGFloat(image.width) / m.extent.width, sy = CGFloat(image.height) / m.extent.height
+        return (m.transformed(by: CGAffineTransform(scaleX: sx, y: sy)), .person)
+    }
+
+    public enum Background: Equatable, Sendable {
+        case transparent
+        case color(red: Double, green: Double, blue: Double)
+        case blur(radius: Double)
+        case image(CGImage)
+        public static func == (a: Background, b: Background) -> Bool {
+            switch (a, b) {
+            case (.transparent, .transparent): true
+            case let (.color(r1, g1, b1), .color(r2, g2, b2)): r1 == r2 && g1 == g2 && b1 == b2
+            case let (.blur(x), .blur(y)): x == y
+            case let (.image(x), .image(y)): x === y
+            default: false
+            }
+        }
+    }
+
+    /// The subject over a new background. `edge` softens (−) or tightens (+) the cut edge, in pixels.
+    public static func replaceBackground(_ source: CIImage, mask rawMask: CIImage, with bg: Background, edge: Double = 0) -> CIImage {
+        let extent = source.extent
+        var mask = rawMask.transformed(by: CGAffineTransform(translationX: extent.minX - rawMask.extent.minX,
+                                                             y: extent.minY - rawMask.extent.minY))
+        if edge < 0 { mask = mask.clampedToExtent().applyingGaussianBlur(sigma: -edge).cropped(to: extent) }
+        if edge > 0 { mask = mask.applyingFilter("CIMorphologyMinimum", parameters: ["inputRadius": edge]).cropped(to: extent) }
+        let background: CIImage
+        switch bg {
+        case .transparent:
+            background = CIImage(color: .clear).cropped(to: extent)
+        case let .color(r, g, b):
+            background = CIImage(color: CIColor(red: r, green: g, blue: b)).cropped(to: extent)
+        case .blur(let radius):
+            // Portrait look: background blurred more the further it is from the subject's edge.
+            let f = CIFilter.maskedVariableBlur()
+            f.inputImage = source.clampedToExtent()
+            f.mask = mask.applyingFilter("CIColorInvert").clampedToExtent()
+            f.radius = Float(radius)
+            background = (f.outputImage ?? source).cropped(to: extent)
+        case .image(let cg):
+            // Fill the frame with the new photo (aspect-fill, centred).
+            let ci = CIImage(cgImage: cg)
+            let s = max(extent.width / ci.extent.width, extent.height / ci.extent.height)
+            let scaled = ci.transformed(by: CGAffineTransform(scaleX: s, y: s))
+            background = scaled.transformed(by: CGAffineTransform(
+                translationX: extent.midX - scaled.extent.midX, y: extent.midY - scaled.extent.midY)).cropped(to: extent)
+        }
+        let f = CIFilter.blendWithMask()
+        f.inputImage = source
+        f.backgroundImage = background
+        f.maskImage = mask
+        return (f.outputImage ?? source).cropped(to: extent)
+    }
+
+    /// Crop rectangle (normalized, top-left origin) of the given aspect ratio (width/height),
+    /// placed over what draws the eye (Vision attention saliency), as large as possible.
+    public static func smartCrop(_ image: CGImage, aspect: Double) -> [Double] {
+        let W = Double(image.width), H = Double(image.height)
+        let imgAspect = W / H
+        var w = 1.0, h = 1.0
+        if aspect > imgAspect { h = imgAspect / aspect } else { w = aspect / imgAspect }
+        // Centre of interest, normalized top-left.
+        var cx = 0.5, cy = 0.5
+        let req = VNGenerateAttentionBasedSaliencyImageRequest()
+        if (try? VNImageRequestHandler(cgImage: image, options: [:]).perform([req])) != nil,
+           let objs = req.results?.first?.salientObjects, !objs.isEmpty {
+            let box = objs.map(\.boundingBox).reduce(objs[0].boundingBox) { $0.union($1) }   // bottom-left origin
+            cx = Double(box.midX); cy = 1 - Double(box.midY)
+        }
+        let x = min(max(cx - w / 2, 0), 1 - w), y = min(max(cy - h / 2, 0), 1 - h)
+        return [x, y, w, h]
+    }
+
+    /// One-click enhance: macOS's own analysis of the photo (tone, colour, face balance), baked in.
+    public static func autoEnhance(_ image: CIImage) -> CIImage {
+        var img = image
+        for f in image.autoAdjustmentFilters(options: [.redEye: false]) {
+            f.setValue(img, forKey: kCIInputImageKey)
+            img = f.outputImage ?? img
+        }
+        return img.cropped(to: image.extent)
+    }
+}
