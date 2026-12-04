@@ -5,6 +5,7 @@ import CoreGraphics
 import CoreVideo
 import Vision
 import Accelerate
+import simd
 
 /// Plain RGBA8 pixels (top-left origin), for fast frame warping on the CPU.
 public struct Pixels: @unchecked Sendable {
@@ -282,6 +283,21 @@ public enum Animator {
         return (FloatMap(width: w, height: h, v: dx), FloatMap(width: w, height: h, v: dy))
     }
 
+    /// A flow field from one overall alignment: where each pixel of `reference` is found in `moving`, minus its position.
+    static func globalFlow(_ moving: CGImage, onto reference: CGImage, w: Int, h: Int) -> (dx: FloatMap, dy: FloatMap) {
+        var dx = [Float](repeating: 0, count: w * h), dy = dx
+        if let H = MergeTools.homography(moving, onto: reference) {
+            // H maps moving → reference (bottom-left origin); we want reference → moving.
+            let inv = simd_inverse(H)
+            for y in 0..<h { for x in 0..<w {
+                let v = inv * SIMD3<Float>(Float(x) + 0.5, Float(h - y) - 0.5, 1)
+                let mx = v.x / v.z, my = Float(h) - v.y / v.z
+                dx[y * w + x] = mx - (Float(x) + 0.5); dy[y * w + x] = my - (Float(y) + 0.5)
+            } }
+        }
+        return (FloatMap(width: w, height: h, v: dx), FloatMap(width: w, height: h, v: dy))
+    }
+
     /// Morph from `a` to `b`: both photos are bent along the motion between them and cross-faded.
     /// `b` is first fitted to `a`'s size.
     public static func morph(_ a: Pixels, _ b: Pixels, frames: Int, frame: (Int, CGImage) -> Bool) throws {
@@ -290,7 +306,33 @@ public enum Animator {
         // Flow at a working size, both ways.
         let (fw, fh) = frameSize(W, H, maxSide: 640)
         guard let sa = Pixels(ca, width: fw, height: fh)?.cgImage, let sb = Pixels(cb, width: fw, height: fh)?.cgImage else { throw Inpainter.InpaintError.badImage }
-        let fab = try flow(sa, sb), fba = try flow(sb, sa)
+        // Motion between the photos: Vision's optical flow, or (if that isn't available on this
+        // Mac) one overall alignment, or nothing (a plain cross-fade).
+        let fab: (dx: FloatMap, dy: FloatMap), fba: (dx: FloatMap, dy: FloatMap)
+        if var f1 = try? flow(sa, sb), var f2 = try? flow(sb, sa), let pa = Pixels(sa), let pb = Pixels(sb) {
+            // Make sure the flow points the way this code expects (a(x) ≈ b(x + F)).
+            func err(_ f: (dx: FloatMap, dy: FloatMap), _ sign: Float, _ p: Pixels, _ q: Pixels) -> Float {
+                var e: Float = 0
+                q.data.withUnsafeBufferPointer { qp in
+                    for y in stride(from: 4, to: fh - 4, by: 7) { for x in stride(from: 4, to: fw - 4, by: 7) {
+                        var c: (Float, Float, Float, Float) = (0, 0, 0, 0)
+                        let i = y * fw + x
+                        let fx = Float(x) * Float(f.dx.width) / Float(fw), fy = Float(y) * Float(f.dx.height) / Float(fh)
+                        q.sample(qp.baseAddress!, Float(x) + sign * f.dx.at(fx, fy), Float(y) + sign * f.dy.at(fx, fy), &c)
+                        let o = i * 4
+                        e += abs(Float(p.data[o]) - c.0) + abs(Float(p.data[o + 1]) - c.1) + abs(Float(p.data[o + 2]) - c.2)
+                    } }
+                }
+                return e
+            }
+            if err(f1, -1, pa, pb) < err(f1, 1, pa, pb) {
+                f1 = (FloatMap(width: f1.dx.width, height: f1.dx.height, v: f1.dx.v.map { -$0 }), FloatMap(width: f1.dy.width, height: f1.dy.height, v: f1.dy.v.map { -$0 }))
+                f2 = (FloatMap(width: f2.dx.width, height: f2.dx.height, v: f2.dx.v.map { -$0 }), FloatMap(width: f2.dy.width, height: f2.dy.height, v: f2.dy.v.map { -$0 }))
+            }
+            fab = f1; fba = f2
+        } else {
+            fab = globalFlow(sb, onto: sa, w: fw, h: fh); fba = globalFlow(sa, onto: sb, w: fw, h: fh)
+        }
         let k = Float(W) / Float(fw)
         let abx = fab.dx.resized(W, H).blurred(2), aby = fab.dy.resized(W, H).blurred(2)
         let bax = fba.dx.resized(W, H).blurred(2), bay = fba.dy.resized(W, H).blurred(2)

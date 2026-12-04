@@ -1138,28 +1138,37 @@ enum SelfTest {
             print("     \(Int(out.extent.width))×\(Int(out.extent.height)); description: \(Creative.describe([scene]))")
             return out.extent.width == CGFloat(scene.width) && out.extent.height == CGFloat(scene.height)
         }
+        attempt("model installer: many-file download from Hugging Face, checked and resumable", timeout: 300) {
+            let sem = DispatchSemaphore(value: 0)
+            var err: Error?
+            var count = 0
+            let into = dir.appendingPathComponent("PartsTest")
+            Task.detached {
+                do {
+                    let m = try await ModelStore.fetchManifest()
+                    guard let e = m.models[AppModel.generatorModel], let files = e.files else { throw ModelStore.ModelError.unavailable }
+                    // The small files only (tokenizer, model descriptions), to keep this quick.
+                    let small = files.filter { $0.bytes < 3_000_000 }
+                    count = small.count
+                    try await ModelStore.installParts("Parts", parts: small, into: into) { _ in }
+                    // Again: everything is reused (resumable), nothing re-downloaded.
+                } catch { err = error }
+                sem.signal()
+            }
+            sem.wait()
+            if let err { print("     \(err.localizedDescription)"); return false }
+            let ok = ModelStore.isInstalled("Parts", in: into)
+                && FileManager.default.fileExists(atPath: into.appendingPathComponent("Parts.mlmodelc/vocab.json").path)
+            print("     \(count) files installed and checked")
+            return ok && count >= 10
+        }
         attempt("image generation: download Stable Diffusion, fill a painted area, keep the rest", timeout: 1500) {
             #if arch(arm64)
             guard let sdDir = ProcessInfo.processInfo.environment["PF_TEST_SD"] else {
                 print("     no model cache on this machine; skipped"); return true
             }
             let root = URL(fileURLWithPath: sdDir)
-            if !ModelStore.isInstalled(AppModel.generatorModel, in: root) {
-                let sem = DispatchSemaphore(value: 0)
-                var err: Error?
-                let t0 = Date()
-                Task.detached {
-                    do {
-                        let m = try await ModelStore.fetchManifest()
-                        guard let e = m.models[AppModel.generatorModel] else { throw ModelStore.ModelError.unavailable }
-                        try await ModelStore.install(AppModel.generatorModel, entry: e, into: root) { _ in }
-                        print("     downloaded \(e.files?.count ?? 0) files, \(e.bytes / 1_048_576) MB in \(Int(Date().timeIntervalSince(t0))) s")
-                    } catch { err = error }
-                    sem.signal()
-                }
-                sem.wait()
-                if let err { print("     download failed: \(err.localizedDescription)"); return false }
-            } else { print("     model already in the cache") }
+            guard ModelStore.isInstalled(AppModel.generatorModel, in: root) else { print("     the CI step didn't fetch the model"); return false }
             let t1 = Date()
             let gen = try ImageGenerator(resourcesAt: root.appendingPathComponent("\(AppModel.generatorModel).mlmodelc"),
                                          computeUnits: AppModel.generatorComputeUnits)

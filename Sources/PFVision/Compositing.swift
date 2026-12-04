@@ -65,6 +65,12 @@ public enum Compositing {
                 .concatenating(CGAffineTransform(translationX: h * 0.02, y: base)))
                 .applyingGaussianBlur(sigma: Double(h) * 0.02)
             out = shadow.composited(over: out)
+            // Contact shadow right under the subject, where it meets the ground.
+            let w = sub.extent.width * 0.75
+            let contact = CIImage(color: CIColor(red: 0, green: 0, blue: 0, alpha: 0.5))
+                .cropped(to: CGRect(x: sub.extent.midX - w / 2, y: base - h * 0.03, width: w, height: h * 0.06))
+                .applyingGaussianBlur(sigma: Double(h) * 0.015)
+            out = contact.composited(over: out)
         }
         return sub.composited(over: out).cropped(to: bg)
     }
@@ -89,18 +95,15 @@ public enum Compositing {
         let around = sub.extent.insetBy(dx: -sub.extent.width * 0.5, dy: -sub.extent.height * 0.3).intersection(bg.extent)
         guard let s = stats(sub, sub.extent), let b = stats(bg, around) else { return sub }
         let k = 0.5
-        let gain = SIMD3(1 + k * (b.sd.x / s.sd.x - 1), 1 + k * (b.sd.y / s.sd.y - 1), 1 + k * (b.sd.z / s.sd.z - 1))
-            .clamped(lowerBound: SIMD3(repeating: 0.6), upperBound: SIMD3(repeating: 1.6))
+        func ratio(_ b: Double, _ a: Double) -> Double { min(1.3, max(0.7, b / max(a, 0.05))) }
+        let gain = SIMD3(1 + k * (ratio(b.sd.x, s.sd.x) - 1), 1 + k * (ratio(b.sd.y, s.sd.y) - 1), 1 + k * (ratio(b.sd.z, s.sd.z) - 1))
         let target = s.mean + k * (b.mean - s.mean)
         let bias = target - gain * s.mean
-        // Premultiplied colour: bias scales with alpha.
+        // CIColorMatrix works on un-premultiplied colour, so see-through areas stay see-through.
         return sub.applyingFilter("CIColorMatrix", parameters: [
             "inputRVector": CIVector(x: gain.x, y: 0, z: 0, w: 0), "inputGVector": CIVector(x: 0, y: gain.y, z: 0, w: 0),
             "inputBVector": CIVector(x: 0, y: 0, z: gain.z, w: 0), "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1),
-            "inputBiasVector": CIVector(x: 0, y: 0, z: 0, w: 0)])
-            .applyingFilter("CIAdditionCompositing", parameters: [kCIInputBackgroundImageKey:
-                CIImage(color: CIColor(red: bias.x, green: bias.y, blue: bias.z, alpha: 0)).cropped(to: sub.extent)
-                    .applyingFilter("CIBlendWithAlphaMask", parameters: [kCIInputBackgroundImageKey: CIImage.empty(), kCIInputMaskImageKey: sub])])
+            "inputBiasVector": CIVector(x: bias.x, y: bias.y, z: bias.z, w: 0)])
     }
 }
 

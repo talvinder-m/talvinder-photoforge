@@ -44,6 +44,12 @@ def check(name, a, b, tol):
 
 # ------------------------------------------------------------------ GFPGAN
 
+def bare_package(name, path):
+    """Registers a package without running its __init__.py, so single modules can be imported."""
+    m = types.ModuleType(name); m.__path__ = [path]
+    sys.modules[name] = m
+
+
 def stub_basicsr():
     """GFPGAN's arch files import two helpers from basicsr; provide them without installing it."""
     reg = types.SimpleNamespace(register=lambda *a, **k: (lambda c: c))
@@ -88,6 +94,9 @@ def convert_gfpgan(out):
     src = os.path.join(out, "GFPGAN"); clone(GFPGAN_REPO, src)
     stub_basicsr()
     sys.path.insert(0, src)
+    # Skip the packages' __init__ files (they pull in training code); load just the network files.
+    bare_package("gfpgan", os.path.join(src, "gfpgan"))
+    bare_package("gfpgan.archs", os.path.join(src, "gfpgan", "archs"))
     from gfpgan.archs.gfpganv1_clean_arch import GFPGANv1Clean
     from gfpgan.archs import stylegan2_clean_arch as sg
     net = GFPGANv1Clean(out_size=512, num_style_feat=512, channel_multiplier=2, decoder_load_path=None,
@@ -139,6 +148,7 @@ class ColorWrap(nn.Module):
 def convert_colorize(out):
     src = os.path.join(out, "colorization"); clone(COLOR_REPO, src)
     sys.path.insert(0, src)
+    bare_package("colorizers", os.path.join(src, "colorizers"))
     from colorizers.siggraph17 import SIGGRAPHGenerator
     net = SIGGRAPHGenerator()
     net.load_state_dict(torch.load(fetch(COLOR_WEIGHTS, out), map_location="cpu"))

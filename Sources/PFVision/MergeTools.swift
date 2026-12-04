@@ -63,10 +63,51 @@ public enum MergeTools {
 
     // MARK: Panorama
 
+    /// Where `moving` sits relative to `reference` (centre offset in reference pixels), if the two
+    /// overlap convincingly.
+    static func offset(_ moving: CGImage, from reference: CGImage) -> CGPoint? {
+        guard let h = homography(moving, onto: reference) else { return nil }
+        let W = Float(moving.width), H = Float(moving.height)
+        let pts = [SIMD3<Float>(0, 0, 1), SIMD3(W, 0, 1), SIMD3(0, H, 1), SIMD3(W, H, 1), SIMD3(W / 2, H / 2, 1)].map { h * $0 }
+        guard pts.allSatisfy({ abs($0.z) > 1e-4 }) else { return nil }
+        let q = pts.map { CGPoint(x: CGFloat($0.x / $0.z), y: CGFloat($0.y / $0.z)) }
+        // Sane shape: about the same size, and overlapping the reference by at least a tenth.
+        let w = max(q[1].x, q[3].x) - min(q[0].x, q[2].x), hh = max(q[2].y, q[3].y) - min(q[0].y, q[1].y)
+        guard w > CGFloat(W) * 0.6, w < CGFloat(W) * 1.6, hh > CGFloat(H) * 0.6, hh < CGFloat(H) * 1.6 else { return nil }
+        let box = CGRect(x: min(q[0].x, q[2].x), y: min(q[0].y, q[1].y), width: w, height: hh)
+        let overlap = box.intersection(CGRect(x: 0, y: 0, width: reference.width, height: reference.height))
+        guard !overlap.isNull, overlap.width * overlap.height > CGFloat(reference.width * reference.height) * 0.1 else { return nil }
+        return CGPoint(x: q[4].x - CGFloat(reference.width) / 2, y: q[4].y - CGFloat(reference.height) / 2)
+    }
+
+    /// Puts shots in left-to-right (or bottom-to-top) order, whatever order they were chosen in.
+    public static func order(_ images: [CGImage]) -> [CGImage] {
+        let n = images.count
+        guard n >= 2 else { return images }
+        // Positions relative to the first photo, found through overlapping pairs.
+        var pos: [CGPoint?] = Array(repeating: nil, count: n)
+        pos[0] = .zero
+        var frontier = [0]
+        while let i = frontier.popLast() {
+            for j in 0..<n where pos[j] == nil {
+                if let d = offset(images[j], from: images[i]) {
+                    pos[j] = CGPoint(x: pos[i]!.x + d.x, y: pos[i]!.y + d.y)
+                    frontier.append(j)
+                }
+            }
+        }
+        guard pos.allSatisfy({ $0 != nil }) else { return images }
+        let p = pos.map { $0! }
+        let spreadX = (p.map(\.x).max()! - p.map(\.x).min()!), spreadY = (p.map(\.y).max()! - p.map(\.y).min()!)
+        let idx = (0..<n).sorted { spreadX >= spreadY ? p[$0].x < p[$1].x : p[$0].y < p[$1].y }
+        return idx.map { images[$0] }
+    }
+
     /// Joins overlapping photos into one wide picture. The middle photo stays straight; the
     /// others are bent to meet it, and seams are blended softly. `crop` trims ragged edges.
     public static func panorama(_ images: [CGImage], crop: Bool = true) throws -> CIImage {
         guard images.count >= 2 else { throw MergeError.tooFew }
+        let images = order(images)
         let mid = images.count / 2
         var H = [simd_float3x3](repeating: matrix_identity_float3x3, count: images.count)
         // Chain neighbours towards the middle.
