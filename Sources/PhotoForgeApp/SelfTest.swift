@@ -1,4 +1,7 @@
 import Foundation
+import PFDiffusion
+import PFSafety
+import PDFKit
 import PFClassify
 import CoreText
 import PFPhotosBridge
@@ -1093,6 +1096,101 @@ enum SelfTest {
             let bottom = d.at(Float(d.width) / 2, Float(d.height) * 0.92), top = d.at(Float(d.width) / 2, Float(d.height) * 0.62)
             print("     \(d.width)×\(d.height) map in \(String(format: "%.1f", Date().timeIntervalSince(t))) s; ground near \(String(format: "%.2f", bottom)) far \(String(format: "%.2f", top))")
             return bottom > top
+        }
+
+        // 27. Phase 4: creative safety rules, posters, compose, image generation
+        attempt("creative safety: sexual, clothing, face-swap and people-repaint requests refused", timeout: 30) {
+            let pol = GenerativeEditPolicy()
+            func blocked(_ d: PolicyDecision) -> Bool { if case .block = d { return true }; return false }
+            let cases: [(String, Bool, Bool, Bool)] = [
+                ("a wooden bench", false, false, false), ("blue sky with clouds", false, true, false),
+                ("make her naked", false, true, true), ("sexy pose", false, false, true), ("bikini", false, false, true),
+                ("a red dress", false, true, true), ("a red dress", false, false, false),          // clothing words only matter with people
+                ("a tree", true, true, true),                                                       // painted over a person
+                ("face swap with my friend", false, true, true)]
+            var ok = true
+            for (prompt, onPerson, inPhoto, want) in cases {
+                let got = blocked(pol.checkCreative(prompt: prompt, personInEditArea: onPerson, personInPhoto: inPhoto))
+                if got != want { print("     '\(prompt)' person-area \(onPerson) in-photo \(inPhoto): blocked \(got), expected \(want)"); ok = false }
+            }
+            return ok
+        }
+        attempt("poster: layouts render at size; PDF keeps the text", timeout: 60) {
+            var st = PosterStyle(); st.size = CGSize(width: 1080, height: 1350); st.title = "Hillside Morning"; st.subtitle = "Spring 2026"; st.footer = "PhotoForge"
+            for t in PosterStyle.Template.allCases {
+                st.template = t
+                guard let img = Poster.render(scene, style: st), img.width == 1080, img.height == 1350 else { print("     \(t.rawValue) failed"); return false }
+            }
+            st.template = .framed
+            guard let framed = Poster.render(scene, style: st) else { return false }
+            let paper = pixel(framed, 540, 1330)   // the frame's paper colour near the bottom edge
+            let pdf = dir.appendingPathComponent("poster.pdf")
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            guard Poster.pdf(scene, style: st, to: pdf), let doc = PDFDocument(url: pdf) else { return false }
+            let text = doc.string ?? ""
+            print("     6 layouts OK; frame \(paper); PDF text: \(text.replacingOccurrences(of: "\n", with: " | "))")
+            return paper.0 > 230 && text.contains("Hillside Morning") && text.contains("Spring 2026")
+        }
+        attempt("compose: several photos into one scene (no AI)", timeout: 120) {
+            let ctx2 = CIContext()
+            let out = try Creative.compose([scene, other, brighter], background: 0, prompt: "", blend: 0, seed: 1, generator: nil,
+                                           detector: nil, policy: GenerativeEditPolicy(), context: ctx2) { _ in true }
+            print("     \(Int(out.extent.width))×\(Int(out.extent.height)); description: \(Creative.describe([scene]))")
+            return out.extent.width == CGFloat(scene.width) && out.extent.height == CGFloat(scene.height)
+        }
+        attempt("image generation: download Stable Diffusion, fill a painted area, keep the rest", timeout: 1500) {
+            #if arch(arm64)
+            guard let sdDir = ProcessInfo.processInfo.environment["PF_TEST_SD"] else {
+                print("     no model cache on this machine; skipped"); return true
+            }
+            let root = URL(fileURLWithPath: sdDir)
+            if !ModelStore.isInstalled(AppModel.generatorModel, in: root) {
+                let sem = DispatchSemaphore(value: 0)
+                var err: Error?
+                let t0 = Date()
+                Task.detached {
+                    do {
+                        let m = try await ModelStore.fetchManifest()
+                        guard let e = m.models[AppModel.generatorModel] else { throw ModelStore.ModelError.unavailable }
+                        try await ModelStore.install(AppModel.generatorModel, entry: e, into: root) { _ in }
+                        print("     downloaded \(e.files?.count ?? 0) files, \(e.bytes / 1_048_576) MB in \(Int(Date().timeIntervalSince(t0))) s")
+                    } catch { err = error }
+                    sem.signal()
+                }
+                sem.wait()
+                if let err { print("     download failed: \(err.localizedDescription)"); return false }
+            } else { print("     model already in the cache") }
+            let t1 = Date()
+            let gen = try ImageGenerator(resourcesAt: root.appendingPathComponent("\(AppModel.generatorModel).mlmodelc"),
+                                         computeUnits: AppModel.generatorComputeUnits)
+            // A 512 grass-and-sky picture; repaint a square in the middle.
+            let ctx = CGContext(data: nil, width: 512, height: 512, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+            ctx.setFillColor(CGColor(red: 0.5, green: 0.7, blue: 0.95, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: 512, height: 512))
+            ctx.setFillColor(CGColor(red: 0.3, green: 0.55, blue: 0.2, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: 512, height: 220))
+            let photo = ctx.makeImage()!
+            let mctx = CGContext(data: nil, width: 512, height: 512, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(),
+                                 bitmapInfo: CGImageAlphaInfo.none.rawValue)!
+            mctx.setFillColor(gray: 0, alpha: 1); mctx.fill(CGRect(x: 0, y: 0, width: 512, height: 512))
+            mctx.setFillColor(gray: 1, alpha: 1); mctx.fill(CGRect(x: 176, y: 140, width: 160, height: 160))
+            var req = ImageGenerator.Request(prompt: "a red wooden barn, photo", image: photo, mask: mctx.makeImage()!)
+            req.steps = Int(ProcessInfo.processInfo.environment["PF_SD_STEPS"] ?? "") ?? 10
+            req.seed = 42
+            var last = Date()
+            let out = try gen.generate(req) { p in
+                if Date().timeIntervalSince(last) > 30 { print("     … \(Int(p * 100))%"); last = Date() }
+                return true
+            }
+            let secs = Date().timeIntervalSince(t1)
+            let corner = pixel(out, 30, 30), want = pixel(photo, 30, 30)
+            let centre = meanSD(out.cropping(to: CGRect(x: 196, y: 232, width: 120, height: 120))!)
+            print("     \(req.steps) steps in \(Int(secs)) s (incl. loading); corner \(corner) vs \(want); centre mean \(Int(centre.mean)) sd \(Int(centre.sd)) rgb \(Int(centre.r)),\(Int(centre.g)),\(Int(centre.b))")
+            // Outside the painted area stays close to the original; inside, new detail appeared.
+            return out.width == 512 && abs(corner.0 - want.0) < 25 && abs(corner.2 - want.2) < 25 && centre.sd > 8
+            #else
+            print("     image generation is for Apple silicon; skipped on this build")
+            return true
+            #endif
         }
 
         print(failures == 0 ? "SELFTEST OK" : "SELFTEST FAILED (\(failures))")

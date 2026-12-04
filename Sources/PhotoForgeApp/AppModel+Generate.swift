@@ -6,6 +6,7 @@ import PFCore
 import PFVision
 import PFSafety
 import PFDiffusion
+import Vision
 
 /// Creative AI: fill from a description, extend, compose, restyle. Runs Stable Diffusion on this
 /// Mac (Apple silicon only). Every request and result goes through the safety checks.
@@ -176,5 +177,56 @@ enum Creative {
                 .cropped(to: rect)
         }
         return result
+    }
+}
+
+extension Creative {
+    /// Words describing what's in the photos, for the AI's description.
+    static func describe(_ photos: [CGImage]) -> String {
+        var labels: [String] = []
+        for p in photos {
+            let req = VNClassifyImageRequest()
+            try? VNImageRequestHandler(cgImage: p, options: [:]).perform([req])
+            let top = (req.results ?? []).filter { $0.confidence > 0.25 }.prefix(3).map { $0.identifier.replacingOccurrences(of: "_", with: " ") }
+            for t in top where !labels.contains(t) { labels.append(t) }
+        }
+        return labels.isEmpty ? "a natural photo" : "a photo of " + labels.prefix(6).joined(separator: ", ")
+    }
+
+    /// One picture from several: the background from one photo, the main subject of each of the
+    /// others placed into it (matched lighting, shadows), then optionally blended by the AI.
+    /// The subjects themselves are never repainted.
+    static func compose(_ photos: [CGImage], background: Int, prompt: String, blend: Float, seed: UInt32,
+                        generator: ImageGenerator?, detector: SensitiveDetector?, policy: GenerativeEditPolicy, context: CIContext,
+                        progress: (Double) -> Bool) throws -> CIImage {
+        guard photos.indices.contains(background) else { throw ImageGenerator.GenError.badInput }
+        let bgCG = photos[background]
+        let bg = CIImage(cgImage: bgCG)
+        let others = photos.indices.filter { $0 != background }
+        var out = bg
+        var subjectsAlpha = CIImage(color: .clear).cropped(to: bg.extent)
+        for (k, i) in others.enumerated() {
+            guard let cut = Compositing.cutout(photos[i], context: context) else { continue }
+            var p = Compositing.Placement()
+            p.center = CGPoint(x: Double(k + 1) / Double(others.count + 1), y: 0.6)
+            p.height = others.count > 3 ? 0.42 : 0.55
+            out = Compositing.place(cut, onto: out, p, context: context)
+            // Where the subject now is (its alpha), for keeping it unchanged later.
+            let solid = Compositing.place(cut.applyingFilter("CIColorMatrix", parameters: [
+                "inputRVector": CIVector(x: 0, y: 0, z: 0, w: 1), "inputGVector": CIVector(x: 0, y: 0, z: 0, w: 1),
+                "inputBVector": CIVector(x: 0, y: 0, z: 0, w: 1), "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1)]),
+                onto: CIImage(color: .clear).cropped(to: bg.extent), { var q = p; q.harmonize = false; q.shadow = false; return q }(), context: context)
+            subjectsAlpha = solid.composited(over: subjectsAlpha)
+            guard progress(Double(k + 1) / Double(others.count) * 0.2) else { throw ImageGenerator.GenError.cancelled }
+        }
+        guard blend > 0.01, let generator else { return out.cropped(to: bg.extent) }
+        guard let composite = cg(out.cropped(to: bg.extent), context) else { throw ImageGenerator.GenError.badInput }
+        let styled = try restyle(composite, prompt: prompt + ", one coherent photo, consistent lighting, realistic", strength: blend,
+                                 keepPeople: false, seed: seed, generator: generator, detector: detector, policy: policy, context: context) {
+            progress(0.2 + $0 * 0.8)
+        }
+        // Subjects back on top, unchanged; the AI only reworks the scene around them.
+        let keep = subjectsAlpha.applyingFilter("CIMorphologyMinimum", parameters: ["inputRadius": 2]).applyingGaussianBlur(sigma: 2).cropped(to: bg.extent)
+        return out.applyingFilter("CIBlendWithMask", parameters: [kCIInputBackgroundImageKey: styled, kCIInputMaskImageKey: keep]).cropped(to: bg.extent)
     }
 }

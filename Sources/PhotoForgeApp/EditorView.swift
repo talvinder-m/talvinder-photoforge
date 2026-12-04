@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 import PFDatabase
 import PFEditing
 import PFVision
+import PFDiffusion
 
 // MARK: - State
 
@@ -22,12 +23,13 @@ struct EditSnapshot: Equatable {
 }
 
 enum EditorTool: String, CaseIterable, Identifiable {
-    case enhance = "Enhance", restore = "Restore", remove = "Remove", background = "Background", combine = "Combine", crop = "Crop"
+    case enhance = "Enhance", restore = "Restore", remove = "Remove", generate = "Fill & Extend", background = "Background", combine = "Combine", crop = "Crop"
     var id: String { rawValue }
     var symbol: String {
         switch self {
         case .enhance: "wand.and.stars"
         case .restore: "photo.badge.checkmark"
+        case .generate: "sparkles"
         case .combine: "person.2.crop.square.stack"
         case .remove: "eraser.line.dashed"
         case .background: "person.crop.rectangle.badge.plus"
@@ -38,6 +40,7 @@ enum EditorTool: String, CaseIterable, Identifiable {
         switch self {
         case .enhance: "One-click improvement, plus fine controls"
         case .restore: "Old photos: fading, scratches, blurry faces, colour"
+        case .generate: "Paint an area and describe what goes there; or make the photo bigger"
         case .combine: "Add a person or object from another photo"
         case .remove: "Paint over something to make it disappear"
         case .background: "Cut out the subject; new background or blur"
@@ -123,7 +126,8 @@ final class EditorState {
             let tool: AITool = step.hasPrefix("Remove") ? .objectRemoval : step.hasPrefix("Background") ? .backgroundRemoval
                 : step.hasPrefix("Portrait") ? .depthBlur : step.hasPrefix("Faces") ? .faceRestore
                 : step.hasPrefix("Colour") ? .colorize : step.hasPrefix("Repair") ? .restore
-                : step.hasPrefix("Combine") ? .backgroundRemoval : .autoEnhance
+                : step.hasPrefix("Combine") ? .backgroundRemoval : step.hasPrefix("Fill") ? .objectRemoval
+                : step.hasPrefix("Extend") ? .smartCrop : .autoEnhance
             s.push(EditLayer(operation: .aiEnhance(tool: tool, model: ModelStamp(name: step, version: "1", license: "", execution: "local"), strength: 1)))
         }
         s.push(EditLayer(operation: .adjust(current.adjustments)))
@@ -230,7 +234,7 @@ struct EditorView: View {
     /// Preview re-renders when the edit or the tool (crop is hidden while painting) changes.
     private struct RenderKey: Equatable { var snapshot: EditSnapshot; var wholePhoto: Bool }
     private var renderKey: RenderKey {
-        RenderKey(snapshot: state.current, wholePhoto: state.tool == .remove || state.tool == .background || state.tool == .combine)
+        RenderKey(snapshot: state.current, wholePhoto: state.tool == .remove || state.tool == .background || state.tool == .combine || state.tool == .generate)
     }
 
     // MARK: Canvas
@@ -247,7 +251,7 @@ struct EditorView: View {
                 } else if showOriginal {
                     imageView(state.original, label: "Original")
                 } else {
-                    imageView(state.preview, label: nil, paintable: state.tool == .remove && state.aiLabel == nil)
+                    imageView(state.preview, label: nil, paintable: (state.tool == .remove || (state.tool == .generate && model.canGenerate)) && state.aiLabel == nil)
                 }
                 if let label = state.aiLabel { aiOverlay(label) }
             }
@@ -260,7 +264,7 @@ struct EditorView: View {
                 return .handled
             }
             .onKeyPress(characters: CharacterSet(charactersIn: "[]")) { press in
-                guard state.tool == .remove else { return .ignored }
+                guard state.tool == .remove || state.tool == .generate else { return .ignored }
                 brushSize = min(0.25, max(0.005, brushSize * (press.characters == "]" ? 1.25 : 0.8)))
                 return .handled
             }
@@ -339,8 +343,8 @@ struct EditorView: View {
             .onEnded { _ in
                 if let s = state.activeStroke { state.strokes.append(s) }
                 state.activeStroke = nil
-                // It disappears when you lift.
-                runRemove()
+                // It disappears when you lift (Remove); Fill waits for a description.
+                if state.tool == .remove { runRemove() }
             }
     }
 
@@ -389,6 +393,7 @@ struct EditorView: View {
                     case .restore: restorePanel
                     case .combine: combinePanel
                     case .remove: removePanel
+                    case .generate: generatePanel
                     case .background: backgroundPanel
                     case .crop: cropPanel
                     }
@@ -689,13 +694,6 @@ struct EditorView: View {
         }
     }
 
-    @ViewBuilder private func modelStatus(_ name: String) -> some View {
-        if !model.models.isInstalled(name) {
-            Text("Needs a one-time download\(model.models.size(name).map { " (\(ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file)))" } ?? "").")
-                .font(.caption2).foregroundStyle(.tertiary)
-        }
-    }
-
     /// Runs `action` now if the model is installed, otherwise after the download sheet finishes.
     private func withModel(_ name: String, _ action: @escaping () -> Void) {
         if model.models.isInstalled(name) { action() } else { afterDownload = action; askDownload = name }
@@ -725,6 +723,108 @@ struct EditorView: View {
         do { colorizer = try model.colorizer() } catch { model.banner = "Colourise couldn't start: \(error.localizedDescription)"; return }
         let ctx = model.renderer.context, amount = colourAmount
         runAI("Adding colour…", step: "Colourised") { base, _ in try colorizer.colorize(base, saturation: amount, context: ctx) }
+    }
+
+    // Fill & Extend (Stable Diffusion, Apple silicon)
+
+    @State private var fillPrompt = ""
+    @State private var seed: UInt32 = UInt32.random(in: 1...999_999)
+    @State private var extendBy = 0.25
+
+    @ViewBuilder private var generatePanel: some View {
+        if !model.canGenerate {
+            Text("Fill & Extend uses an image-generation AI that needs a Mac with Apple silicon (M1 or later). Everything else in the editor works on this Mac.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Fill").font(.headline)
+                Text("Paint the area, describe what should be there, then press Fill.").font(.caption).foregroundStyle(.secondary)
+                TextField("e.g. a wooden bench, a small boat, blue sky", text: $fillPrompt, axis: .vertical).lineLimit(1...3)
+                HStack {
+                    Button { runFill(newSeed: false) } label: { Label("Fill", systemImage: "sparkles").frame(maxWidth: .infinity) }
+                        .buttonStyle(.borderedProminent).disabled(state.strokes.isEmpty)
+                    Button("Clear") { state.strokes = [] }.disabled(state.strokes.isEmpty)
+                }
+                if state.current.aiSteps.last?.hasPrefix("Fill") == true {
+                    Button("Try Another Version") { state.undo(); runFill(newSeed: true) }.controlSize(.small)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack { Text("Brush size").font(.callout); Spacer(); Text("[ ]").font(.caption.monospaced()).foregroundStyle(.secondary) }
+                    Slider(value: $brushSize, in: 0.005...0.25).controlSize(.small)
+                }
+                Divider()
+                Text("Extend").font(.headline)
+                Text("Makes the picture bigger and paints what's beyond the edges. Optional: describe it above.").font(.caption).foregroundStyle(.secondary)
+                Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+                    GridRow {
+                        Color.clear.frame(width: 1, height: 1)
+                        Button { runExtend(0, 0, extendBy, 0) } label: { Image(systemName: "arrow.up").frame(maxWidth: .infinity) }
+                        Color.clear.frame(width: 1, height: 1)
+                    }
+                    GridRow {
+                        Button { runExtend(extendBy, 0, 0, 0) } label: { Image(systemName: "arrow.left").frame(maxWidth: .infinity) }
+                        Button { runExtend(extendBy / 2, extendBy / 2, extendBy / 2, extendBy / 2) } label: { Text("All").frame(maxWidth: .infinity) }
+                        Button { runExtend(0, extendBy, 0, 0) } label: { Image(systemName: "arrow.right").frame(maxWidth: .infinity) }
+                    }
+                    GridRow {
+                        Color.clear.frame(width: 1, height: 1)
+                        Button { runExtend(0, 0, 0, extendBy) } label: { Image(systemName: "arrow.down").frame(maxWidth: .infinity) }
+                        Color.clear.frame(width: 1, height: 1)
+                    }
+                }
+                HStack {
+                    Button("Wider") { runExtend(extendBy / 2, extendBy / 2, 0, 0) }
+                    Button("Taller") { runExtend(0, 0, extendBy / 2, extendBy / 2) }
+                }.controlSize(.small)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("By \(Int(extendBy * 100))%").font(.callout)
+                    Slider(value: $extendBy, in: 0.1...0.6).controlSize(.small)
+                }
+                modelStatus(AppModel.generatorModel)
+                Text("People are never repainted, and the result is checked before it's shown. Takes about 10–40 seconds.")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func withGenerator(_ action: @escaping () -> Void) {
+        if model.models.isInstalled(AppModel.generatorModel) { action() } else { afterDownload = action; askDownload = AppModel.generatorModel }
+    }
+
+    private func runFill(newSeed: Bool) {
+        guard !state.strokes.isEmpty, let base = state.fullBase else { return }
+        withGenerator {
+            let gen: ImageGenerator
+            do { gen = try model.generator() } catch { model.banner = "The AI couldn't start: \(error.localizedDescription)"; return }
+            if newSeed { seed &+= 7919 }
+            let strokes = state.strokes, prompt = fillPrompt, s = seed, ext = base.extent
+            let policy = model.policy, det = model.sensitiveDetector, ctx = model.renderer.context
+            runAI("Creating…", step: "Fill: \(prompt.isEmpty ? "background" : prompt)", progress: true) { _, cg in
+                guard let cg, let mask = EditorView.maskImage(strokes, width: Int(ext.width), height: Int(ext.height)) else { throw Inpainter.InpaintError.badImage }
+                return try Creative.fill(cg, mask: mask, prompt: prompt, seed: s, generator: gen, detector: det, policy: policy, context: ctx) { p in
+                    DispatchQueue.main.async { state.aiProgress = p }
+                    return !Task.isCancelled
+                }
+            }
+        }
+    }
+
+    private func runExtend(_ l: Double, _ r: Double, _ t: Double, _ b: Double) {
+        withGenerator {
+            let gen: ImageGenerator
+            do { gen = try model.generator() } catch { model.banner = "The AI couldn't start: \(error.localizedDescription)"; return }
+            seed &+= 7919
+            let prompt = fillPrompt, s = seed, policy = model.policy, det = model.sensitiveDetector, ctx = model.renderer.context
+            state.strokes = []
+            runAI("Extending…", step: "Extend", progress: true) { _, cg in
+                guard let cg else { throw Inpainter.InpaintError.badImage }
+                return try Creative.extend(cg, left: l, right: r, top: t, bottom: b, prompt: prompt, seed: s, generator: gen,
+                                           detector: det, policy: policy, context: ctx) { p in
+                    DispatchQueue.main.async { state.aiProgress = p }
+                    return !Task.isCancelled
+                }
+            }
+        }
     }
 
     // Combine
@@ -965,7 +1065,7 @@ struct EditorView: View {
     private func renderPreview() async {
         guard let src = state.previewSource() else { return }
         // While painting or cutting out, show the whole photo (crop applies afterwards).
-        let stack = state.stack(for: asset, includeCrop: !(state.tool == .remove || state.tool == .background || state.tool == .combine))
+        let stack = state.stack(for: asset, includeCrop: !(state.tool == .remove || state.tool == .background || state.tool == .combine || state.tool == .generate))
         let renderer = model.renderer
         let cg = await Offload.run { renderer.cgImage(renderer.render(src, stack: stack)) }
         if let cg { state.preview = NSImage(cgImage: cg, size: .zero) }
@@ -1066,6 +1166,10 @@ struct ModelDownloadSheet: View {
             Text("One-time download").font(.title3.bold())
             Text("\(ModelStore.titles[name] ?? name) needs its AI model\(model.models.size(name).map { " (\(ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file)))" } ?? ""). It's downloaded once from PhotoForge's GitHub page and then works offline. Your photos are never uploaded.")
                 .fixedSize(horizontal: false, vertical: true)
+            if name == AppModel.generatorModel {
+                Text("Stable Diffusion 1.5 (Apple's Core ML version) is licensed under CreativeML OpenRAIL-M, which forbids harmful or deceptive uses. PhotoForge also checks every request and result, refuses sexual images, never repaints people, and never changes what people wear.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
             if case .downloading(let f) = model.models.states[name] ?? .unknown {
                 ProgressView(value: f)
                 Text("\(Int(f * 100))%").font(.caption).foregroundStyle(.secondary)
