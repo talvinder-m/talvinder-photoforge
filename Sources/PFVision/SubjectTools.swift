@@ -12,13 +12,24 @@ public enum SubjectTools {
     /// A soft mask of the main subject (white = subject), same size as `image`.
     /// Uses Vision's subject lifting (any object, people, pets); falls back to person
     /// segmentation if subject lifting isn't available on this Mac.
-    public static func subjectMask(_ image: CGImage) -> (mask: CIImage, method: Method)? {
+    public static func subjectMask(_ image: CGImage, timeout: Double = 30) -> (mask: CIImage, method: Method)? {
+        // Each attempt gets a time limit: if Vision can't finish on this Mac (no suitable
+        // hardware), we move on instead of waiting forever.
+        if let m = withTimeout(timeout, { foreground(image) }) { return (m, .subject) }
+        if let m = withTimeout(timeout, { person(image) }) { return (m, .person) }
+        return nil
+    }
+
+    static func foreground(_ image: CGImage) -> CIImage? {
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         let req = VNGenerateForegroundInstanceMaskRequest()
-        if (try? handler.perform([req])) != nil, let obs = req.results?.first, !obs.allInstances.isEmpty,
-           let buf = try? obs.generateScaledMaskForImage(forInstances: obs.allInstances, from: handler) {
-            return (CIImage(cvPixelBuffer: buf), .subject)
-        }
+        guard (try? handler.perform([req])) != nil, let obs = req.results?.first, !obs.allInstances.isEmpty,
+              let buf = try? obs.generateScaledMaskForImage(forInstances: obs.allInstances, from: handler) else { return nil }
+        return CIImage(cvPixelBuffer: buf)
+    }
+
+    static func person(_ image: CGImage) -> CIImage? {
+        let handler = VNImageRequestHandler(cgImage: image, options: [:])
         let p = VNGeneratePersonSegmentationRequest()
         p.qualityLevel = .accurate
         p.outputPixelFormat = kCVPixelFormatType_OneComponent8
@@ -26,7 +37,15 @@ public enum SubjectTools {
         let m = CIImage(cvPixelBuffer: buf)
         // Person masks come out smaller than the photo: scale to fit.
         let sx = CGFloat(image.width) / m.extent.width, sy = CGFloat(image.height) / m.extent.height
-        return (m.transformed(by: CGAffineTransform(scaleX: sx, y: sy)), .person)
+        return m.transformed(by: CGAffineTransform(scaleX: sx, y: sy))
+    }
+
+    /// Runs `work` on its own thread and waits at most `seconds` for it.
+    static func withTimeout<T>(_ seconds: Double, _ work: @escaping () -> T?) -> T? {
+        final class Box: @unchecked Sendable { var value: T? }
+        let box = Box(), sem = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .userInitiated).async { box.value = work(); sem.signal() }
+        return sem.wait(timeout: .now() + seconds) == .timedOut ? nil : box.value
     }
 
     public enum Background: Equatable, Sendable {
@@ -89,12 +108,13 @@ public enum SubjectTools {
         if aspect > imgAspect { h = imgAspect / aspect } else { w = aspect / imgAspect }
         // Centre of interest, normalized top-left.
         var cx = 0.5, cy = 0.5
-        let req = VNGenerateAttentionBasedSaliencyImageRequest()
-        if (try? VNImageRequestHandler(cgImage: image, options: [:]).perform([req])) != nil,
-           let objs = req.results?.first?.salientObjects, !objs.isEmpty {
-            let box = objs.map(\.boundingBox).reduce(objs[0].boundingBox) { $0.union($1) }   // bottom-left origin
-            cx = Double(box.midX); cy = 1 - Double(box.midY)
+        let found: CGRect? = withTimeout(20) {
+            let req = VNGenerateAttentionBasedSaliencyImageRequest()
+            guard (try? VNImageRequestHandler(cgImage: image, options: [:]).perform([req])) != nil,
+                  let objs = req.results?.first?.salientObjects, !objs.isEmpty else { return nil }
+            return objs.map(\.boundingBox).reduce(objs[0].boundingBox) { $0.union($1) }   // bottom-left origin
         }
+        if let box = found { cx = Double(box.midX); cy = 1 - Double(box.midY) }
         let x = min(max(cx - w / 2, 0), 1 - w), y = min(max(cy - h / 2, 0), 1 - h)
         return [x, y, w, h]
     }

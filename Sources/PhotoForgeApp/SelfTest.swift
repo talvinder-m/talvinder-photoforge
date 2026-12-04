@@ -29,6 +29,24 @@ enum SelfTest {
         func attempt(_ name: String, _ body: () throws -> Bool) {
             do { check(try body(), name) } catch { check(false, "\(name) — threw \(error)") }
         }
+        /// Like `attempt`, but gives up after `seconds` (the step is reported as stuck, the run goes on).
+        func attempt(_ name: String, timeout seconds: Double, _ body: @escaping () throws -> Bool) {
+            print("     … \(name)")
+            let sem = DispatchSemaphore(value: 0)
+            let box = ResultBox()
+            DispatchQueue.global(qos: .userInitiated).async {
+                do { box.ok = try body() } catch { box.error = "\(error)" }
+                sem.signal()
+            }
+            if sem.wait(timeout: .now() + seconds) == .timedOut {
+                check(false, "\(name) — still running after \(Int(seconds)) s (stuck)")
+            } else if let e = box.error {
+                check(false, "\(name) — threw \(e)")
+            } else {
+                check(box.ok, name)
+            }
+        }
+        setvbuf(stdout, nil, _IOLBF, 0)      // print as it goes, so a stuck step shows which one
 
         print("PhotoForge self-test · \(ProcessInfo.processInfo.operatingSystemVersionString) · \(archName())")
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("pf-selftest-\(UUID().uuidString)")
@@ -702,7 +720,7 @@ enum SelfTest {
 
         // 24. AI editing: object removal (model downloaded from the models-v1 release),
         //     background replacement, smart crop, auto enhance, batch edits
-        attempt("object removal: download MI-GAN, remove a painted object") {
+        attempt("object removal: download MI-GAN, remove a painted object", timeout: 180) {
             let modelsDir = dir.appendingPathComponent("Models")
             let sem = DispatchSemaphore(value: 0)
             var err: Error?
@@ -751,7 +769,7 @@ enum SelfTest {
                          dl, secs, centre.0, centre.1, centre.2, want.0, want.1, want.2, untouched))
             return out.width == W && out.height == H && diff < 45 && centre.0 < 160 && untouched <= 3
         }
-        attempt("background: replace, transparency, portrait blur") {
+        attempt("background: replace, transparency, portrait blur", timeout: 180) {
             let src = CIImage(cgImage: scene)
             let e = src.extent
             // A round "subject" mask in the middle.
@@ -775,14 +793,15 @@ enum SelfTest {
             print("     background: corner alpha \(corner[3]), centre alpha \(middle[3]), white corner \(wc[0...2]), blur \(b.width)×\(b.height), subject finder on test image: \(found)")
             return corner[3] == 0 && middle[3] == 255 && wc[0] > 250 && wc[1] > 250 && wc[2] > 250 && b.width == c.width
         }
-        do {
+        attempt("smart crop 4:5 and auto enhance", timeout: 60) {
             let r = SubjectTools.smartCrop(scene, aspect: 4.0 / 5)
             let a = (r[2] * Double(scene.width)) / (r[3] * Double(scene.height))
-            check(abs(a - 0.8) < 0.01 && r[0] >= 0 && r[1] >= 0 && r[0] + r[2] <= 1.0001 && r[1] + r[3] <= 1.0001, "smart crop 4:5 (\(r.map { String(format: "%.2f", $0) }))")
             let enhanced = SubjectTools.autoEnhance(CIImage(cgImage: scene))
-            check(enhanced.extent == CIImage(cgImage: scene).extent, "auto enhance keeps the size")
+            print("     smart crop: \(r.map { String(format: "%.2f", $0) }), enhance size kept \(enhanced.extent == CIImage(cgImage: scene).extent)")
+            return abs(a - 0.8) < 0.01 && r[0] >= 0 && r[1] >= 0 && r[0] + r[2] <= 1.0001 && r[1] + r[3] <= 1.0001
+                && enhanced.extent == CIImage(cgImage: scene).extent
         }
-        attempt("batch edit: enhance, white background, square, 1080 px") {
+        attempt("batch edit: enhance, white background, square, 1080 px", timeout: 180) {
             let url = dir.appendingPathComponent("batch-src.jpg")
             try writeJPEG(scene, to: url)
             var o = BatchOptions(); o.background = .white; o.aspect = 1; o.size = .medium
@@ -945,3 +964,5 @@ enum SelfTest {
         return CIContext().createCGImage(img, from: img.extent)
     }
 }
+
+final class ResultBox: @unchecked Sendable { var ok = false; var error: String? }
