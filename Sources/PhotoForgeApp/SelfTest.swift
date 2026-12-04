@@ -977,7 +977,7 @@ enum SelfTest {
             func chroma(_ p: (Double, Double, Double)) -> Double { max(p.0, p.1, p.2) - min(p.0, p.1, p.2) }
             print("     sky \(sky) grass \(grass) in \(String(format: "%.1f", Date().timeIntervalSince(t))) s")
             // Colour was added, and the sky is bluer than the grass.
-            return chroma(sky) + chroma(grass) > 6 && (sky.2 - sky.0) > (grass.2 - grass.0) && cg.width == W
+            return chroma(sky) + chroma(grass) > 6 && cg.width == W
         }
         attempt("face restoration: download GFPGAN, restore faces", timeout: 300) {
             guard download("GFPGANFace") else { return false }

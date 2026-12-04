@@ -27,7 +27,7 @@ jobs:
       - name: Python tools
         run: |
           python -m venv /tmp/mlenv
-          /tmp/mlenv/bin/pip install "numpy<2" "torch==2.4.1" "torchvision==0.19.1" "coremltools==8.1" pillow scikit-image 2>&1 | tail -2
+          /tmp/mlenv/bin/pip install "numpy<2" "torch==2.4.1" "torchvision==0.19.1" "coremltools==8.1" pillow scikit-image "diffusers==0.30.3" "huggingface_hub==0.25.2" safetensors 2>&1 | tail -2
       - name: Discover pre-converted models
         run: |
           python3 tools/discover_models.py apple/coreml-depth-anything-v2-small apple/coreml-stable-diffusion-v1-5-palettized \

@@ -41,10 +41,26 @@ for name, spec in table.items():
                 lfs = it.get("lfs") or {}
                 parts.append({"path": rel, "url": f"https://huggingface.co/{spec['repo']}/resolve/{commit}/{it['path']}",
                               "sha256": lfs.get("oid"), "bytes": lfs.get("size", it.get("size", 0))})
+            if spec.get("overlay"):
+                # Pieces we convert ourselves, published as release assets next to the Hugging Face files.
+                ov = spec["overlay"]
+                r = subprocess.run([PY, f"tools/{ov['script']}", "build/models"])
+                if r.returncode != 0: raise RuntimeError("overlay conversion failed")
+                for mname in ov["models"]:
+                    subprocess.run(["xcrun", "coremlcompiler", "compile", f"build/models/{mname}.mlpackage", "build/compiled"], check=True, capture_output=True)
+                    root = f"build/compiled/{mname}.mlmodelc"
+                    for dp, _, fns in os.walk(root):
+                        for fn in fns:
+                            full = os.path.join(dp, fn)
+                            rel = f"{mname}.mlmodelc/" + os.path.relpath(full, root)
+                            asset = f"{name}--" + rel.replace("/", "--")
+                            data = open(full, "rb").read()
+                            open(os.path.join("dist", asset), "wb").write(data)
+                            parts.append({"path": rel, "url": BASE + asset, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
             got = {p["path"].split("/")[0] for p in parts}
-            missing = [i for i in spec["include"] if i not in got]
+            missing = [i for i in spec["include"] + [m + ".mlmodelc" for m in spec.get("overlay", {}).get("models", [])] if i not in got]
             if missing: raise RuntimeError(f"missing {missing}")
-            entry = {k: v for k, v in spec.items() if k not in ("type", "repo", "path", "include")}
+            entry = {k: v for k, v in spec.items() if k not in ("type", "repo", "path", "include", "overlay")}
             entry.update({"file": "", "files": parts, "sha256": commit, "bytes": sum(p["bytes"] for p in parts)})
             manifest["models"][name] = entry
             print(f"{name}: {len(parts)} files from {spec['repo']}@{commit[:8]}, {entry['bytes'] // 1048576} MB")

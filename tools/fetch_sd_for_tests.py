@@ -7,6 +7,14 @@ e = m["models"].get("StableDiffusion15")
 if not e:
     sys.exit("not in the manifest yet")
 dest = os.path.join(root, "StableDiffusion15.mlmodelc")
+# A cache made from an older manifest (other files / revision) must not be reused.
+tag = f"{e['revision']}:{e['sha256']}:{len(e['files'])}"
+marker = os.path.join(root, ".manifest-tag")
+if not (os.path.exists(marker) and open(marker).read() == tag):
+    import shutil
+    shutil.rmtree(dest, ignore_errors=True)
+    os.makedirs(root, exist_ok=True)
+    open(marker, "w").write(tag)
 if os.path.exists(os.path.join(dest, ".complete")):
     print("already complete"); sys.exit(0)
 def get(p):

@@ -128,8 +128,10 @@ public final class ImageGenerator: @unchecked Sendable {
         let tok = try BPETokenizer(mergesAt: dir.appendingPathComponent("merges.txt"), vocabularyAt: dir.appendingPathComponent("vocab.json"))
         textEncoder = TextEncoder(tokenizer: tok, modelAt: dir.appendingPathComponent("TextEncoder.mlmodelc"), configuration: cfg)
         unet = Unet(modelAt: dir.appendingPathComponent("Unet.mlmodelc"), configuration: cfg)
-        decoder = Decoder(modelAt: dir.appendingPathComponent("VAEDecoder.mlmodelc"), configuration: cfg)
-        encoder = Encoder(modelAt: dir.appendingPathComponent("VAEEncoder.mlmodelc"), configuration: cfg)
+        // The VAE halves are 32-bit models converted by PhotoForge (tools/convert_vae.py): GPU, not Neural Engine.
+        let vcfg = MLModelConfiguration(); vcfg.computeUnits = computeUnits == .cpuOnly ? .cpuOnly : .cpuAndGPU
+        decoder = Decoder(modelAt: dir.appendingPathComponent("VAEDecoder.mlmodelc"), configuration: vcfg)
+        encoder = Encoder(modelAt: dir.appendingPathComponent("VAEEncoder.mlmodelc"), configuration: vcfg)
         let safeCfg = MLModelConfiguration(); safeCfg.computeUnits = computeUnits == .cpuAndNeuralEngine ? .cpuAndGPU : computeUnits
         safety = SafetyChecker(modelAt: dir.appendingPathComponent("SafetyChecker.mlmodelc"), configuration: safeCfg)
     }
