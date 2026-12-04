@@ -68,7 +68,7 @@ public struct Encoder: ResourceManaging {
         let outputValue = result.featureValue(for: outputName)!.multiArrayValue!
         let output = MLShapedArray<Float32>(converting: outputValue)
         
-        encoderDebug?("input \(imageData.shape) \(ImageGenerator.stats(imageData)); raw output \(output.shape): mean part \(ImageGenerator.stats(MLShapedArray<Float32>(output[0][0..<4]))) logvar part \(ImageGenerator.stats(MLShapedArray<Float32>(output[0][4..<8])))")
+        encoderDebug?("input \(imageData.shape) \(ImageGenerator.stats(imageData.scalars)); raw output \(output.shape): mean part \(ImageGenerator.stats(output[0][0..<4].scalars)) logvar part \(ImageGenerator.stats(output[0][4..<8].scalars))")
         // DiagonalGaussianDistribution
         let mean = output[0][0..<4]
         let logvar = MLShapedArray<Float32>(

@@ -40,8 +40,9 @@ public final class ImageGenerator: @unchecked Sendable {
     /// Diagnostics only (self-test): numbers about the run.
     public var debugLog: ((String) -> Void)?
 
-    static func stats(_ a: MLShapedArray<Float32>) -> String {
-        let v = a.scalars
+    static func stats(_ a: MLShapedArray<Float32>) -> String { stats(a.scalars) }
+
+    static func stats(_ v: [Float32]) -> String {
         let n = Float(v.count), m = v.reduce(0, +) / n
         let sd = (v.reduce(0) { $0 + ($1 - m) * ($1 - m) } / n).squareRoot()
         let nan = v.filter { $0.isNaN }.count
