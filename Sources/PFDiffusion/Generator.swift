@@ -1,0 +1,163 @@
+import Foundation
+import CoreML
+import CoreGraphics
+import Accelerate
+
+/// Stable Diffusion 1.5 (Apple's Core ML conversion), run on this Mac. Used for filling an area
+/// from a description, extending a photo, and restyling. Every result goes through the model's
+/// safety checker; unsafe results are discarded.
+@available(macOS 14.0, *)
+public final class ImageGenerator: @unchecked Sendable {
+    public struct Request: Sendable {
+        public var prompt: String
+        public var negativePrompt = "blurry, low quality, distorted, deformed, watermark, text, nsfw, nude"
+        /// 512×512 starting picture.
+        public var image: CGImage
+        /// 512×512 grey mask: white = make new, black = keep. nil = change the whole picture.
+        public var mask: CGImage?
+        /// How far from the starting picture (0…1). Use 1 to fill a masked area.
+        public var strength: Float = 1
+        public var steps = 25
+        public var guidance: Float = 7.5
+        public var seed: UInt32 = 0
+        public init(prompt: String, image: CGImage, mask: CGImage? = nil) { self.prompt = prompt; self.image = image; self.mask = mask }
+    }
+
+    public enum GenError: Error, LocalizedError {
+        case unsafe, cancelled, badInput
+        public var errorDescription: String? {
+            switch self {
+            case .unsafe: "The result was blocked by the safety check and has been discarded."
+            case .cancelled: "Stopped."
+            case .badInput: "This picture couldn't be prepared for the AI."
+            }
+        }
+    }
+
+    public static let side = 512
+    let textEncoder: TextEncoder
+    let unet: Unet
+    let decoder: Decoder
+    let encoder: Encoder
+    let safety: SafetyChecker
+    private let lock = NSLock()
+
+    /// `dir` holds TextEncoder/Unet/VAEDecoder/VAEEncoder/SafetyChecker .mlmodelc, merges.txt, vocab.json.
+    public init(resourcesAt dir: URL, computeUnits: MLComputeUnits) throws {
+        let cfg = MLModelConfiguration(); cfg.computeUnits = computeUnits
+        let tok = try BPETokenizer(mergesAt: dir.appendingPathComponent("merges.txt"), vocabularyAt: dir.appendingPathComponent("vocab.json"))
+        textEncoder = TextEncoder(tokenizer: tok, modelAt: dir.appendingPathComponent("TextEncoder.mlmodelc"), configuration: cfg)
+        unet = Unet(modelAt: dir.appendingPathComponent("Unet.mlmodelc"), configuration: cfg)
+        decoder = Decoder(modelAt: dir.appendingPathComponent("VAEDecoder.mlmodelc"), configuration: cfg)
+        encoder = Encoder(modelAt: dir.appendingPathComponent("VAEEncoder.mlmodelc"), configuration: cfg)
+        let safeCfg = MLModelConfiguration(); safeCfg.computeUnits = computeUnits == .cpuAndNeuralEngine ? .cpuAndGPU : computeUnits
+        safety = SafetyChecker(modelAt: dir.appendingPathComponent("SafetyChecker.mlmodelc"), configuration: safeCfg)
+    }
+
+    /// Checks a finished picture (used for results made outside `generate`, too).
+    public func isSafe(_ image: CGImage) throws -> Bool { try safety.isSafe(image) }
+
+    public func unload() {
+        textEncoder.unloadResources(); unet.unloadResources(); decoder.unloadResources(); encoder.unloadResources(); safety.unloadResources()
+    }
+
+    public func generate(_ r: Request, progress: (Double) -> Bool) throws -> CGImage {
+        lock.lock(); defer { lock.unlock() }
+        guard r.image.width == Self.side, r.image.height == Self.side else { throw GenError.badInput }
+        // Text → hidden states, with the negative prompt for guidance.
+        let pos = try textEncoder.encode(r.prompt), neg = try textEncoder.encode(r.negativePrompt)
+        let hidden = Self.toHiddenStates(MLShapedArray<Float32>(concatenating: [neg, pos], alongAxis: 0))
+        textEncoder.unloadResources()
+
+        let scheduler = DPMSolverMultistepScheduler(stepCount: r.steps)
+        var rng: RandomSource = NumPyRandomSource(seed: r.seed)
+        let z0 = try encoder.encode(r.image, scaleFactor: 0.18215, random: &rng)
+        let shape = z0.shape
+        let noise = MLShapedArray<Float32>(converting: rng.normalShapedArray(shape, mean: 0, stdev: 1))
+        let strength = min(max(r.strength, 0.05), 1)
+        var latents = scheduler.addNoise(originalSample: z0, noise: [noise], strength: strength)[0]
+        let m = try r.mask.map { try Self.latentMask($0, width: shape[3], height: shape[2]) }
+        let steps = scheduler.calculateTimesteps(strength: strength)
+        guard progress(0) else { throw GenError.cancelled }
+
+        var denoised = latents
+        for (i, t) in steps.enumerated() {
+            var eps: MLShapedArray<Float32>
+            if unet.latentSampleShape[0] >= 2 {
+                let batch = MLShapedArray<Float32>(concatenating: [latents, latents], alongAxis: 0)
+                eps = try unet.predictNoise(latents: [batch], timeStep: t, hiddenStates: hidden)[0]
+            } else {
+                var h0 = MLShapedArray<Float32>(converting: hidden[0]); h0 = MLShapedArray(scalars: h0.scalars, shape: [1] + h0.shape)
+                var h1 = MLShapedArray<Float32>(converting: hidden[1]); h1 = MLShapedArray(scalars: h1.scalars, shape: [1] + h1.shape)
+                let u = try unet.predictNoise(latents: [latents], timeStep: t, hiddenStates: h0)[0]
+                let c = try unet.predictNoise(latents: [latents], timeStep: t, hiddenStates: h1)[0]
+                eps = MLShapedArray<Float32>(concatenating: [u, c], alongAxis: 0)
+            }
+            eps = Self.guidance(eps, r.guidance)
+            latents = scheduler.step(output: eps, timeStep: t, sample: latents)
+            denoised = scheduler.modelOutputs.last ?? latents
+            if let m {
+                // Keep the known area: put back the original, noised to the next step's level.
+                if i + 1 < steps.count {
+                    let a = scheduler.alphasCumProd[steps[i + 1]]
+                    let known = Self.mix(z0, Float(a.squareRoot()), noise, Float((1 - a).squareRoot()))
+                    latents = Self.blend(latents, known, mask: m)
+                }
+                denoised = Self.blend(denoised, z0, mask: m)
+            }
+            guard progress(Double(i + 1) / Double(steps.count + 1)) else { throw GenError.cancelled }
+        }
+        guard let image = try decoder.decode([denoised], scaleFactor: 0.18215).first else { throw GenError.badInput }
+        guard try safety.isSafe(image) else { throw GenError.unsafe }
+        _ = progress(1)
+        return image
+    }
+
+    // MARK: Helpers
+
+    static func toHiddenStates(_ e: MLShapedArray<Float32>) -> MLShapedArray<Float32> {
+        let s = e.shape
+        var out = MLShapedArray<Float32>(repeating: 0, shape: [s[0], s[2], 1, s[1]])
+        for a in 0..<s[0] { for b in 0..<s[1] { for c in 0..<s[2] { out[scalarAt: a, c, 0, b] = e[scalarAt: a, b, c] } } }
+        return out
+    }
+
+    static func guidance(_ noise: MLShapedArray<Float32>, _ g: Float) -> MLShapedArray<Float32> {
+        var shape = noise.shape; shape[0] = 1
+        let s = noise.scalars, n = s.count / 2
+        return MLShapedArray(scalars: (0..<n).map { s[$0] + g * (s[n + $0] - s[$0]) }, shape: shape)
+    }
+
+    static func mix(_ a: MLShapedArray<Float32>, _ wa: Float, _ b: MLShapedArray<Float32>, _ wb: Float) -> MLShapedArray<Float32> {
+        let x = a.scalars, y = b.scalars
+        return MLShapedArray(scalars: (0..<x.count).map { wa * x[$0] + wb * y[$0] }, shape: a.shape)
+    }
+
+    /// `new` where mask = 1, `known` where mask = 0. Mask is per latent pixel, shared by the 4 channels.
+    static func blend(_ new: MLShapedArray<Float32>, _ known: MLShapedArray<Float32>, mask: [Float]) -> MLShapedArray<Float32> {
+        let x = new.scalars, y = known.scalars, plane = mask.count
+        return MLShapedArray(scalars: (0..<x.count).map { i in let m = mask[i % plane]; return m * x[i] + (1 - m) * y[i] }, shape: new.shape)
+    }
+
+    /// The mask at latent size (64×64), slightly grown so the new content blends in.
+    static func latentMask(_ mask: CGImage, width: Int, height: Int) throws -> [Float] {
+        var px = [UInt8](repeating: 0, count: width * height)
+        guard let ctx = CGContext(data: &px, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+                                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { throw GenError.badInput }
+        ctx.interpolationQuality = .medium
+        ctx.draw(mask, in: CGRect(x: 0, y: 0, width: width, height: height))
+        var m = px.map { Float($0) / 255 }
+        // Grow by one latent pixel (8 photo pixels).
+        var g = m
+        for y in 0..<height { for x in 0..<width {
+            var v = m[y * width + x]
+            for dy in -1...1 { for dx in -1...1 {
+                let xx = min(max(x + dx, 0), width - 1), yy = min(max(y + dy, 0), height - 1)
+                v = max(v, m[yy * width + xx])
+            } }
+            g[y * width + x] = v > 0.15 ? 1 : v
+        } }
+        m = g
+        return m
+    }
+}

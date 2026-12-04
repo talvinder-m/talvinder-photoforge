@@ -3,6 +3,7 @@ import Vision
 import CoreImage
 import CoreImage.CIFilterBuiltins
 import CoreGraphics
+import CoreVideo
 
 /// Subject cut-out, background replacement, portrait blur and smart crop — all with
 /// Vision and Core Image built into macOS (no download).
@@ -130,3 +131,40 @@ public enum SubjectTools {
 }
 
 final class TimeoutBox<T>: @unchecked Sendable { var value: T?; init() {} }
+
+// MARK: - People (for the creative-tools safety checks)
+
+public extension SubjectTools {
+    /// Whether people appear in the photo, and what fraction of the white area of `mask`
+    /// (same aspect as the photo) covers a person.
+    static func people(in image: CGImage, mask: CGImage?) -> (inPhoto: Bool, maskCoverage: Double) {
+        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        let humans = VNDetectHumanRectanglesRequest()
+        humans.upperBodyOnly = false
+        let faces = VNDetectFaceRectanglesRequest()
+        try? handler.perform([humans, faces])
+        let found = !(humans.results ?? []).filter { $0.confidence > 0.3 }.isEmpty || !(faces.results ?? []).isEmpty
+        guard found, let mask else { return (found, 0) }
+        let seg = VNGeneratePersonSegmentationRequest()
+        seg.qualityLevel = .balanced
+        seg.outputPixelFormat = kCVPixelFormatType_OneComponent8
+        try? handler.perform([seg])
+        guard let pb = seg.results?.first?.pixelBuffer else { return (found, 0) }
+        CVPixelBufferLockBaseAddress(pb, .readOnly); defer { CVPixelBufferUnlockBaseAddress(pb, .readOnly) }
+        let w = CVPixelBufferGetWidth(pb), h = CVPixelBufferGetHeight(pb), row = CVPixelBufferGetBytesPerRow(pb)
+        guard let base = CVPixelBufferGetBaseAddress(pb) else { return (found, 0) }
+        var m = [UInt8](repeating: 0, count: w * h)
+        guard let ctx = CGContext(data: &m, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(),
+                                  bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return (found, 0) }
+        ctx.draw(mask, in: CGRect(x: 0, y: 0, width: w, height: h))
+        var painted = 0, onPerson = 0
+        for y in 0..<h {
+            let r = base.advanced(by: y * row).assumingMemoryBound(to: UInt8.self)
+            for x in 0..<w where m[y * w + x] > 127 {
+                painted += 1
+                if r[x] > 127 { onPerson += 1 }
+            }
+        }
+        return (found, painted == 0 ? 0 : Double(onPerson) / Double(painted))
+    }
+}

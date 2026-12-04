@@ -41,11 +41,13 @@ let package = Package(
         .target(name: "PFEditing", dependencies: ["PFCore", "PFSafety"], swiftSettings: settings),
         .target(name: "PFSafety", dependencies: ["PFCore"], swiftSettings: settings),
         .target(name: "PFClassify", dependencies: ["PFCore"], swiftSettings: settings),
+        // Stable Diffusion runtime (from apple/ml-stable-diffusion, MIT) + PhotoForge's masked generation loop.
+        .target(name: "PFDiffusion", exclude: ["LICENSE-ml-stable-diffusion.txt"], swiftSettings: settings),
 
         .executableTarget(
             name: "PhotoForgeApp",
             dependencies: ["PFCore", "PFDatabase", "PFPhotosBridge", "PFVision", "PFSimilarity",
-                           "PFPeople", "PFJobs", "PFEditing", "PFSafety", "PFClassify",
+                           "PFPeople", "PFJobs", "PFEditing", "PFSafety", "PFClassify", "PFDiffusion",
                            .product(name: "GRDB", package: "GRDB.swift")] + (hasVLCKit ? ["VLCKit"] : []),
             swiftSettings: settings,
             linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]

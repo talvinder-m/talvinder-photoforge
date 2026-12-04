@@ -25,6 +25,34 @@ for name, spec in table.items():
         manifest["models"][name] = old
         print(f"{name}: revision {spec['revision']} already published, kept")
         continue
+    if spec.get("type") == "hf-files":
+        # Downloaded by the app file by file straight from Hugging Face (pinned to a commit).
+        try:
+            api = f"https://huggingface.co/api/models/{spec['repo']}"
+            with urllib.request.urlopen(api) as r:
+                commit = json.load(r)["sha"]
+            with urllib.request.urlopen(f"{api}/tree/{commit}/{spec['path']}?recursive=true") as r:
+                items = json.load(r)
+            parts = []
+            for it in items:
+                if it.get("type") != "file": continue
+                rel = it["path"][len(spec["path"]):].lstrip("/")
+                if not any(rel == inc or rel.startswith(inc + "/") for inc in spec["include"]): continue
+                lfs = it.get("lfs") or {}
+                parts.append({"path": rel, "url": f"https://huggingface.co/{spec['repo']}/resolve/{commit}/{it['path']}",
+                              "sha256": lfs.get("oid"), "bytes": lfs.get("size", it.get("size", 0))})
+            got = {p["path"].split("/")[0] for p in parts}
+            missing = [i for i in spec["include"] if i not in got]
+            if missing: raise RuntimeError(f"missing {missing}")
+            entry = {k: v for k, v in spec.items() if k not in ("type", "repo", "path", "include")}
+            entry.update({"file": "", "files": parts, "sha256": commit, "bytes": sum(p["bytes"] for p in parts)})
+            manifest["models"][name] = entry
+            print(f"{name}: {len(parts)} files from {spec['repo']}@{commit[:8]}, {entry['bytes'] // 1048576} MB")
+        except Exception as e:
+            print(f"{name}: listing FAILED: {e}")
+            failed.append(name)
+            if old: manifest["models"][name] = old
+        continue
     print(f"=== {name}: converting (revision {spec['revision']})", flush=True)
     r = subprocess.run([PY, f"tools/{spec['script']}", "build/models", spec["arg"]])
     pkg = f"build/models/{name}.mlpackage"

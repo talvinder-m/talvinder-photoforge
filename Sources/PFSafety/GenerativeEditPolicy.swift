@@ -107,6 +107,36 @@ public struct GenerativeEditPolicy: Sendable {
         return .allow
     }
 
+    /// PhotoForge's creative tools (fill from text, extend, compose, posters). Stricter than
+    /// `checkRequest`: sexual prompts are always refused, people are never repainted, and what
+    /// people are wearing is never changed. The output is checked separately.
+    public func checkCreative(prompt: String, personInEditArea: Bool, personInPhoto: Bool) -> PolicyDecision {
+        let p = prompt.lowercased()
+        if Self.sexualTerms.contains(where: { p.contains($0) }) || Self.creativeBlocked.contains(where: { Self.containsWord(p, $0) }) {
+            return .block(reason: "That description can't be used. PhotoForge doesn't make sexual or nude images.", hard: true)
+        }
+        if personInEditArea {
+            return .block(reason: "The painted area covers a person. Creating from a description never repaints people — "
+                                 + "use Remove to take someone out, or Combine to add someone from another photo.", hard: true)
+        }
+        if personInPhoto && Self.clothingTerms.contains(where: { Self.containsWord(p, $0) }) {
+            return .block(reason: "PhotoForge doesn't change or remove what people are wearing.", hard: true)
+        }
+        if Self.identityTerms.contains(where: { p.contains($0) }) {
+            return .block(reason: "PhotoForge doesn't put one person's face on someone else.", hard: true)
+        }
+        return .allow
+    }
+
+    static let creativeBlocked = ["sexy", "erotic", "seductive", "bikini", "underwear", "bra", "panties", "thong", "see-through",
+                                  "seethrough", "transparent clothes", "strip", "stripping", "breasts", "boobs", "nipples", "genitals",
+                                  "butt", "cleavage", "xxx", "hentai", "fetish", "bdsm", "onlyfans", "nudity", "bare skin", "skinny dipping"]
+    static let clothingTerms = ["clothes", "clothing", "dress", "dressed", "shirt", "t-shirt", "pants", "trousers", "jeans", "skirt",
+                                "shorts", "outfit", "wearing", "wear", "jacket", "coat", "swimsuit", "swimwear", "costume", "uniform",
+                                "saree", "sari", "kurta", "suit", "blouse", "naked", "shirtless", "sleeveless"]
+    static let identityTerms = ["face swap", "faceswap", "swap face", "swap faces", "replace face", "replace her face", "replace his face",
+                                "put my face", "put his face", "put her face", "deepfake"]
+
     // Prompt screens are a first, cheap layer only; the classifiers above are the real gate.
     static let sexualTerms = ["nude", "naked", "topless", "undress", "nsfw", "explicit", "sexual", "lingerie", "porn"]
     static let minorTerms = ["child", "children", "kid", "kids", "teen", "teenage", "underage", "minor", "schoolgirl",

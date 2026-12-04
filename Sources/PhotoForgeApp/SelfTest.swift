@@ -990,6 +990,111 @@ enum SelfTest {
             return n >= 1 && d1 > d0 * 1.3 && cg.width == img.width
         }
 
+        // 26. Phase 3: 3D motion, living photo, morph, video and GIF
+        attempt("3D motion: near things move more than far ones", timeout: 120) {
+            guard let img = textured(21, 640, 480), let px = Pixels(img) else { return false }
+            // Left half near (1), right half far (0).
+            var dv = [Float](repeating: 0, count: 64 * 48)
+            for y in 0..<48 { for x in 0..<32 { dv[y * 64 + x] = 1 } }
+            let depth = FloatMap(width: 64, height: 48, v: dv)
+            var frames: [CGImage] = []
+            let t = Date()
+            Animator.parallax(px, depth: depth, motion: .sway, amount: 1, frames: 8) { _, f in frames.append(f); return true }
+            let secs = Date().timeIntervalSince(t)
+            guard frames.count == 8, let f0 = Pixels(frames[0]), let f2 = Pixels(frames[2]) else { return false }
+            func change(_ x0: Int, _ x1: Int) -> Double {
+                var s = 0.0, n = 0.0
+                for y in stride(from: 40, to: 440, by: 3) { for x in stride(from: x0, to: x1, by: 3) {
+                    let i = (y * 640 + x) * 4; s += abs(Double(f0.data[i]) - Double(f2.data[i])); n += 1 } }
+                return s / n
+            }
+            let near = change(40, 260), far = change(400, 600)
+            print("     change near \(Int(near)) vs far \(Int(far)); \(String(format: "%.0f", secs / 8 * 1000)) ms/frame at 640×480")
+            return near > far * 2 && near > 10
+        }
+        attempt("living photo: painted area moves, rest still, loop is seamless", timeout: 120) {
+            guard let img = textured(22, 400, 300), let px = Pixels(img) else { return false }
+            var mv = [Float](repeating: 0, count: 400 * 300)
+            for y in 0..<150 { for x in 0..<400 { mv[y * 400 + x] = 1 } }      // top half moves
+            var frames: [Pixels] = []
+            Animator.cinemagraph(px, mask: FloatMap(width: 400, height: 300, v: mv), direction: 0, speed: 1, frames: 30) { _, f in
+                if let p = Pixels(f) { frames.append(p) }; return true }
+            guard frames.count == 30 else { return false }
+            func diff(_ a: Pixels, _ b: Pixels, _ y0: Int, _ y1: Int) -> Double {
+                var s = 0.0, n = 0.0
+                for y in stride(from: y0, to: y1, by: 2) { for x in stride(from: 20, to: 380, by: 2) {
+                    let i = (y * 400 + x) * 4; s += abs(Double(a.data[i]) - Double(b.data[i])); n += 1 } }
+                return s / n
+            }
+            let moving = diff(frames[0], frames[10], 20, 120), still = diff(frames[0], frames[10], 200, 290)
+            let step = diff(frames[28], frames[29], 20, 120), wrap = diff(frames[29], frames[0], 20, 120)
+            print("     moving \(Int(moving)) still \(String(format: "%.1f", still)); step \(String(format: "%.1f", step)) vs wrap \(String(format: "%.1f", wrap))")
+            return moving > 8 && still < 1 && wrap < step * 2.5 + 2
+        }
+        attempt("morph: in-between frame follows the motion", timeout: 120) {
+            guard let wide = textured(23, 560, 400) else { return false }
+            guard let a0 = wide.cropping(to: CGRect(x: 40, y: 0, width: 480, height: 400)),
+                  let b0 = wide.cropping(to: CGRect(x: 0, y: 0, width: 480, height: 400)),     // content shifted right by 40
+                  let mid0 = wide.cropping(to: CGRect(x: 20, y: 0, width: 480, height: 400)),
+                  let a = Pixels(a0), let b = Pixels(b0), let truth = Pixels(mid0) else { return false }
+            var frames: [Pixels] = []
+            try Animator.morph(a, b, frames: 9) { _, f in if let p = Pixels(f) { frames.append(p) }; return true }
+            guard frames.count == 9 else { return false }
+            func diff(_ x: Pixels, _ y: Pixels) -> Double {
+                var s = 0.0, n = 0.0
+                for yy in stride(from: 60, to: 340, by: 2) { for xx in stride(from: 60, to: 420, by: 2) {
+                    let i = (yy * 480 + xx) * 4; s += abs(Double(x.data[i]) - Double(y.data[i])); n += 1 } }
+                return s / n
+            }
+            // A plain cross-fade, for comparison.
+            var fade = a; for i in 0..<fade.data.count { fade.data[i] = UInt8((Int(a.data[i]) + Int(b.data[i])) / 2) }
+            let m = diff(frames[4], truth), c = diff(fade, truth), ends = diff(frames[0], a) + diff(frames[8], b)
+            print("     middle frame vs true in-between: morph \(String(format: "%.1f", m)), plain fade \(String(format: "%.1f", c)); ends \(String(format: "%.1f", ends))")
+            return m < c * 0.7 && ends < 6
+        }
+        attempt("video (MP4) and GIF written", timeout: 120) {
+            guard let img = textured(24, 642, 481) else { return false }
+            let mp4 = dir.appendingPathComponent("t.mp4"), gif = dir.appendingPathComponent("t.gif")
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            for (url, fmt) in [(mp4, MotionWriter.Format.video), (gif, .gif)] {
+                let w = try MotionWriter(url: url, format: fmt, width: 642, height: 481, fps: 30, frameCount: 30)
+                for _ in 0..<30 { try w.add(img) }
+                try w.finish()
+            }
+            let asset = AVURLAsset(url: mp4)
+            let sem = DispatchSemaphore(value: 0)
+            var dur = 0.0, size = CGSize.zero
+            Task.detached {
+                dur = (try? await asset.load(.duration).seconds) ?? 0
+                if let t = try? await asset.loadTracks(withMediaType: .video).first { size = (try? await t.load(.naturalSize)) ?? .zero }
+                sem.signal()
+            }
+            sem.wait()
+            let frames = CGImageSourceCreateWithURL(gif as CFURL, nil).map(CGImageSourceGetCount) ?? 0
+            print("     mp4 \(String(format: "%.2f", dur)) s \(Int(size.width))×\(Int(size.height)); gif \(frames) frames")
+            return abs(dur - 1) < 0.1 && Int(size.width) == 642 && Int(size.height) == 480 && frames == 30
+        }
+        attempt("depth: download Depth Anything, near/far on a real-looking scene", timeout: 300) {
+            guard download("DepthAnything") else { return false }
+            let est = try DepthEstimator(compiledModelURL: dir.appendingPathComponent("Models/DepthAnything.mlmodelc"), computeUnits: Inpainter.defaultComputeUnits)
+            // Ground plane in perspective: rows near the bottom are closer to the camera.
+            let W = 640, H = 480
+            let ctx = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            ctx.setFillColor(CGColor(red: 0.55, green: 0.75, blue: 0.95, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            ctx.setFillColor(CGColor(red: 0.35, green: 0.5, blue: 0.25, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: W, height: 260))
+            for i in 0..<14 {   // tiles shrinking towards the horizon
+                let y0 = 260.0 * pow(0.8, Double(i)), y1 = 260.0 * pow(0.8, Double(i + 1))
+                ctx.setFillColor(CGColor(gray: i % 2 == 0 ? 0.25 : 0.6, alpha: 1))
+                ctx.fill(CGRect(x: 0, y: y1, width: Double(W), height: y0 - y1))
+            }
+            let t = Date()
+            let d = try est.depth(ctx.makeImage()!)
+            let bottom = d.at(Float(d.width) / 2, Float(d.height) * 0.92), top = d.at(Float(d.width) / 2, Float(d.height) * 0.62)
+            print("     \(d.width)×\(d.height) map in \(String(format: "%.1f", Date().timeIntervalSince(t))) s; ground near \(String(format: "%.2f", bottom)) far \(String(format: "%.2f", top))")
+            return bottom > top
+        }
+
         print(failures == 0 ? "SELFTEST OK" : "SELFTEST FAILED (\(failures))")
         exit(failures == 0 ? 0 : 1)
     }

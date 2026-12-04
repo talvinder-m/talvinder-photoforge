@@ -115,6 +115,8 @@ final class AppModel {
         return c
     }
     @ObservationIgnored private var depthCache: DepthEstimator?
+    /// The Stable Diffusion generator, once loaded (see AppModel+Generate).
+    @ObservationIgnored var generatorCache: AnyObject?
     /// Depth for 3D motion (model must be installed).
     func depthEstimator() throws -> DepthEstimator {
         if let d = depthCache { return d }

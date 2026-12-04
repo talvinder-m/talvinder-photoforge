@@ -12,8 +12,11 @@ import PFVision
 final class ModelStore {
     nonisolated static let releaseBase = URL(string: "https://github.com/talvinder-m/talvinder-photoforge/releases/download/models-v1/")!
 
+    /// One file of a model that is downloaded file by file (e.g. from Hugging Face).
+    struct Part: Codable, Sendable { var path: String; var url: String; var sha256: String?; var bytes: Int }
     struct Entry: Codable, Sendable {
         var file: String
+        var files: [Part]?
         var sha256: String
         var bytes: Int
         var revision: Int
@@ -39,15 +42,21 @@ final class ModelStore {
     }
 
     /// Models the app knows how to use, best first.
-    static let known = ["LaMaInpaint", "MIGANInpaint", "GFPGANFace", "Colorize", "DepthAnything"]
+    static let known = ["LaMaInpaint", "MIGANInpaint", "GFPGANFace", "Colorize", "DepthAnything", "StableDiffusion15"]
     static let titles = ["LaMaInpaint": "Object removal — best quality (LaMa)",
                          "MIGANInpaint": "Object removal — fast (MI-GAN)",
                          "GFPGANFace": "Face restoration (GFPGAN)",
                          "Colorize": "Colourise black-and-white photos",
-                         "DepthAnything": "3D motion — depth (Depth Anything V2)"]
+                         "DepthAnything": "3D motion — depth (Depth Anything V2)",
+                         "StableDiffusion15": "Create with AI (Stable Diffusion 1.5, Apple silicon)"]
 
     func url(_ name: String) -> URL { directory.appendingPathComponent("\(name).mlmodelc") }
-    func isInstalled(_ name: String) -> Bool { FileManager.default.fileExists(atPath: url(name).appendingPathComponent("coremldata.bin").path) }
+    func isInstalled(_ name: String) -> Bool { Self.isInstalled(name, in: directory) }
+    nonisolated static func isInstalled(_ name: String, in dir: URL) -> Bool {
+        let u = dir.appendingPathComponent("\(name).mlmodelc")
+        return FileManager.default.fileExists(atPath: u.appendingPathComponent("coremldata.bin").path)
+            || FileManager.default.fileExists(atPath: u.appendingPathComponent(".complete").path)
+    }
 
     /// Size on disk of the installed models.
     var installedBytes: Int {
@@ -113,6 +122,10 @@ final class ModelStore {
     nonisolated static func install(_ name: String, entry: Entry, into dir: URL,
                                     progress: @escaping @Sendable (Double) -> Void) async throws {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        if let parts = entry.files, !parts.isEmpty {
+            try await installParts(name, parts: parts, into: dir, progress: progress)
+            return
+        }
         let tmp = try await Downloader.fetch(releaseBase.appendingPathComponent(entry.file), progress: progress)
         defer { try? FileManager.default.removeItem(at: tmp) }
         try await Offload.run(.utility) { () throws -> Void in
@@ -130,6 +143,40 @@ final class ModelStore {
             try? FileManager.default.removeItem(at: dest)
             try FileManager.default.moveItem(at: unpacked, to: dest)
         }
+    }
+
+    /// Models made of many files: each is downloaded and checked, then the folder is moved into place.
+    nonisolated static func installParts(_ name: String, parts: [Part], into dir: URL,
+                                         progress: @escaping @Sendable (Double) -> Void) async throws {
+        let staging = dir.appendingPathComponent(".staging-\(name)")
+        let total = Double(max(1, parts.reduce(0) { $0 + $1.bytes }))
+        var done = 0.0
+        for part in parts {
+            try Task.checkCancellation()
+            let target = staging.appendingPathComponent(part.path)
+            // Resume: files already fetched and checked are kept.
+            if let size = (try? FileManager.default.attributesOfItem(atPath: target.path))?[.size] as? Int, size == part.bytes {
+                done += Double(part.bytes); progress(min(0.99, done / total)); continue
+            }
+            guard let u = URL(string: part.url) else { throw ModelError.unavailable }
+            let base = done
+            let tmp = try await Downloader.fetch(u) { f in progress(min(0.99, (base + f * Double(part.bytes)) / total)) }
+            defer { try? FileManager.default.removeItem(at: tmp) }
+            try await Offload.run(.utility) { () throws -> Void in
+                let size = (try FileManager.default.attributesOfItem(atPath: tmp.path)[.size] as? Int) ?? -1
+                guard size == part.bytes else { throw ModelError.checksum }
+                if let want = part.sha256, try sha256(tmp) != want { throw ModelError.checksum }
+                try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? FileManager.default.removeItem(at: target)
+                try FileManager.default.moveItem(at: tmp, to: target)
+            }
+            done += Double(part.bytes)
+        }
+        try Data().write(to: staging.appendingPathComponent(".complete"))
+        let dest = dir.appendingPathComponent("\(name).mlmodelc")
+        try? FileManager.default.removeItem(at: dest)
+        try FileManager.default.moveItem(at: staging, to: dest)
+        progress(1)
     }
 
     func remove(_ name: String) {
