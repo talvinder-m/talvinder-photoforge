@@ -1,0 +1,362 @@
+== apple/coreml-depth-anything-v2-small
+  .gitattributes  0 MB  
+  DepthAnythingV2SmallF16.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  44ac97a3efcfd521
+  DepthAnythingV2SmallF16.mlpackage/Data/com.apple.CoreML/weights/weight.bin  47 MB  fa60d9b6a155734f
+  DepthAnythingV2SmallF16.mlpackage/Manifest.json  0 MB  
+  DepthAnythingV2SmallF16INT8.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  9fa7a0f68615638a
+  DepthAnythingV2SmallF16INT8.mlpackage/Data/com.apple.CoreML/weights/weight.bin  23 MB  a8b775b4f0f1f843
+  DepthAnythingV2SmallF16INT8.mlpackage/Manifest.json  0 MB  
+  DepthAnythingV2SmallF16P6.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  ee53b8f7e1682a66
+  DepthAnythingV2SmallF16P6.mlpackage/Data/com.apple.CoreML/weights/weight.bin  17 MB  3e9bcccc9e35ae6f
+  DepthAnythingV2SmallF16P6.mlpackage/Manifest.json  0 MB  
+  DepthAnythingV2SmallF16P8.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  da3f4c6a8be93a43
+  DepthAnythingV2SmallF16P8.mlpackage/Data/com.apple.CoreML/weights/weight.bin  23 MB  660a57cf7becfeac
+  DepthAnythingV2SmallF16P8.mlpackage/Manifest.json  0 MB  
+  DepthAnythingV2SmallF32.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  dfd7fd461ab2544f
+  DepthAnythingV2SmallF32.mlpackage/Data/com.apple.CoreML/weights/weight.bin  94 MB  6b02236f9b6c8c46
+  DepthAnythingV2SmallF32.mlpackage/Manifest.json  0 MB  
+  DepthAnythingV2SmallF32INT8.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  b29f1012adfdfe94
+  DepthAnythingV2SmallF32INT8.mlpackage/Data/com.apple.CoreML/weights/weight.bin  24 MB  2e14470c8fff0959
+  DepthAnythingV2SmallF32INT8.mlpackage/Manifest.json  0 MB  
+  DepthAnythingV2SmallF32P6.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  6c912b1cbbcd3f92
+  DepthAnythingV2SmallF32P6.mlpackage/Data/com.apple.CoreML/weights/weight.bin  17 MB  f11d5e5dad4128f8
+  DepthAnythingV2SmallF32P6.mlpackage/Manifest.json  0 MB  
+  DepthAnythingV2SmallF32P8.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  f576ef30c2e755d6
+  DepthAnythingV2SmallF32P8.mlpackage/Data/com.apple.CoreML/weights/weight.bin  23 MB  db1b130c4955887f
+  DepthAnythingV2SmallF32P8.mlpackage/Manifest.json  0 MB  
+  README.md  0 MB  
+  license: apache-2.0  gated: False
+== apple/coreml-stable-diffusion-v1-5-palettized
+  .gitattributes  0 MB  
+  README.md  0 MB  
+  coreml-stable-diffusion-v1-5-palettized_original_compiled.zip  1491 MB  edc4a86d7c13d222
+  coreml-stable-diffusion-v1-5-palettized_split_einsum_v2_compiled.zip  1493 MB  49a6ac1f62e12a2b
+  original/.DS_Store  0 MB  
+  original/compiled/.DS_Store  0 MB  
+  original/compiled/SafetyChecker.mlmodelc/analytics/coremldata.bin  0 MB  5313a2952e9fdd21
+  original/compiled/SafetyChecker.mlmodelc/coremldata.bin  0 MB  21b71f80cc9f964e
+  original/compiled/SafetyChecker.mlmodelc/metadata.json  0 MB  
+  original/compiled/SafetyChecker.mlmodelc/model.mil  0 MB  
+  original/compiled/SafetyChecker.mlmodelc/weights/weight.bin  579 MB  9277859577b9607c
+  original/compiled/TextEncoder.mlmodelc/analytics/coremldata.bin  0 MB  988cd33580bb5c09
+  original/compiled/TextEncoder.mlmodelc/coremldata.bin  0 MB  3ed65fe33a7fdc43
+  original/compiled/TextEncoder.mlmodelc/metadata.json  0 MB  
+  original/compiled/TextEncoder.mlmodelc/model.mil  0 MB  
+  original/compiled/TextEncoder.mlmodelc/weights/weight.bin  133 MB  ebd9843fac9887f3
+  original/compiled/Unet.mlmodelc/analytics/coremldata.bin  0 MB  3c65bffd838df077
+  original/compiled/Unet.mlmodelc/coremldata.bin  0 MB  2932318a18ec5ea9
+  original/compiled/Unet.mlmodelc/metadata.json  0 MB  
+  original/compiled/Unet.mlmodelc/model.mil  0 MB  
+  original/compiled/Unet.mlmodelc/weights/weight.bin  615 MB  dd0ffa7166c63f95
+  original/compiled/VAEDecoder.mlmodelc/analytics/coremldata.bin  0 MB  1a9d135ee5dbd3b4
+  original/compiled/VAEDecoder.mlmodelc/coremldata.bin  0 MB  a270b3c9dc565d86
+  original/compiled/VAEDecoder.mlmodelc/metadata.json  0 MB  
+  original/compiled/VAEDecoder.mlmodelc/model.mil  0 MB  
+  original/compiled/VAEDecoder.mlmodelc/weights/weight.bin  94 MB  41ca3cdb7f972aac
+  original/compiled/VAEEncoder.mlmodelc/analytics/coremldata.bin  0 MB  0911ab2348b7f2c2
+  original/compiled/VAEEncoder.mlmodelc/coremldata.bin  0 MB  65342b64c8eff0ec
+  original/compiled/VAEEncoder.mlmodelc/metadata.json  0 MB  
+  original/compiled/VAEEncoder.mlmodelc/model.mil  0 MB  
+  original/compiled/VAEEncoder.mlmodelc/weights/weight.bin  65 MB  754609f992945aa3
+  original/compiled/merges.txt  0 MB  
+  original/compiled/vocab.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_safety_checker.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  a9c09d11dd3c9ee8
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_safety_checker.mlpackage/Data/com.apple.CoreML/weights/weight.bin  579 MB  9277859577b9607c
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_safety_checker.mlpackage/Manifest.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Data/com.apple.CoreML/FeatureDescriptions.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Data/com.apple.CoreML/Metadata.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  b706e9bbf95f6f15
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  133 MB  ebd9843fac9887f3
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Manifest.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  293ed48f7d793964
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet.mlpackage/Data/com.apple.CoreML/weights/weight.bin  615 MB  dd0ffa7166c63f95
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet.mlpackage/Manifest.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_decoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  2277cbbf302f318a
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  94 MB  41ca3cdb7f972aac
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_decoder.mlpackage/Manifest.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  3c42792dba194eef
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  65 MB  754609f992945aa3
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_encoder.mlpackage/Manifest.json  0 MB  
+  split_einsum_v2/compiled/SafetyChecker.mlmodelc/analytics/coremldata.bin  0 MB  5313a2952e9fdd21
+  split_einsum_v2/compiled/SafetyChecker.mlmodelc/coremldata.bin  0 MB  21b71f80cc9f964e
+  split_einsum_v2/compiled/SafetyChecker.mlmodelc/metadata.json  0 MB  
+  split_einsum_v2/compiled/SafetyChecker.mlmodelc/model.mil  0 MB  
+  split_einsum_v2/compiled/SafetyChecker.mlmodelc/weights/weight.bin  579 MB  fee6f3d20d12e008
+  split_einsum_v2/compiled/TextEncoder.mlmodelc/analytics/coremldata.bin  0 MB  988cd33580bb5c09
+  split_einsum_v2/compiled/TextEncoder.mlmodelc/coremldata.bin  0 MB  3ed65fe33a7fdc43
+  split_einsum_v2/compiled/TextEncoder.mlmodelc/metadata.json  0 MB  
+  split_einsum_v2/compiled/TextEncoder.mlmodelc/model.mil  0 MB  
+  split_einsum_v2/compiled/TextEncoder.mlmodelc/weights/weight.bin  133 MB  24f28d2ddfcd5bf5
+  split_einsum_v2/compiled/Unet.mlmodelc/analytics/coremldata.bin  0 MB  492ef32357f349b7
+  split_einsum_v2/compiled/Unet.mlmodelc/coremldata.bin  0 MB  2932318a18ec5ea9
+  split_einsum_v2/compiled/Unet.mlmodelc/metadata.json  0 MB  
+  split_einsum_v2/compiled/Unet.mlmodelc/model.mil  2 MB  
+  split_einsum_v2/compiled/Unet.mlmodelc/weights/weight.bin  615 MB  a278b99498e4f87e
+  split_einsum_v2/compiled/VAEDecoder.mlmodelc/analytics/coremldata.bin  0 MB  1a9d135ee5dbd3b4
+  split_einsum_v2/compiled/VAEDecoder.mlmodelc/coremldata.bin  0 MB  a270b3c9dc565d86
+  split_einsum_v2/compiled/VAEDecoder.mlmodelc/metadata.json  0 MB  
+  split_einsum_v2/compiled/VAEDecoder.mlmodelc/model.mil  0 MB  
+  split_einsum_v2/compiled/VAEDecoder.mlmodelc/weights/weight.bin  94 MB  bde01e1323a5e756
+  split_einsum_v2/compiled/VAEEncoder.mlmodelc/analytics/coremldata.bin  0 MB  0911ab2348b7f2c2
+  split_einsum_v2/compiled/VAEEncoder.mlmodelc/coremldata.bin  0 MB  d1038a67b5829a8a
+  split_einsum_v2/compiled/VAEEncoder.mlmodelc/metadata.json  0 MB  
+  split_einsum_v2/compiled/VAEEncoder.mlmodelc/model.mil  0 MB  
+  split_einsum_v2/compiled/VAEEncoder.mlmodelc/weights/weight.bin  65 MB  a1cf43e550e49a14
+  split_einsum_v2/compiled/merges.txt  0 MB  
+  split_einsum_v2/compiled/vocab.json  0 MB  
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_safety_checker.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  a9c09d11dd3c9ee8
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_safety_checker.mlpackage/Data/com.apple.CoreML/weights/weight.bin  579 MB  fee6f3d20d12e008
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_safety_checker.mlpackage/Manifest.json  0 MB  
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  b706e9bbf95f6f15
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  133 MB  24f28d2ddfcd5bf5
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Manifest.json  0 MB  
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet.mlpackage/Data/com.apple.CoreML/model.mlmodel  2 MB  12d0fd4793c11ca2
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet.mlpackage/Data/com.apple.CoreML/weights/weight.bin  615 MB  a278b99498e4f87e
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet.mlpackage/Manifest.json  0 MB  
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_decoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  2277cbbf302f318a
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  94 MB  bde01e1323a5e756
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_decoder.mlpackage/Manifest.json  0 MB  
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  3c42792dba194eef
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  65 MB  a1cf43e550e49a14
+  split_einsum_v2/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_encoder.mlpackage/Manifest.json  0 MB  
+  license: other  gated: False
+== apple/coreml-stable-diffusion-v1-5
+  .gitattributes  0 MB  
+  .gitignore  0 MB  
+  README.md  0 MB  
+  original/compiled/SafetyChecker.mlmodelc/analytics/coremldata.bin  0 MB  251f866b15422f38
+  original/compiled/SafetyChecker.mlmodelc/coremldata.bin  0 MB  093155766aa7fc2c
+  original/compiled/SafetyChecker.mlmodelc/metadata.json  0 MB  
+  original/compiled/SafetyChecker.mlmodelc/model.mil  0 MB  faa294d6af6b8986
+  original/compiled/SafetyChecker.mlmodelc/weights/weight.bin  579 MB  fe63b0b363ad33da
+  original/compiled/TextEncoder.mlmodelc/analytics/coremldata.bin  0 MB  8bc3f275b30918dd
+  original/compiled/TextEncoder.mlmodelc/coremldata.bin  0 MB  28b16dfd8857a6ac
+  original/compiled/TextEncoder.mlmodelc/metadata.json  0 MB  
+  original/compiled/TextEncoder.mlmodelc/model.mil  0 MB  574d578c3e43ad46
+  original/compiled/TextEncoder.mlmodelc/weights/weight.bin  234 MB  5f06d5f26514329e
+  original/compiled/Unet.mlmodelc/analytics/coremldata.bin  0 MB  f937ca721b6cbe7a
+  original/compiled/Unet.mlmodelc/coremldata.bin  0 MB  cb9c3c58ae1b100b
+  original/compiled/Unet.mlmodelc/metadata.json  0 MB  
+  original/compiled/Unet.mlmodelc/model.mil  0 MB  fc21825c0f50185d
+  original/compiled/Unet.mlmodelc/weights/weight.bin  1639 MB  d8ce9f96e76f1540
+  original/compiled/UnetChunk1.mlmodelc/analytics/coremldata.bin  0 MB  6e15512ba29b3570
+  original/compiled/UnetChunk1.mlmodelc/coremldata.bin  0 MB  d5c2ef142d8dd750
+  original/compiled/UnetChunk1.mlmodelc/metadata.json  0 MB  
+  original/compiled/UnetChunk1.mlmodelc/model.mil  0 MB  a81cf9f44a33a876
+  original/compiled/UnetChunk1.mlmodelc/weights/weight.bin  846 MB  25e36225483190f8
+  original/compiled/UnetChunk2.mlmodelc/analytics/coremldata.bin  0 MB  5a5c4137d5002be4
+  original/compiled/UnetChunk2.mlmodelc/coremldata.bin  0 MB  4eab18a66c1d11de
+  original/compiled/UnetChunk2.mlmodelc/metadata.json  0 MB  
+  original/compiled/UnetChunk2.mlmodelc/model.mil  0 MB  2947e65157c9c195
+  original/compiled/UnetChunk2.mlmodelc/weights/weight.bin  793 MB  141138d2bc02196c
+  original/compiled/VAEDecoder.mlmodelc/analytics/coremldata.bin  0 MB  7c055db5bcfd110d
+  original/compiled/VAEDecoder.mlmodelc/coremldata.bin  0 MB  114d6143d9b5e7a3
+  original/compiled/VAEDecoder.mlmodelc/metadata.json  0 MB  
+  original/compiled/VAEDecoder.mlmodelc/model.mil  0 MB  5dc9e06601d2e018
+  original/compiled/VAEDecoder.mlmodelc/weights/weight.bin  94 MB  62acfdfc8411f4ef
+  original/compiled/VAEEncoder.mlmodelc/analytics/coremldata.bin  0 MB  657e981b075d9079
+  original/compiled/VAEEncoder.mlmodelc/coremldata.bin  0 MB  69796e1d32753e2b
+  original/compiled/VAEEncoder.mlmodelc/metadata.json  0 MB  
+  original/compiled/VAEEncoder.mlmodelc/model.mil  0 MB  d33d5d475d2457cb
+  original/compiled/VAEEncoder.mlmodelc/weights/weight.bin  65 MB  4c31357d1d5f8896
+  original/compiled/merges.txt  0 MB  
+  original/compiled/vocab.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_safety_checker.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  a74049aaec509c6f
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_safety_checker.mlpackage/Data/com.apple.CoreML/weights/weight.bin  579 MB  fe63b0b363ad33da
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_safety_checker.mlpackage/Manifest.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  ca7992a406448373
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  234 MB  5f06d5f26514329e
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Manifest.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  19046fa941803184
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet.mlpackage/Data/com.apple.CoreML/weights/weight.bin  1639 MB  d8ce9f96e76f1540
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet.mlpackage/Manifest.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet_chunk1.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  d5d1f802fec88407
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet_chunk1.mlpackage/Data/com.apple.CoreML/weights/weight.bin  846 MB  25e36225483190f8
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet_chunk1.mlpackage/Manifest.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet_chunk2.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  3b24546c654652d3
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet_chunk2.mlpackage/Data/com.apple.CoreML/weights/weight.bin  793 MB  141138d2bc02196c
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet_chunk2.mlpackage/Manifest.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_decoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  a62e9affa18dc3eb
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  94 MB  62acfdfc8411f4ef
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_decoder.mlpackage/Manifest.json  0 MB  
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  c75354abd80e360c
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  65 MB  4c31357d1d5f8896
+  original/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_encoder.mlpackage/Manifest.json  0 MB  
+  split_einsum/compiled/SafetyChecker.mlmodelc/analytics/coremldata.bin  0 MB  251f866b15422f38
+  split_einsum/compiled/SafetyChecker.mlmodelc/coremldata.bin  0 MB  093155766aa7fc2c
+  split_einsum/compiled/SafetyChecker.mlmodelc/metadata.json  0 MB  
+  split_einsum/compiled/SafetyChecker.mlmodelc/model.mil  0 MB  faa294d6af6b8986
+  split_einsum/compiled/SafetyChecker.mlmodelc/weights/weight.bin  579 MB  00a07988215294a3
+  split_einsum/compiled/TextEncoder.mlmodelc/analytics/coremldata.bin  0 MB  8bc3f275b30918dd
+  split_einsum/compiled/TextEncoder.mlmodelc/coremldata.bin  0 MB  28b16dfd8857a6ac
+  split_einsum/compiled/TextEncoder.mlmodelc/metadata.json  0 MB  
+  split_einsum/compiled/TextEncoder.mlmodelc/model.mil  0 MB  574d578c3e43ad46
+  split_einsum/compiled/TextEncoder.mlmodelc/weights/weight.bin  234 MB  822a90cbdba299be
+  split_einsum/compiled/Unet.mlmodelc/analytics/coremldata.bin  0 MB  2668dbb40b99b299
+  split_einsum/compiled/Unet.mlmodelc/coremldata.bin  0 MB  cb9c3c58ae1b100b
+  split_einsum/compiled/Unet.mlmodelc/metadata.json  0 MB  
+  split_einsum/compiled/Unet.mlmodelc/model.mil  1 MB  6648d4d0615569dd
+  split_einsum/compiled/Unet.mlmodelc/weights/weight.bin  1639 MB  16fecc0e9faf5fe1
+  split_einsum/compiled/UnetChunk1.mlmodelc/analytics/coremldata.bin  0 MB  0eed515e9aab5520
+  split_einsum/compiled/UnetChunk1.mlmodelc/coremldata.bin  0 MB  79332eaaf83bc4f3
+  split_einsum/compiled/UnetChunk1.mlmodelc/metadata.json  0 MB  
+  split_einsum/compiled/UnetChunk1.mlmodelc/model.mil  0 MB  6071e7d69d944419
+  split_einsum/compiled/UnetChunk1.mlmodelc/weights/weight.bin  846 MB  996256feb4b8db72
+  split_einsum/compiled/UnetChunk2.mlmodelc/analytics/coremldata.bin  0 MB  875e50f3569ffb9b
+  split_einsum/compiled/UnetChunk2.mlmodelc/coremldata.bin  0 MB  04d71cb5f1c575ef
+  split_einsum/compiled/UnetChunk2.mlmodelc/metadata.json  0 MB  
+  split_einsum/compiled/UnetChunk2.mlmodelc/model.mil  0 MB  e6d318f86efab9d9
+  split_einsum/compiled/UnetChunk2.mlmodelc/weights/weight.bin  793 MB  3aa8c110da3d21b0
+  split_einsum/compiled/VAEDecoder.mlmodelc/analytics/coremldata.bin  0 MB  7c055db5bcfd110d
+  split_einsum/compiled/VAEDecoder.mlmodelc/coremldata.bin  0 MB  114d6143d9b5e7a3
+  split_einsum/compiled/VAEDecoder.mlmodelc/metadata.json  0 MB  
+  split_einsum/compiled/VAEDecoder.mlmodelc/model.mil  0 MB  5dc9e06601d2e018
+  split_einsum/compiled/VAEDecoder.mlmodelc/weights/weight.bin  94 MB  c11a1a63f85022b3
+  split_einsum/compiled/VAEEncoder.mlmodelc/analytics/coremldata.bin  0 MB  657e981b075d9079
+  split_einsum/compiled/VAEEncoder.mlmodelc/coremldata.bin  0 MB  69796e1d32753e2b
+  split_einsum/compiled/VAEEncoder.mlmodelc/metadata.json  0 MB  
+  split_einsum/compiled/VAEEncoder.mlmodelc/model.mil  0 MB  d33d5d475d2457cb
+  split_einsum/compiled/VAEEncoder.mlmodelc/weights/weight.bin  65 MB  4c31357d1d5f8896
+  split_einsum/compiled/merges.txt  0 MB  
+  split_einsum/compiled/vocab.json  0 MB  
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_safety_checker.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  a74049aaec509c6f
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_safety_checker.mlpackage/Data/com.apple.CoreML/weights/weight.bin  579 MB  00a07988215294a3
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_safety_checker.mlpackage/Manifest.json  0 MB  
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  ca7992a406448373
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  234 MB  822a90cbdba299be
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_text_encoder.mlpackage/Manifest.json  0 MB  
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet.mlpackage/Data/com.apple.CoreML/model.mlmodel  1 MB  3584efed642f5dcc
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet.mlpackage/Data/com.apple.CoreML/weights/weight.bin  1639 MB  16fecc0e9faf5fe1
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet.mlpackage/Manifest.json  0 MB  
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet_chunk1.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  fdb3616b0ac5b22a
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet_chunk1.mlpackage/Data/com.apple.CoreML/weights/weight.bin  846 MB  996256feb4b8db72
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet_chunk1.mlpackage/Manifest.json  0 MB  
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet_chunk2.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  3037060e91ff079b
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet_chunk2.mlpackage/Data/com.apple.CoreML/weights/weight.bin  793 MB  3aa8c110da3d21b0
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_unet_chunk2.mlpackage/Manifest.json  0 MB  
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_decoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  a62e9affa18dc3eb
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  94 MB  c11a1a63f85022b3
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_decoder.mlpackage/Manifest.json  0 MB  
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  c75354abd80e360c
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  65 MB  4c31357d1d5f8896
+  split_einsum/packages/Stable_Diffusion_version_runwayml_stable-diffusion-v1-5_vae_encoder.mlpackage/Manifest.json  0 MB  
+  license: other  gated: False
+== apple/coreml-stable-diffusion-2-1-base-palettized
+  .gitattributes  0 MB  
+  README.md  0 MB  
+  coreml-stable-diffusion-2-1-base-palettized_original_compiled.zip  1086 MB  3769cd509f62f0ad
+  coreml-stable-diffusion-2-1-base-palettized_split_einsum_v2_compiled.zip  1088 MB  90c532943d460c55
+  original/compiled/TextEncoder.mlmodelc/analytics/coremldata.bin  0 MB  a26bdd792e919ca3
+  original/compiled/TextEncoder.mlmodelc/coremldata.bin  0 MB  2f0484a1a04e023d
+  original/compiled/TextEncoder.mlmodelc/metadata.json  0 MB  
+  original/compiled/TextEncoder.mlmodelc/model.mil  0 MB  
+  original/compiled/TextEncoder.mlmodelc/weights/weight.bin  304 MB  4e5ac135bb5f0024
+  original/compiled/Unet.mlmodelc/analytics/coremldata.bin  0 MB  fb7e6fb835c839f3
+  original/compiled/Unet.mlmodelc/coremldata.bin  0 MB  5bc742d03b80b46f
+  original/compiled/Unet.mlmodelc/metadata.json  0 MB  
+  original/compiled/Unet.mlmodelc/model.mil  0 MB  
+  original/compiled/Unet.mlmodelc/weights/weight.bin  619 MB  45bf0fd5713dc4f1
+  original/compiled/VAEDecoder.mlmodelc/analytics/coremldata.bin  0 MB  682f30dbd27b8c96
+  original/compiled/VAEDecoder.mlmodelc/coremldata.bin  0 MB  57555bee9ff5d60c
+  original/compiled/VAEDecoder.mlmodelc/metadata.json  0 MB  
+  original/compiled/VAEDecoder.mlmodelc/model.mil  0 MB  
+  original/compiled/VAEDecoder.mlmodelc/weights/weight.bin  94 MB  1fc0794d5ffad51b
+  original/compiled/VAEEncoder.mlmodelc/analytics/coremldata.bin  0 MB  15f5816e1040cbb9
+  original/compiled/VAEEncoder.mlmodelc/coremldata.bin  0 MB  d8d5fe5e99e6989b
+  original/compiled/VAEEncoder.mlmodelc/metadata.json  0 MB  
+  original/compiled/VAEEncoder.mlmodelc/model.mil  0 MB  
+  original/compiled/VAEEncoder.mlmodelc/weights/weight.bin  65 MB  6f2d9d29b46a2900
+  original/compiled/merges.txt  0 MB  
+  original/compiled/vocab.json  0 MB  
+  original/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_text_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  e01d9bc98cfe3bd8
+  original/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_text_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  304 MB  4e5ac135bb5f0024
+  original/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_text_encoder.mlpackage/Manifest.json  0 MB  
+  original/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_unet.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  36cbf4d2fc2d40cf
+  original/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_unet.mlpackage/Data/com.apple.CoreML/weights/weight.bin  619 MB  45bf0fd5713dc4f1
+  original/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_unet.mlpackage/Manifest.json  0 MB  
+  original/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_vae_decoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  f51c78e72da77a88
+  original/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_vae_decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  94 MB  1fc0794d5ffad51b
+  original/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_vae_decoder.mlpackage/Manifest.json  0 MB  
+  original/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_vae_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  150f221a9c11ffe6
+  original/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_vae_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  65 MB  6f2d9d29b46a2900
+  original/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_vae_encoder.mlpackage/Manifest.json  0 MB  
+  split_einsum_v2/compiled/TextEncoder.mlmodelc/analytics/coremldata.bin  0 MB  a26bdd792e919ca3
+  split_einsum_v2/compiled/TextEncoder.mlmodelc/coremldata.bin  0 MB  2f0484a1a04e023d
+  split_einsum_v2/compiled/TextEncoder.mlmodelc/metadata.json  0 MB  
+  split_einsum_v2/compiled/TextEncoder.mlmodelc/model.mil  0 MB  
+  split_einsum_v2/compiled/TextEncoder.mlmodelc/weights/weight.bin  304 MB  3be3ff19e2ed5377
+  split_einsum_v2/compiled/Unet.mlmodelc/analytics/coremldata.bin  0 MB  7432befba40c7283
+  split_einsum_v2/compiled/Unet.mlmodelc/coremldata.bin  0 MB  5bc742d03b80b46f
+  split_einsum_v2/compiled/Unet.mlmodelc/metadata.json  0 MB  
+  split_einsum_v2/compiled/Unet.mlmodelc/model.mil  2 MB  
+  split_einsum_v2/compiled/Unet.mlmodelc/weights/weight.bin  619 MB  a4bfeb078744274a
+  split_einsum_v2/compiled/VAEDecoder.mlmodelc/analytics/coremldata.bin  0 MB  682f30dbd27b8c96
+  split_einsum_v2/compiled/VAEDecoder.mlmodelc/coremldata.bin  0 MB  57555bee9ff5d60c
+  split_einsum_v2/compiled/VAEDecoder.mlmodelc/metadata.json  0 MB  
+  split_einsum_v2/compiled/VAEDecoder.mlmodelc/model.mil  0 MB  
+  split_einsum_v2/compiled/VAEDecoder.mlmodelc/weights/weight.bin  94 MB  2caef4ff7a13ebe7
+  split_einsum_v2/compiled/VAEEncoder.mlmodelc/analytics/coremldata.bin  0 MB  15f5816e1040cbb9
+  split_einsum_v2/compiled/VAEEncoder.mlmodelc/coremldata.bin  0 MB  a5fc14b860f094c7
+  split_einsum_v2/compiled/VAEEncoder.mlmodelc/metadata.json  0 MB  
+  split_einsum_v2/compiled/VAEEncoder.mlmodelc/model.mil  0 MB  
+  split_einsum_v2/compiled/VAEEncoder.mlmodelc/weights/weight.bin  65 MB  be8ea3259f6c51d5
+  split_einsum_v2/compiled/merges.txt  0 MB  
+  split_einsum_v2/compiled/vocab.json  0 MB  
+  split_einsum_v2/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_text_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  e01d9bc98cfe3bd8
+  split_einsum_v2/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_text_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  304 MB  3be3ff19e2ed5377
+  split_einsum_v2/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_text_encoder.mlpackage/Manifest.json  0 MB  
+  split_einsum_v2/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_unet.mlpackage/Data/com.apple.CoreML/model.mlmodel  2 MB  dde8bc690cceeba8
+  split_einsum_v2/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_unet.mlpackage/Data/com.apple.CoreML/weights/weight.bin  619 MB  a4bfeb078744274a
+  split_einsum_v2/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_unet.mlpackage/Manifest.json  0 MB  
+  split_einsum_v2/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_vae_decoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  f51c78e72da77a88
+  split_einsum_v2/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_vae_decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  94 MB  2caef4ff7a13ebe7
+  split_einsum_v2/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_vae_decoder.mlpackage/Manifest.json  0 MB  
+  split_einsum_v2/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_vae_encoder.mlpackage/Data/com.apple.CoreML/model.mlmodel  0 MB  150f221a9c11ffe6
+  split_einsum_v2/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_vae_encoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin  65 MB  be8ea3259f6c51d5
+  split_einsum_v2/packages/Stable_Diffusion_version_stabilityai_stable-diffusion-2-1-base_vae_encoder.mlpackage/Manifest.json  0 MB  
+  license: openrail++  gated: False
+== coreml-community/coreml-stable-diffusion-v1-5_cn
+  .gitattributes  0 MB  
+  README.md  0 MB  
+  original/512x768/stable-diffusion-_v1-5_original_512x768_cn.zip  3413 MB  f0a6fb36fd687088
+  original/768x512/stable-diffusion-_v1-5_original_768x512_cn.zip  3413 MB  592e36a04f9ba487
+  original/768x768/stable-diffusion-_v1-5_original_768x768_cn.zip  3413 MB  8ed7aae4096a5f17
+  original/stable-diffusion-_v1-5_original_cn.zip  3413 MB  f478b8131267d855
+  split_einsum/stable-diffusion-_v1-5_split-einsum_cn.zip  3413 MB  ed543c39220fef30
+  license: creativeml-openrail-m  gated: False
+== apple/coreml-stable-diffusion-xl-base-ios
+  .gitattributes  0 MB  
+  01.png  4 MB  f40474e9ef8787d8
+  LICENSE.md  0 MB  
+  README.md  0 MB  
+  comparison.png  0 MB  
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled.zip  2911 MB  0e6b8d0ae7a1990f
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/TextEncoder.mlmodelc/analytics/coremldata.bin  0 MB  ba0cd4cdb851a15a
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/TextEncoder.mlmodelc/coremldata.bin  0 MB  dce008301b82a159
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/TextEncoder.mlmodelc/metadata.json  0 MB  
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/TextEncoder.mlmodelc/model.mil  0 MB  
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/TextEncoder.mlmodelc/weights/weight.bin  234 MB  72a0d48befc2a654
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/TextEncoder2.mlmodelc/analytics/coremldata.bin  0 MB  a6c5f66dbbbb69b1
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/TextEncoder2.mlmodelc/coremldata.bin  0 MB  70b1249456151731
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/TextEncoder2.mlmodelc/metadata.json  0 MB  
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/TextEncoder2.mlmodelc/model.mil  0 MB  
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/TextEncoder2.mlmodelc/weights/weight.bin  1325 MB  73ade7c979ddd33a
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/UnetChunk1.mlmodelc/analytics/coremldata.bin  0 MB  b6911510036e3a9f
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/UnetChunk1.mlmodelc/coremldata.bin  0 MB  4544dad1a05973f5
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/UnetChunk1.mlmodelc/metadata.json  0 MB  
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/UnetChunk1.mlmodelc/model.mil  6 MB  
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/UnetChunk1.mlmodelc/weights/weight.bin  623 MB  c3157612374be1fd
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/UnetChunk2.mlmodelc/analytics/coremldata.bin  0 MB  338113769e38ebc4
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/UnetChunk2.mlmodelc/coremldata.bin  0 MB  1301537bd8ad0f89
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/UnetChunk2.mlmodelc/metadata.json  0 MB  
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/UnetChunk2.mlmodelc/model.mil  3 MB  
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/UnetChunk2.mlmodelc/weights/weight.bin  621 MB  3187aa81e7258dae
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/VAEDecoder.mlmodelc/analytics/coremldata.bin  0 MB  055c412933973d54
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/VAEDecoder.mlmodelc/coremldata.bin  0 MB  4492ee202d19fc3e
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/VAEDecoder.mlmodelc/metadata.json  0 MB  
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/VAEDecoder.mlmodelc/model.mil  0 MB  
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/VAEDecoder.mlmodelc/weights/weight.bin  94 MB  9de777d8a5be2841
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/merges.txt  0 MB  
+  coreml-stable-diffusion-xl-base-ios_split_einsum_compiled/vocab.json  0 MB  
+  pipeline.png  0 MB  
+  license: openrail++  gated: False

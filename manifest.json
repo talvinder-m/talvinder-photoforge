@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "models": {
+    "MIGANInpaint": {
+      "feature": "remove",
+      "license": "MIT",
+      "source": "Picsart-AI-Research/MI-GAN",
+      "quality": 1,
+      "file": "MIGANInpaint.mlmodelc.zip",
+      "sha256": "62b8ac206fce2ee988ccc4bf3583883a0439d75b5b36d3e720ec73ba286a7101",
+      "bytes": 24535398,
+      "revision": 1
+    },
+    "LaMaInpaint": {
+      "feature": "remove",
+      "license": "Apache-2.0",
+      "source": "advimman/lama",
+      "quality": 2,
+      "file": "LaMaInpaint.mlmodelc.zip",
+      "sha256": "61fb6179cbe728870ee7846402ee8fc7aef42221d4276f54048711ac41dc033d",
+      "bytes": 189993550,
+      "revision": 1
+    },
+    "GFPGANFace": {
+      "revision": 1,
+      "feature": "restore",
+      "license": "Apache-2.0",
+      "source": "TencentARC/GFPGAN v1.4",
+      "file": "GFPGANFace.mlmodelc.zip",
+      "sha256": "55a3ee11ea009b6ba29b82f7027916ee630a2d87fcb31c592aefdcbbe1062d4c",
+      "bytes": 324791773
+    },
+    "Colorize": {
+      "revision": 1,
+      "feature": "restore",
+      "license": "BSD-2-Clause",
+      "source": "richzhang/colorization (SIGGRAPH'17)",
+      "file": "Colorize.mlmodelc.zip",
+      "sha256": "52dc02ee400b260c72ceec23146fdf4af5d4d97e8c40c518955b4df6d01d09a1",
+      "bytes": 126689295
+    },
+    "DepthAnything": {
+      "revision": 1,
+      "feature": "animate",
+      "license": "Apache-2.0",
+      "source": "apple/coreml-depth-anything-v2-small (Depth Anything V2 Small)",
+      "file": "DepthAnything.mlmodelc.zip",
+      "sha256": "90750ff0f490e4b9b42558d4980a6ea3b684a7d38827e188d466d98250020376",
+      "bytes": 45822901
+    },
+    "StableDiffusion15": {
+      "revision": 2,
+      "feature": "create",
+      "license": "CreativeML OpenRAIL-M",
+      "source": "apple/coreml-stable-diffusion-v1-5-palettized (Stable Diffusion 1.5)",
+      "file": "",
+      "files": [
+        {
+          "path": "SafetyChecker.mlmodelc/analytics/coremldata.bin",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/SafetyChecker.mlmodelc/analytics/coremldata.bin",
+          "sha256": "5313a2952e9fdd2176fe73515948010bb67111d1bfb7493c9238612def13aeb1",
+          "bytes": 207
+        },
+        {
+          "path": "SafetyChecker.mlmodelc/coremldata.bin",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/SafetyChecker.mlmodelc/coremldata.bin",
+          "sha256": "21b71f80cc9f964e46bea09bbfde5cdf903c99cdbe3e08ea9fa2134eda284108",
+          "bytes": 1415
+        },
+        {
+          "path": "SafetyChecker.mlmodelc/metadata.json",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/SafetyChecker.mlmodelc/metadata.json",
+          "sha256": null,
+          "bytes": 4339
+        },
+        {
+          "path": "SafetyChecker.mlmodelc/model.mil",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/SafetyChecker.mlmodelc/model.mil",
+          "sha256": null,
+          "bytes": 374111
+        },
+        {
+          "path": "SafetyChecker.mlmodelc/weights/weight.bin",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/SafetyChecker.mlmodelc/weights/weight.bin",
+          "sha256": "fee6f3d20d12e008bcbfbfd8be1c922f5f936722d96a37c51e6e86270bc1698c",
+          "bytes": 607990114
+        },
+        {
+          "path": "TextEncoder.mlmodelc/analytics/coremldata.bin",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/TextEncoder.mlmodelc/analytics/coremldata.bin",
+          "sha256": "988cd33580bb5c09498f19a846dba6cd34ac01f41683271dadef857ef74f3a67",
+          "bytes": 207
+        },
+        {
+          "path": "TextEncoder.mlmodelc/coremldata.bin",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/TextEncoder.mlmodelc/coremldata.bin",
+          "sha256": "3ed65fe33a7fdc432b88d6ec82934011db501c93ba7b4277a801f2e36e054d8b",
+          "bytes": 825
+        },
+        {
+          "path": "TextEncoder.mlmodelc/metadata.json",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/TextEncoder.mlmodelc/metadata.json",
+          "sha256": null,
+          "bytes": 2771
+        },
+        {
+          "path": "TextEncoder.mlmodelc/model.mil",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/TextEncoder.mlmodelc/model.mil",
+          "sha256": null,
+          "bytes": 208229
+        },
+        {
+          "path": "TextEncoder.mlmodelc/weights/weight.bin",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/TextEncoder.mlmodelc/weights/weight.bin",
+          "sha256": "24f28d2ddfcd5bf5e5484e13e4ea7a2fcf10d3979c65c1c319aa06efbaa209bb",
+          "bytes": 139866304
+        },
+        {
+          "path": "Unet.mlmodelc/analytics/coremldata.bin",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/Unet.mlmodelc/analytics/coremldata.bin",
+          "sha256": "492ef32357f349b7e3683e6ae823721dbf3f0461024c8cb9e467de1838395ea3",
+          "bytes": 207
+        },
+        {
+          "path": "Unet.mlmodelc/coremldata.bin",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/Unet.mlmodelc/coremldata.bin",
+          "sha256": "2932318a18ec5ea96e21fdaa24b97a48eb0114230bb41f7f1df973418a1acb42",
+          "bytes": 1207
+        },
+        {
+          "path": "Unet.mlmodelc/metadata.json",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/Unet.mlmodelc/metadata.json",
+          "sha256": null,
+          "bytes": 3705
+        },
+        {
+          "path": "Unet.mlmodelc/model.mil",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/Unet.mlmodelc/model.mil",
+          "sha256": null,
+          "bytes": 3040467
+        },
+        {
+          "path": "Unet.mlmodelc/weights/weight.bin",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/Unet.mlmodelc/weights/weight.bin",
+          "sha256": "a278b99498e4f87e32e5e4faf05d576ad768a071bdce16741debf507439cd6dc",
+          "bytes": 645167616
+        },
+        {
+          "path": "merges.txt",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/merges.txt",
+          "sha256": null,
+          "bytes": 524657
+        },
+        {
+          "path": "vocab.json",
+          "url": "https://huggingface.co/apple/coreml-stable-diffusion-v1-5-palettized/resolve/04a6a0bdd66fb8da470c14e56d762343ef579d88/split_einsum_v2/compiled/vocab.json",
+          "sha256": null,
+          "bytes": 862328
+        },
+        {
+          "path": "VAEEncoder.mlmodelc/metadata.json",
+          "url": "https://github.com/talvinder-m/talvinder-photoforge/releases/download/models-v1/StableDiffusion15--VAEEncoder.mlmodelc--metadata.json",
+          "sha256": "7ccb1053ddfe9fcc87e79438473e99bf5280256a55e36aa2f3dd3c54c9e6333d",
+          "bytes": 1932
+        },
+        {
+          "path": "VAEEncoder.mlmodelc/model.mil",
+          "url": "https://github.com/talvinder-m/talvinder-photoforge/releases/download/models-v1/StableDiffusion15--VAEEncoder.mlmodelc--model.mil",
+          "sha256": "676148a33781bbc86c94cb5aa19428f61d629c686019c3e2015598a56ed0bf62",
+          "bytes": 137384
+        },
+        {
+          "path": "VAEEncoder.mlmodelc/coremldata.bin",
+          "url": "https://github.com/talvinder-m/talvinder-photoforge/releases/download/models-v1/StableDiffusion15--VAEEncoder.mlmodelc--coremldata.bin",
+          "sha256": "481b4bee1970b2be18eeb38e55f5b57292454f2528b7b66a40d2e787d9a85c1e",
+          "bytes": 315
+        },
+        {
+          "path": "VAEEncoder.mlmodelc/weights/weight.bin",
+          "url": "https://github.com/talvinder-m/talvinder-photoforge/releases/download/models-v1/StableDiffusion15--VAEEncoder.mlmodelc--weights--weight.bin",
+          "sha256": "931baf58662bcc3f994d6d3af0a2ac116931fb549a3c4f8e08dfec41fa89c9eb",
+          "bytes": 136668992
+        },
+        {
+          "path": "VAEEncoder.mlmodelc/analytics/coremldata.bin",
+          "url": "https://github.com/talvinder-m/talvinder-photoforge/releases/download/models-v1/StableDiffusion15--VAEEncoder.mlmodelc--analytics--coremldata.bin",
+          "sha256": "45c5dc931b915524699011e7f99d800d49f39bc83ee2e4a86d0fc73194db3429",
+          "bytes": 243
+        },
+        {
+          "path": "VAEDecoder.mlmodelc/metadata.json",
+          "url": "https://github.com/talvinder-m/talvinder-photoforge/releases/download/models-v1/StableDiffusion15--VAEDecoder.mlmodelc--metadata.json",
+          "sha256": "a40ff8ba4f917f95f272d849ced3331cea1d99eae72844b06cfa47c1f2e3ead3",
+          "bytes": 1945
+        },
+        {
+          "path": "VAEDecoder.mlmodelc/model.mil",
+          "url": "https://github.com/talvinder-m/talvinder-photoforge/releases/download/models-v1/StableDiffusion15--VAEDecoder.mlmodelc--model.mil",
+          "sha256": "25da7b0894688116d2a688624fee48941f3fdc352b884c370ecbac9b231bcf29",
+          "bytes": 178852
+        },
+        {
+          "path": "VAEDecoder.mlmodelc/coremldata.bin",
+          "url": "https://github.com/talvinder-m/talvinder-photoforge/releases/download/models-v1/StableDiffusion15--VAEDecoder.mlmodelc--coremldata.bin",
+          "sha256": "489f2717827bca1e38084b4fddda5eb6c8fa7b4b6d54980ef17bb61d3ac2469e",
+          "bytes": 308
+        },
+        {
+          "path": "VAEDecoder.mlmodelc/weights/weight.bin",
+          "url": "https://github.com/talvinder-m/talvinder-photoforge/releases/download/models-v1/StableDiffusion15--VAEDecoder.mlmodelc--weights--weight.bin",
+          "sha256": "80e78bb3cc40ce40acef2f90be190041548544947263384febb32987a4cbdade",
+          "bytes": 197977216
+        },
+        {
+          "path": "VAEDecoder.mlmodelc/analytics/coremldata.bin",
+          "url": "https://github.com/talvinder-m/talvinder-photoforge/releases/download/models-v1/StableDiffusion15--VAEDecoder.mlmodelc--analytics--coremldata.bin",
+          "sha256": "a8b493586b028358a1100e0268cc6de8c84c8eff7823195d0a4766194927dc17",
+          "bytes": 243
+        }
+      ],
+      "sha256": "04a6a0bdd66fb8da470c14e56d762343ef579d88",
+      "bytes": 1733016139
+    }
+  }
+}
