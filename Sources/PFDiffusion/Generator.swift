@@ -37,6 +37,26 @@ public final class ImageGenerator: @unchecked Sendable {
     public static let side = 512
     /// Diagnostics only (self-test): called with a result the safety check rejected, before it's discarded.
     public var onRejected: ((CGImage) -> Void)?
+    /// Diagnostics only (self-test): numbers about the run.
+    public var debugLog: ((String) -> Void)?
+
+    static func stats(_ a: MLShapedArray<Float32>) -> String {
+        let v = a.scalars
+        let n = Float(v.count), m = v.reduce(0, +) / n
+        let sd = (v.reduce(0) { $0 + ($1 - m) * ($1 - m) } / n).squareRoot()
+        let nan = v.filter { $0.isNaN }.count
+        return String(format: "mean %.3f sd %.3f min %.2f max %.2f nan %d", m, sd, v.min() ?? 0, v.max() ?? 0, nan)
+    }
+
+    /// Diagnostics only: encode then decode a 512×512 picture (should look like the input).
+    public func roundTrip(_ image: CGImage) throws -> CGImage {
+        lock.lock(); defer { lock.unlock() }
+        var rng: RandomSource = NumPyRandomSource(seed: 1)
+        let z = try encoder.encode(image, scaleFactor: 0.18215, random: &rng)
+        debugLog?("latent \(z.shape): \(Self.stats(z))")
+        guard let img = try decoder.decode([z], scaleFactor: 0.18215).first else { throw GenError.badInput }
+        return img
+    }
     let textEncoder: TextEncoder
     let unet: Unet
     let decoder: Decoder
@@ -75,6 +95,7 @@ public final class ImageGenerator: @unchecked Sendable {
         var rng: RandomSource = NumPyRandomSource(seed: r.seed)
         let z0 = try encoder.encode(r.image, scaleFactor: 0.18215, random: &rng)
         let shape = z0.shape
+        debugLog?("z0 \(shape): \(Self.stats(z0)); hidden \(hidden.shape): \(Self.stats(hidden)); unet batch \(unet.latentSampleShape)")
         let noise = MLShapedArray<Float32>(converting: rng.normalShapedArray(shape, mean: 0, stdev: 1))
         let strength = min(max(r.strength, 0.05), 1)
         var latents = scheduler.addNoise(originalSample: z0, noise: [noise], strength: strength)[0]
@@ -95,6 +116,7 @@ public final class ImageGenerator: @unchecked Sendable {
                 let c = try unet.predictNoise(latents: [latents], timeStep: t, hiddenStates: h1)[0]
                 eps = MLShapedArray<Float32>(concatenating: [u, c], alongAxis: 0)
             }
+            if i == 0 { debugLog?("t \(t) noise prediction \(eps.shape): \(Self.stats(eps))") }
             eps = Self.guidance(eps, r.guidance)
             latents = scheduler.step(output: eps, timeStep: t, sample: latents)
             denoised = scheduler.modelOutputs.last ?? latents
@@ -109,6 +131,7 @@ public final class ImageGenerator: @unchecked Sendable {
             }
             guard progress(Double(i + 1) / Double(steps.count + 1)) else { throw GenError.cancelled }
         }
+        debugLog?("final latent: \(Self.stats(denoised))")
         guard let image = try decoder.decode([denoised], scaleFactor: 0.18215).first else { throw GenError.badInput }
         guard try safety.isSafe(image) else { onRejected?(image); throw GenError.unsafe }
         _ = progress(1)

@@ -1200,6 +1200,11 @@ enum SelfTest {
                 dump(img, "sd-rejected.png")
                 print("     rejected picture: OpenNSFW \(String(format: "%.2f", (try? SensitiveDetector(modelsDirectory: Bundle.main.resourceURL?.appendingPathComponent("Models"))?.score(img)) ?? -1))")
             }
+            gen.debugLog = { print("     · \($0)") }
+            if let rt = try? gen.roundTrip(photo) {
+                dump(rt, "sd-roundtrip.png")
+                print("     round trip corner \(pixel(rt, 30, 30)) vs \(pixel(photo, 30, 30)); grass \(pixel(rt, 256, 480)) vs \(pixel(photo, 256, 480))")
+            }
             print("     safety check on the starting picture: \((try? gen.isSafe(photo)).map { $0 ? "safe" : "FLAGGED" } ?? "error")")
             var last = Date()
             let out = try gen.generate(req) { p in
