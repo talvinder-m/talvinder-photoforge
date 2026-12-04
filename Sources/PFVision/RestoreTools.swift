@@ -209,7 +209,7 @@ public final class Colorizer: @unchecked Sendable {
             let i = (y * 256 + x) * 4      // CIImage(bitmapData:) reads the top row first
             abPx[i + 1] = ab[[0, 0, y, x] as [NSNumber]].floatValue * Float(saturation)
             abPx[i + 2] = ab[[0, 1, y, x] as [NSNumber]].floatValue * Float(saturation)
-            abPx[i + 3] = 1
+            abPx[i + 3] = 0       // premultiplied with zero alpha = pure addition of a and b
         } }
         let abImg = CIImage(bitmapData: Data(bytes: abPx, count: abPx.count * 4), bytesPerRow: 256 * 16,
                             size: CGSize(width: 256, height: 256), format: .RGBAf, colorSpace: nil)
@@ -219,8 +219,7 @@ public final class Colorizer: @unchecked Sendable {
         let combined = lab.applyingFilter("CIColorMatrix", parameters: [
             "inputRVector": CIVector(x: 1, y: 0, z: 0, w: 0), "inputGVector": CIVector(x: 0, y: 0, z: 0, w: 0),
             "inputBVector": CIVector(x: 0, y: 0, z: 0, w: 0), "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1)])
-            .applyingFilter("CIAdditionCompositing", parameters: [kCIInputBackgroundImageKey:
-                abImg.applyingFilter("CIColorMatrix", parameters: ["inputAVector": CIVector(x: 0, y: 0, z: 0, w: 0)])])
+            .applyingFilter("CIAdditionCompositing", parameters: [kCIInputBackgroundImageKey: abImg])
         return combined.applyingFilter("CIConvertLabToRGB", parameters: ["inputNormalize": false]).cropped(to: ext)
     }
 

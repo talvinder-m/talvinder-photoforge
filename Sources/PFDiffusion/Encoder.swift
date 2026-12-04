@@ -6,6 +6,9 @@ import CoreML
 
 /// A encoder model which produces latent samples from RGB images
 @available(iOS 16.2, macOS 13.1, *)
+nonisolated(unsafe) var encoderDebug: ((String) -> Void)?
+
+@available(iOS 16.2, macOS 13.1, *)
 public struct Encoder: ResourceManaging {
     
     public enum Error: String, Swift.Error {
@@ -65,6 +68,7 @@ public struct Encoder: ResourceManaging {
         let outputValue = result.featureValue(for: outputName)!.multiArrayValue!
         let output = MLShapedArray<Float32>(converting: outputValue)
         
+        encoderDebug?("input \(imageData.shape) \(ImageGenerator.stats(imageData)); raw output \(output.shape): mean part \(ImageGenerator.stats(MLShapedArray<Float32>(output[0][0..<4]))) logvar part \(ImageGenerator.stats(MLShapedArray<Float32>(output[0][4..<8])))")
         // DiagonalGaussianDistribution
         let mean = output[0][0..<4]
         let logvar = MLShapedArray<Float32>(

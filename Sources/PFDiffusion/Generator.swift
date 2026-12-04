@@ -52,8 +52,23 @@ public final class ImageGenerator: @unchecked Sendable {
     public func roundTrip(_ image: CGImage) throws -> CGImage {
         lock.lock(); defer { lock.unlock() }
         var rng: RandomSource = NumPyRandomSource(seed: 1)
+        encoderDebug = debugLog
         let z = try encoder.encode(image, scaleFactor: 0.18215, random: &rng)
+        encoderDebug = nil
         debugLog?("latent \(z.shape): \(Self.stats(z))")
+        // Which latent scale does the decoder actually want? (corner = sky, grass = lower area)
+        func px(_ g: CGImage, _ x: Int, _ y: Int) -> String {
+            var d = [UInt8](repeating: 0, count: 4)
+            let c = CGContext(data: &d, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            c.draw(g, in: CGRect(x: -x, y: -(g.height - 1 - y), width: g.width, height: g.height))
+            return "(\(d[0]),\(d[1]),\(d[2]))"
+        }
+        debugLog?("input corner \(px(image, 10, 10)) grass \(px(image, 256, 450))")
+        for sf: Float in [0.18215, 0.5, 1, 0.05] {
+            if let g = try decoder.decode([z], scaleFactor: sf).first {
+                debugLog?("decode dividing latent by \(sf): corner \(px(g, 10, 10)) grass \(px(g, 256, 450))")
+            }
+        }
         guard let img = try decoder.decode([z], scaleFactor: 0.18215).first else { throw GenError.badInput }
         return img
     }
