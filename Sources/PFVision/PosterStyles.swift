@@ -96,8 +96,11 @@ extension PosterSet {
         // The picture sits a little lower so the headline has room above it.
         let lift: Double = look == .multiExposure ? 0 : (look == .character ? 0.03 : 0.05)
         var prepared = prepare(photo, W: W, H: H, wantSubject: true, context: context, lift: lift)
-        // No separate subject (a close-up face, a landscape): show the photo in a rounded window so the scene around it is still visible.
-        if prepared.mask == nil, look != .multiExposure, look != .indie, let w = windowPrepared(photo, W: W, H: H) { prepared = w }
+        // No separate subject (a landscape, an object): show the photo in a rounded window so the scene around it is still visible.
+        // The same when the "subject" fills most of the frame anyway (a tight portrait): the scene would never show.
+        var coverage = 0.0
+        if let m = prepared.mask { coverage = Double(m.reduce(0) { $0 + ($1 > 127 ? 1 : 0) }) / Double(max(1, m.count)) }
+        if prepared.mask == nil || coverage > 0.6, look != .multiExposure, look != .indie, let w = windowPrepared(photo, W: W, H: H) { prepared = w }
         let subjectMode = prepared.mask != nil
         switch look {
         case .comic: comicArt(cv, prepared, subjectMode, &rng)

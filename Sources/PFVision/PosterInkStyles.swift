@@ -369,11 +369,11 @@ extension PosterSet {
         for i in 0..<n {
             let o = i * 4
             let r = Float(soft[o]) / 255, g = Float(soft[o + 1]) / 255, b = Float(soft[o + 2]) / 255
-            let y = min(1, (0.299 * r + 0.587 * g + 0.114 * b) * 1.1)
+            let y = min(1, (0.299 * r + 0.587 * g + 0.114 * b) * 1.16)
             let t = y * levels
             let fl = floor(t)
             let q = (fl + smooth01((t - fl - 0.42) / 0.16)) / levels
-            let qq = 0.2 + 0.8 * q
+            let qq = 0.24 + 0.76 * q
             let ratio = min(2.2, max(0.55, (qq + 0.01) / (y + 0.01)))
             var cr = r * ratio, cg = g * ratio, cb = b * ratio
             let gray = 0.299 * cr + 0.587 * cg + 0.114 * cb
