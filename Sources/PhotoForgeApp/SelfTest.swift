@@ -1329,6 +1329,13 @@ enum SelfTest {
             // First frame is the photo, the last is the poster.
             let f0 = meanSD(first), fN = meanSD(last), pm = meanSD(poster)
             print("     \(frames.count) frames \(first.width)×\(first.height) in \(String(format: "%.1f", Date().timeIntervalSince(t0))) s; first mean \(Int(f0.mean)), last mean \(Int(fN.mean)), poster mean \(Int(pm.mean))")
+            // A strip of frames, to look at.
+            let picks = [0, 5, 9, 13, 17, 23]
+            if let strip = CGContext(data: nil, width: first.width * picks.count, height: first.height, bitsPerComponent: 8, bytesPerRow: 0,
+                                     space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) {
+                for (k, i) in picks.enumerated() { strip.draw(frames[i], in: CGRect(x: k * first.width, y: 0, width: first.width, height: first.height)) }
+                if let img = strip.makeImage() { dumpPoster(img, "poster-anim.png") }
+            }
             guard abs(fN.mean - pm.mean) < 25, abs(f0.mean - pm.mean) > 3 || abs(f0.r - pm.r) > 6 else { return false }
             for fmt in [MotionWriter.Format.video, .gif] {
                 let url = dir.appendingPathComponent("poster-anim.\(fmt == .gif ? "gif" : "mp4")")

@@ -565,7 +565,7 @@ public enum PosterSet {
         ctx.addRect(ribbon); ctx.drawPath(using: .fillStroke)
         ctx.restoreGState()
         // Stars and hearts around.
-        let spots: [(CGFloat, CGFloat, CGFloat)] = [(0.1, 0.27, 0.06), (0.9, 0.3, 0.05), (0.88, 0.7, 0.07), (0.08, 0.62, 0.045), (0.5, 0.33, 0.035)]
+        let spots: [(CGFloat, CGFloat, CGFloat)] = [(0.1, 0.27, 0.06), (0.9, 0.3, 0.05), (0.88, 0.7, 0.07), (0.08, 0.62, 0.045)]
         for (i, s) in spots.enumerated() {
             let c = CGPoint(x: s.0 * W, y: (1 - s.1) * H)
             if i % 2 == 0 { star(ctx, c: c, r: s.2 * W, fill: RGB8(255, 255, 255), stroke: RGB8(16, 12, 40), lineWidth: W * 0.005) }
@@ -673,7 +673,7 @@ public enum PosterSet {
             let top = box.minY + w
             ctx.setFillColor(color)
             ctx.fill(CGRect(x: x - w / 2, y: top - len, width: w, height: len))
-            ctx.fillEllipse(in: CGRect(x: x - w * 0.8, y: top - len - w * 0.8, width: w * 1.6, height: w * 1.6))
+            ctx.fillEllipse(in: CGRect(x: x - w * 0.62, y: top - len - w * 0.62, width: w * 1.24, height: w * 1.24))
         }
     }
 
