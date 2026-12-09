@@ -10,12 +10,44 @@ import CoreText
 
 public enum PosterLook: String, CaseIterable, Identifiable, Sendable {
     case mural = "Street Mural", pop = "Pop Sticker", riso = "Riso Print"
+    case comic = "Comic Pop Art", cityPop = "City Pop", cyber = "Cyber Neon", multiExposure = "Riso Multi-Exposure"
+    case animeStill = "Anime End Screen", indie = "Riso Indie", character = "Cartoon Character"
     public var id: String { rawValue }
     public var blurb: String {
         switch self {
         case .mural: "Wall painting: bold outlines, spray-paint colours, brick wall"
         case .pop: "Sticker-cut pop art on a sunburst with a loud headline"
-        case .riso: "Screen print: a few inks, grain and a paper border"
+        case .riso: "Screen print: a few inks, halftone dots and a paper border"
+        case .comic: "Comic book panel: Ben-Day dots, thick ink, burst title and speech bubble"
+        case .cityPop: "80s Japanese city pop: striped sunset, palms, neon grid, retro anime colours"
+        case .cyber: "Cyberpunk neon and vaporwave: glowing skyline, RGB glitch, scanlines"
+        case .multiExposure: "Street-poster riso: two exposures overprinted in pink, teal and yellow"
+        case .animeStill: "Anime film end screen: soft cel colours, bloom, light leak, letterbox and subtitles"
+        case .indie: "Indie gig poster: two fluorescent inks, flat shapes, misprinted on paper"
+        case .character: "Turns the face into a cartoon character: cel shading, big eyes, sparkles"
+        }
+    }
+    /// The headline each style starts with (change it freely).
+    public var defaultTitle: String {
+        switch self {
+        case .mural: "REST."
+        case .pop: "DREAM FREE"
+        case .riso: "SLOW DOWN"
+        case .comic: "WOW!"
+        case .cityPop: "MIDNIGHT DRIVE"
+        case .cyber: "NEON DREAMS"
+        case .multiExposure: "CITY LIGHTS"
+        case .animeStill: "Thank you for watching"
+        case .indie: "SUMMER TOUR"
+        case .character: "HELLO!"
+        }
+    }
+    /// Looks that move a little more when animated.
+    public var lively: Bool { self == .character || self == .cyber || self == .cityPop }
+    public var isExtra: Bool {
+        switch self {
+        case .mural, .pop, .riso: false
+        default: true
         }
     }
 }
@@ -60,7 +92,9 @@ public enum PosterSet {
     /// `seed` changes the details (brick colours, splatters) so a re-roll looks different.
     public static func art(_ photo: CGImage, look: PosterLook, size: CGSize, seed: UInt64, context: CIContext) -> CGImage? {
         let W = Int(size.width), H = Int(size.height)
-        guard W >= 200, H >= 200, let cv = Canvas(w: W, h: H) else { return nil }
+        guard W >= 200, H >= 200 else { return nil }
+        if look.isExtra { return extraArt(photo, look: look, size: size, seed: seed, context: context) }
+        guard let cv = Canvas(w: W, h: H) else { return nil }
         var rng = RNG(seed: seed)
         let fw = CGFloat(W), fh = CGFloat(H)
 
@@ -73,6 +107,7 @@ public enum PosterSet {
         case .mural: muralBackground(cv.ctx, W: fw, H: fh, rng: &rng)
         case .pop: popBackground(cv.ctx, W: fw, H: fh, rng: &rng)
         case .riso: cv.ctx.setFillColor(RGB8(243, 232, 208).cg); cv.ctx.fill(CGRect(x: 0, y: 0, width: fw, height: fh))
+        default: break
         }
 
         // 3. The illustrated photo.
@@ -84,7 +119,7 @@ public enum PosterSet {
         switch look {
         case .mural: muralFront(cv.ctx, W: fw, H: fh, rng: &rng, subjectMode: subjectMode)
         case .pop: popFront(cv.ctx, W: fw, H: fh, rng: &rng)
-        case .riso: break
+        default: break
         }
         speckle(cv, seed: rng.next(), density: look == .riso ? 0.035 : 0.01, amount: look == .riso ? 34 : 26)
         return cv.image()
@@ -92,6 +127,7 @@ public enum PosterSet {
 
     /// The text of a poster, as real text. Draws into any context of `size` (a PDF keeps it selectable).
     public static func drawText(_ text: PosterSetText, look: PosterLook, in ctx: CGContext, size: CGSize, seed: UInt64) {
+        if look.isExtra { drawExtraText(text, look: look, in: ctx, size: size, seed: seed); return }
         let W = size.width, H = size.height
         var rng = RNG(seed: seed &+ 77)
         func r(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGRect { CGRect(x: x * W, y: (1 - y - h) * H, width: w * W, height: h * H) }
@@ -153,6 +189,8 @@ public enum PosterSet {
             if !text.signature.isEmpty {
                 line(text.signature, font: "AmericanTypewriter", rect: r(0.64, 0.96, 0.28, 0.022), ctx: ctx, fill: ink)
             }
+        default:
+            break
         }
     }
 
@@ -188,7 +226,7 @@ public enum PosterSet {
 
     /// A short loop: the photo is painted over by the poster, then the poster "boils" like hand-drawn animation.
     /// `frameCount` frames, to be played at about 12 per second.
-    public static func animationFrames(photo: CGImage, poster: CGImage, width: Int, frameCount: Int, seed: UInt64) -> [CGImage] {
+    public static func animationFrames(photo: CGImage, poster: CGImage, width: Int, frameCount: Int, seed: UInt64, lively: Bool = false) -> [CGImage] {
         let aw = max(64, width / 2 * 2)
         let ah = max(64, Int((Double(aw) * Double(poster.height) / Double(poster.width)).rounded()) / 2 * 2)
         guard frameCount >= 6, let startCv = Canvas(w: aw, h: ah), let endCv = Canvas(w: aw, h: ah) else { return [] }
@@ -230,10 +268,19 @@ public enum PosterSet {
                 // Hand-drawn "boil": a tiny different shake on every frame.
                 cv.ctx.interpolationQuality = .high
                 cv.ctx.saveGState()
-                let dx = CGFloat(rng.range(-0.004, 0.004)) * CGFloat(aw), dy = CGFloat(rng.range(-0.004, 0.004)) * CGFloat(ah)
+                var dx = CGFloat(rng.range(-0.004, 0.004)) * CGFloat(aw), dy = CGFloat(rng.range(-0.004, 0.004)) * CGFloat(ah)
+                var turn = CGFloat(rng.range(-0.003, 0.003))
+                var z = 1.02 + CGFloat(rng.range(0, 0.01))
+                if lively {
+                    // The whole poster bobs and sways, like a character idling on screen.
+                    let t = Double(f - revealEnd) / Double(max(1, frameCount - revealEnd)) * 4 * Double.pi
+                    dy += CGFloat(sin(t)) * 0.012 * CGFloat(ah)
+                    dx += CGFloat(sin(t * 0.5)) * 0.006 * CGFloat(aw)
+                    turn += CGFloat(sin(t * 0.5)) * 0.014
+                    z += 0.02 + CGFloat(sin(t + 1)) * 0.012
+                }
                 cv.ctx.translateBy(x: CGFloat(aw) / 2 + dx, y: CGFloat(ah) / 2 + dy)
-                cv.ctx.rotate(by: CGFloat(rng.range(-0.003, 0.003)))
-                let z = 1.02 + CGFloat(rng.range(0, 0.01))
+                cv.ctx.rotate(by: turn)
                 cv.ctx.scaleBy(x: z, y: z)
                 cv.ctx.draw(endImage, in: CGRect(x: -CGFloat(aw) / 2, y: -CGFloat(ah) / 2, width: CGFloat(aw), height: CGFloat(ah)))
                 cv.ctx.restoreGState()
@@ -265,9 +312,20 @@ public enum PosterSet {
         case .pop:
             return Spec(palette: [RGB8(20, 16, 52), RGB8(32, 76, 214), RGB8(255, 48, 126), RGB8(255, 208, 22), RGB8(255, 247, 232)],
                         weights: [0.14, 0.18, 0.24, 0.28, 0.16], ink: RGB8(16, 12, 40), edgePercentile: 0.9, halftone: 0, grain: 0, cell: 8, outline: 5, sticker: 15)
+        case .comic:
+            return Spec(palette: [RGB8(16, 14, 24), RGB8(30, 80, 200), RGB8(232, 40, 50), RGB8(255, 214, 30), RGB8(255, 245, 225)],
+                        weights: [0.14, 0.16, 0.26, 0.26, 0.18], ink: RGB8(16, 14, 24), edgePercentile: 0.9, halftone: 0.3, grain: 0, cell: 9, outline: 0, sticker: 0)
+        case .cityPop:
+            return Spec(palette: [RGB8(48, 24, 102), RGB8(132, 70, 176), RGB8(255, 104, 170), RGB8(255, 178, 122), RGB8(255, 238, 210)],
+                        weights: [0.14, 0.2, 0.26, 0.24, 0.16], ink: RGB8(44, 18, 80), edgePercentile: 0.93, halftone: 0, grain: 0.02, cell: 8, outline: 3, sticker: 0)
+        case .cyber:
+            return Spec(palette: [RGB8(6, 3, 20), RGB8(44, 14, 120), RGB8(255, 30, 170), RGB8(0, 235, 255), RGB8(236, 255, 255)],
+                        weights: [0.2, 0.2, 0.24, 0.24, 0.12], ink: RGB8(0, 8, 30), edgePercentile: 0.93, halftone: 0, grain: 0, cell: 8, outline: 4, sticker: 0)
         case .riso:
             return Spec(palette: [RGB8(58, 32, 66), RGB8(142, 42, 84), RGB8(214, 72, 62), RGB8(240, 162, 96), RGB8(248, 228, 196)],
                         weights: [0.12, 0.2, 0.24, 0.26, 0.18], ink: RGB8(58, 32, 66), edgePercentile: 0.965, halftone: 0.22, grain: 0.05, cell: 9, outline: 0, sticker: 0)
+        default:
+            return spec(for: .mural)
         }
     }
 
@@ -276,9 +334,11 @@ public enum PosterSet {
     struct Prepared {
         var rgba: [UInt8]       // W×H×4, top row first
         var mask: [UInt8]?      // W×H, 255 = subject
+        var crop: CGRect = .zero    // the part of the photo that was used (photo pixels, top-left origin)
     }
 
-    static func prepare(_ photo: CGImage, W: Int, H: Int, wantSubject: Bool, context: CIContext) -> Prepared {
+    /// `lift` moves the framing up by that share of its height, so the subject sits lower (room for a headline).
+    static func prepare(_ photo: CGImage, W: Int, H: Int, wantSubject: Bool, context: CIContext, lift: Double = 0) -> Prepared {
         let pw = Double(photo.width), ph = Double(photo.height), aspect = Double(W) / Double(H)
         var crop = CGRect.zero
         var subjectMask: CIImage?
@@ -296,7 +356,7 @@ public enum PosterSet {
                     if cw > pw { cw = pw; chh = cw / aspect }
                     if chh > ph { chh = ph; cw = chh * aspect }
                     let cx = bx + bw / 2, cy = by + bh / 2
-                    let x = min(max(cx - cw / 2, 0), pw - cw), y = min(max(cy - chh / 2, 0), ph - chh)
+                    let x = min(max(cx - cw / 2, 0), pw - cw), y = min(max(cy - chh / 2 - lift * chh, 0), ph - chh)
                     crop = CGRect(x: x, y: y, width: cw, height: chh)
                     subjectMask = m
                 }
@@ -323,7 +383,7 @@ public enum PosterSet {
                 if cover > 0.05 && cover < 0.92 { mask = bytes }
             }
         }
-        return Prepared(rgba: rgba, mask: mask)
+        return Prepared(rgba: rgba, mask: mask, crop: crop)
     }
 
     /// `rect` of a (single-channel) Core Image picture, scaled to width × height, as grey bytes (top row first).
@@ -679,11 +739,13 @@ public enum PosterSet {
 
     // MARK: Text
 
-    /// One line of real text, shrunk to fit `rect`, centred, optionally outlined, shadowed, rotated and slanted.
+    /// One line of real text, shrunk to fit `rect`, centred, optionally outlined, shadowed, glowing, rotated and slanted.
+    /// Only the final fill is text; outlines and shadows are drawn as shapes, so a PDF holds each word once.
     /// Returns the area the lettering covers (before rotation).
     @discardableResult
     static func line(_ s: String, font: String, rect: CGRect, ctx: CGContext, fill: CGColor, stroke: CGColor? = nil, strokeWidth: CGFloat = 0,
-                     shadow: CGColor? = nil, shadowOffset: CGSize = .zero, angle: CGFloat = 0, slant: CGFloat = 0, tracking: CGFloat = 0) -> CGRect {
+                     shadow: CGColor? = nil, shadowOffset: CGSize = .zero, angle: CGFloat = 0, slant: CGFloat = 0, tracking: CGFloat = 0,
+                     glow: CGColor? = nil, glowBlur: CGFloat = 0) -> CGRect {
         guard !s.isEmpty, rect.width > 4, rect.height > 4 else { return .zero }
         func make(_ size: CGFloat) -> (line: CTLine, width: CGFloat, ascent: CGFloat, descent: CGFloat, cap: CGFloat) {
             let f = CTFontCreateWithName(font as CFString, size, nil)
@@ -705,22 +767,51 @@ public enum PosterSet {
         ctx.rotate(by: angle)
         if slant != 0 { ctx.concatenate(CGAffineTransform(a: 1, b: 0, c: slant, d: 1, tx: 0, ty: 0)) }
         let pos = CGPoint(x: -m.width / 2, y: -m.cap / 2)
-        func pass(_ mode: CGTextDrawingMode, _ color: CGColor, width: CGFloat = 0) {
-            ctx.setTextDrawingMode(mode)
-            ctx.setFillColor(color); ctx.setStrokeColor(color)
-            ctx.setLineWidth(width); ctx.setLineJoin(.round); ctx.setLineCap(.round)
-            ctx.textPosition = pos
-            CTLineDraw(m.line, ctx)
+        // The letters as a shape.
+        let shape = CGMutablePath()
+        for run in CTLineGetGlyphRuns(m.line) as! [CTRun] {
+            let n = CTRunGetGlyphCount(run)
+            guard n > 0 else { continue }
+            var glyphs = [CGGlyph](repeating: 0, count: n)
+            var positions = [CGPoint](repeating: .zero, count: n)
+            CTRunGetGlyphs(run, CFRange(location: 0, length: 0), &glyphs)
+            CTRunGetPositions(run, CFRange(location: 0, length: 0), &positions)
+            let attrs = CTRunGetAttributes(run) as NSDictionary
+            guard let f = attrs[kCTFontAttributeName as String] else { continue }
+            let runFont = f as! CTFont
+            for i in 0..<n {
+                if let g = CTFontCreatePathForGlyph(runFont, glyphs[i], nil) {
+                    shape.addPath(g, transform: CGAffineTransform(translationX: positions[i].x + pos.x, y: positions[i].y + pos.y))
+                }
+            }
+        }
+        func shapePass(fill color: CGColor?, stroke strokeColor: CGColor?, width: CGFloat) {
+            ctx.setLineJoin(.round); ctx.setLineCap(.round)
+            if let strokeColor, width > 0 {
+                ctx.setStrokeColor(strokeColor); ctx.setLineWidth(width)
+                ctx.addPath(shape); ctx.strokePath()
+            }
+            if let color { ctx.setFillColor(color); ctx.addPath(shape); ctx.fillPath() }
         }
         if let shadow {
             ctx.saveGState()
             ctx.translateBy(x: shadowOffset.width, y: shadowOffset.height)
-            if strokeWidth > 0 { pass(.stroke, shadow, width: strokeWidth * 2) }
-            pass(.fill, shadow)
+            shapePass(fill: shadow, stroke: strokeWidth > 0 ? shadow : nil, width: strokeWidth * 2)
             ctx.restoreGState()
         }
-        if let stroke, strokeWidth > 0 { pass(.stroke, stroke, width: strokeWidth * 2) }
-        pass(.fill, fill)
+        if let stroke, strokeWidth > 0 { shapePass(fill: nil, stroke: stroke, width: strokeWidth * 2) }
+        if let glow, glowBlur > 0 {
+            ctx.saveGState()
+            ctx.setShadow(offset: .zero, blur: glowBlur, color: glow)
+            shapePass(fill: fill, stroke: nil, width: 0)
+            shapePass(fill: fill, stroke: nil, width: 0)
+            ctx.restoreGState()
+        }
+        // The text itself.
+        ctx.setTextDrawingMode(.fill)
+        ctx.setFillColor(fill)
+        ctx.textPosition = pos
+        CTLineDraw(m.line, ctx)
         ctx.restoreGState()
         return CGRect(x: rect.midX - m.width / 2, y: rect.midY - m.cap / 2, width: m.width, height: m.cap)
     }

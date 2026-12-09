@@ -12,29 +12,48 @@ struct PosterSetRequest: Identifiable, Equatable {
     var assetID: Int64
 }
 
+/// One poster on the sheet: a style, a headline and the picture painted for it.
+struct PosterSlot: Identifiable {
+    let id = UUID()
+    var look: PosterLook
+    var title: String
+    var seedOffset: UInt64
+    var rev = 0                 // changes whenever the style or the details change, so an old painting is never shown for a new choice
+    var art: CGImage?
+    var final: CGImage?
+    var failed = false
+}
+
 @MainActor @Observable
 final class PosterSetState {
     var photo: CGImage?
     var loading = true
     var working: String?
     var error: String?
-    var arts: [PosterLook: CGImage] = [:]
-    var finals: [PosterLook: CGImage] = [:]
-    var titles: [PosterLook: String] = [.mural: "REST.", .pop: "DREAM FREE", .riso: "SLOW DOWN"]
+    var slots: [PosterSlot] = [
+        PosterSlot(look: .mural, title: PosterLook.mural.defaultTitle, seedOffset: 0),
+        PosterSlot(look: .pop, title: PosterLook.pop.defaultTitle, seedOffset: 1),
+        PosterSlot(look: .riso, title: PosterLook.riso.defaultTitle, seedOffset: 2),
+    ]
     var side = "Breathe. Slow. Live. Free."
     var tagline = "No stress only peace"
     var signature = ""
     var seed: UInt64 = UInt64.random(in: 1...999_999)
-    var selected: PosterLook = .mural
+    var nextOffset: UInt64 = 3
+    var selectedID: UUID?
     var task: Task<Void, Never>?
     var textTask: Task<Void, Never>?
+    var generating = false
+    var pumpToken = UUID()
     var saving = false
 
-    func text(for look: PosterLook) -> PosterSetText {
-        PosterSetText(title: titles[look] ?? "", side: side, tagline: tagline, signature: signature)
+    var selected: PosterSlot? { slots.first { $0.id == selectedID } ?? slots.first }
+    func text(for slot: PosterSlot) -> PosterSetText {
+        PosterSetText(title: slot.title, side: side, tagline: tagline, signature: signature)
     }
+    func seed(for slot: PosterSlot) -> UInt64 { seed &+ slot.seedOffset }
     /// Changes when any text changes.
-    var textKey: String { PosterLook.allCases.map { titles[$0] ?? "" }.joined(separator: "|") + "#" + side + "#" + tagline + "#" + signature }
+    var textKey: String { slots.map(\.title).joined(separator: "|") + "#" + side + "#" + tagline + "#" + signature }
 }
 
 struct PosterSetSheet: View {
@@ -44,13 +63,14 @@ struct PosterSetSheet: View {
     @State private var state = PosterSetState()
 
     static let size = CGSize(width: 1280, height: 1920)
+    static let maxPosters = 8
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Poster Set").font(.title2.weight(.semibold))
-                    Text("One photo, three illustrated posters. The words are real text: change them any time.")
+                    Text("One photo, as many illustrated posters as you like. Pick a style on each card; the words are real text you can change.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -62,31 +82,36 @@ struct PosterSetSheet: View {
             } else if let e = state.error {
                 Text(e).foregroundStyle(.red).frame(maxWidth: .infinity, minHeight: 200)
             } else {
-                HStack(alignment: .top, spacing: 14) {
-                    ForEach(PosterLook.allCases) { look in card(look) }
+                ScrollView(.horizontal) {
+                    HStack(alignment: .top, spacing: 14) {
+                        ForEach(state.slots) { slot in card(slot) }
+                        if state.slots.count < Self.maxPosters { addTile }
+                    }
+                    .padding(.vertical, 4)
                 }
                 if let w = state.working {
                     HStack(spacing: 8) { ProgressView().controlSize(.small); Text(w).font(.callout).foregroundStyle(.secondary) }
                 }
                 textFields
                 HStack(spacing: 10) {
-                    Button { reroll() } label: { Label("New variation", systemImage: "dice") }
-                        .help("Paint all three again with different details")
-                        .disabled(state.working != nil)
+                    Button { rerollAll() } label: { Label("New variation", systemImage: "dice") }
+                        .help("Paint every poster again with different details")
+                    addMenu
                     Spacer()
                     Menu {
                         Button("Save video to library") { Task { await animate(.video, toLibrary: true) } }
                         Button("Export MP4…") { Task { await animate(.video, toLibrary: false) } }
                         Button("Export GIF…") { Task { await animate(.gif, toLibrary: false) } }
-                    } label: { Label("Animated version of \(state.selected.rawValue)", systemImage: "play.rectangle") }
-                        .disabled(state.finals[state.selected] == nil || state.saving)
+                    } label: { Label("Animated version", systemImage: "play.rectangle") }
+                        .help("The photo turns into the selected poster, which then moves a little. Cartoon Character, City Pop and Cyber Neon bounce and sway.")
+                        .disabled(state.selected?.final == nil || state.saving)
                     Button { exportPDF() } label: { Label("PDF (editable text)…", systemImage: "doc.text") }
-                        .disabled(state.arts[state.selected] == nil)
+                        .disabled(state.selected?.art == nil)
                     Button { Task { await save(all: false) } } label: { Label("Save this one", systemImage: "square.and.arrow.down") }
-                        .disabled(state.finals[state.selected] == nil || state.saving)
-                    Button { Task { await save(all: true) } } label: { Label("Save all three", systemImage: "square.and.arrow.down.on.square") }
+                        .disabled(state.selected?.final == nil || state.saving)
+                    Button { Task { await save(all: true) } } label: { Label("Save all", systemImage: "square.and.arrow.down.on.square") }
                         .buttonStyle(.borderedProminent)
-                        .disabled(state.finals.count < PosterLook.allCases.count || state.saving)
+                        .disabled(!state.slots.contains { $0.final != nil } || state.saving)
                 }
                 Text("Your original photo is never changed. Posters are saved as new copies in the “PhotoForge Creations” album.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -101,28 +126,83 @@ struct PosterSetSheet: View {
 
     // MARK: Pieces
 
-    private func card(_ look: PosterLook) -> some View {
-        let selected = state.selected == look
+    private func lookMenuItems(_ pick: @escaping (PosterLook) -> Void) -> some View {
+        Group {
+            Section("Classic") {
+                ForEach(PosterLook.allCases.filter { !$0.isExtra }) { look in Button(look.rawValue) { pick(look) } }
+            }
+            Section("More styles") {
+                ForEach(PosterLook.allCases.filter { $0.isExtra }) { look in Button(look.rawValue) { pick(look) } }
+            }
+        }
+    }
+
+    private var addMenu: some View {
+        Menu {
+            lookMenuItems { addSlot($0) }
+        } label: { Label("Add poster", systemImage: "plus.rectangle.on.rectangle") }
+            .disabled(state.slots.count >= Self.maxPosters)
+            .help("Add another poster in any style")
+    }
+
+    private var addTile: some View {
+        VStack(spacing: 8) {
+            Spacer()
+            Image(systemName: "plus.circle").font(.system(size: 34)).foregroundStyle(.secondary)
+            Text("Add a poster").font(.headline)
+            Text("Comic Pop Art, City Pop, Cyber Neon, Riso Multi-Exposure, Anime End Screen, Riso Indie, Cartoon Character…")
+                .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            addMenu.labelStyle(.titleOnly)
+            Spacer()
+        }
+        .padding(12)
+        .frame(width: 210, height: 420)
+        .background(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.secondary.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])))
+    }
+
+    private func card(_ slot: PosterSlot) -> some View {
+        let selected = state.selected?.id == slot.id
         return VStack(spacing: 6) {
             ZStack {
                 RoundedRectangle(cornerRadius: 6).fill(Color.secondary.opacity(0.12))
-                if let cg = state.finals[look] {
+                if let cg = slot.final {
                     Image(nsImage: NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height)))
                         .resizable().aspectRatio(contentMode: .fit)
+                } else if slot.failed {
+                    Text("Couldn't paint this one.\nTry another style or photo.").font(.caption).multilineTextAlignment(.center).foregroundStyle(.secondary).padding()
                 } else {
                     ProgressView()
                 }
             }
             .aspectRatio(2.0 / 3.0, contentMode: .fit)
             .overlay { RoundedRectangle(cornerRadius: 6).stroke(selected ? Color.accentColor : Color.secondary.opacity(0.3), lineWidth: selected ? 3 : 1) }
+            .overlay(alignment: .topTrailing) {
+                HStack(spacing: 4) {
+                    Button { reroll(slot.id) } label: { Image(systemName: "dice") }
+                        .help("Paint this one again with different details")
+                    if state.slots.count > 1 {
+                        Button { removeSlot(slot.id) } label: { Image(systemName: "xmark") }
+                            .help("Remove this poster")
+                    }
+                }
+                .buttonStyle(.borderless).labelStyle(.iconOnly)
+                .padding(5)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+                .padding(6)
+            }
             .contentShape(Rectangle())
-            .onTapGesture { state.selected = look }
-            Text(look.rawValue).font(.headline)
-            Text(look.blurb).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2, reservesSpace: true)
-            TextField("Title", text: Binding(get: { state.titles[look] ?? "" }, set: { state.titles[look] = $0 }))
+            .onTapGesture { state.selectedID = slot.id }
+            Menu {
+                lookMenuItems { changeLook(slot.id, to: $0) }
+            } label: { Text(slot.look.rawValue).font(.headline) }
+                .menuStyle(.borderlessButton).fixedSize()
+                .help("Change the style of this poster")
+            Text(slot.look.blurb).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(3, reservesSpace: true)
+            TextField("Title", text: Binding(get: { state.slots.first { $0.id == slot.id }?.title ?? "" },
+                                             set: { v in if let i = state.slots.firstIndex(where: { $0.id == slot.id }) { state.slots[i].title = v } }))
                 .textFieldStyle(.roundedBorder)
         }
-        .frame(maxWidth: .infinity)
+        .frame(width: 270)
     }
 
     private var textFields: some View {
@@ -130,7 +210,7 @@ struct PosterSetSheet: View {
             GridRow {
                 Text("Side words").foregroundStyle(.secondary)
                 TextField("Breathe. Slow. Live. Free.", text: Binding(get: { state.side }, set: { state.side = $0 })).textFieldStyle(.roundedBorder)
-                    .help("A few short words that stack up next to the figure")
+                    .help("A few short words used as a slogan, caption or credit line (it depends on the style)")
             }
             GridRow {
                 Text("Tagline").foregroundStyle(.secondary)
@@ -158,57 +238,105 @@ struct PosterSetSheet: View {
         guard let cg else { state.loading = false; state.error = "Couldn't read that photo."; return }
         state.photo = cg
         state.loading = false
-        generateAll()
+        state.selectedID = state.slots.first?.id
+        pump()
     }
 
-    private func generateAll() {
-        guard let photo = state.photo else { return }
-        state.task?.cancel()
-        let seed = state.seed, ctx = model.renderer.context, size = Self.size
-        let texts = Dictionary(uniqueKeysWithValues: PosterLook.allCases.map { ($0, state.text(for: $0)) })
-        state.working = "Painting…"
+    /// Paints every poster that has no painting yet, one after another. Safe to call again at any time.
+    private func pump() {
+        guard let photo = state.photo, !state.generating else { return }
+        state.generating = true
+        let token = UUID()
+        state.pumpToken = token
+        let ctx = model.renderer.context, size = Self.size
         state.task = Task {
-            for (n, look) in PosterLook.allCases.enumerated() {
-                if Task.isCancelled { return }
-                state.working = "Painting “\(look.rawValue)” (\(n + 1) of \(PosterLook.allCases.count))…"
-                let text = texts[look] ?? PosterSetText()
+            defer { if state.pumpToken == token { state.generating = false; state.working = nil } }
+            while !Task.isCancelled {
+                guard let slot = state.slots.first(where: { $0.art == nil && !$0.failed }) else { break }
+                let pending = state.slots.filter { $0.art == nil && !$0.failed }.count
+                state.working = "Painting “\(slot.look.rawValue)”… (\(pending) to go)"
+                let text = state.text(for: slot)
+                let look = slot.look, seed = state.seed(for: slot), rev = slot.rev
                 let out: (CGImage, CGImage)? = await Offload.run {
-                    guard let a = PosterSet.art(photo, look: look, size: size, seed: seed &+ UInt64(n), context: ctx),
-                          let f = PosterSet.compose(art: a, look: look, text: text, size: size, seed: seed &+ UInt64(n)) else { return nil }
+                    guard let a = PosterSet.art(photo, look: look, size: size, seed: seed, context: ctx),
+                          let f = PosterSet.compose(art: a, look: look, text: text, size: size, seed: seed) else { return nil }
                     return (a, f)
                 }
                 if Task.isCancelled { return }
-                if let out { state.arts[look] = out.0; state.finals[look] = out.1 }
-                else { state.error = "Couldn't paint the “\(look.rawValue)” poster."; break }
+                guard let i = state.slots.firstIndex(where: { $0.id == slot.id }) else { continue }       // removed meanwhile
+                if state.slots[i].rev != rev { continue }                                                  // changed meanwhile: paint it again
+                if let out { state.slots[i].art = out.0; state.slots[i].final = out.1 } else { state.slots[i].failed = true }
             }
-            state.working = nil
         }
     }
 
-    private func reroll() {
+    private func restart() {
+        state.task?.cancel()
+        state.generating = false
+        state.pumpToken = UUID()
+        pump()
+    }
+
+    private func addSlot(_ look: PosterLook) {
+        guard state.slots.count < Self.maxPosters else { return }
+        let slot = PosterSlot(look: look, title: look.defaultTitle, seedOffset: state.nextOffset)
+        state.nextOffset &+= 1
+        state.slots.append(slot)
+        state.selectedID = slot.id
+        pump()
+    }
+
+    private func removeSlot(_ id: UUID) {
+        guard state.slots.count > 1 else { return }
+        state.slots.removeAll { $0.id == id }
+        if state.selectedID == id { state.selectedID = state.slots.first?.id }
+    }
+
+    private func changeLook(_ id: UUID, to look: PosterLook) {
+        guard let i = state.slots.firstIndex(where: { $0.id == id }), state.slots[i].look != look else { return }
+        let old = state.slots[i].look
+        if state.slots[i].title.isEmpty || state.slots[i].title == old.defaultTitle { state.slots[i].title = look.defaultTitle }
+        state.slots[i].look = look
+        state.slots[i].rev += 1
+        state.slots[i].art = nil; state.slots[i].final = nil; state.slots[i].failed = false
+        pump()
+    }
+
+    private func reroll(_ id: UUID) {
+        guard let i = state.slots.firstIndex(where: { $0.id == id }) else { return }
+        state.slots[i].seedOffset = state.nextOffset &* 7919 &+ state.slots[i].seedOffset
+        state.nextOffset &+= 1
+        state.slots[i].rev += 1
+        state.slots[i].art = nil; state.slots[i].final = nil; state.slots[i].failed = false
+        pump()
+    }
+
+    private func rerollAll() {
         state.seed &+= 7919
-        state.arts = [:]; state.finals = [:]
-        generateAll()
+        for i in state.slots.indices {
+            state.slots[i].rev += 1
+            state.slots[i].art = nil; state.slots[i].final = nil; state.slots[i].failed = false
+        }
+        restart()
     }
 
     /// Words changed: draw the text again on the saved paintings (fast), after a short pause.
     private func scheduleRecompose() {
         state.textTask?.cancel()
-        let seed = state.seed, size = Self.size
+        let size = Self.size
         state.textTask = Task {
             try? await Task.sleep(nanoseconds: 300_000_000)
             if Task.isCancelled { return }
-            for (n, look) in PosterLook.allCases.enumerated() {
-                guard let art = state.arts[look] else { continue }
-                let text = state.text(for: look)
-                let f: CGImage? = await Offload.run { PosterSet.compose(art: art, look: look, text: text, size: size, seed: seed &+ UInt64(n)) }
+            for slot in state.slots {
+                guard let art = slot.art else { continue }
+                let text = state.text(for: slot)
+                let look = slot.look, seed = state.seed(for: slot), id = slot.id, rev = slot.rev
+                let f: CGImage? = await Offload.run { PosterSet.compose(art: art, look: look, text: text, size: size, seed: seed) }
                 if Task.isCancelled { return }
-                if let f { state.finals[look] = f }
+                if let f, let i = state.slots.firstIndex(where: { $0.id == id }), state.slots[i].rev == rev { state.slots[i].final = f }
             }
         }
     }
-
-    private func seedFor(_ look: PosterLook) -> UInt64 { state.seed &+ UInt64(PosterLook.allCases.firstIndex(of: look) ?? 0) }
 
     private func jpegData(_ cg: CGImage) -> Data? {
         let data = NSMutableData()
@@ -222,17 +350,18 @@ struct PosterSetSheet: View {
     }
 
     private func save(all: Bool) async {
-        let looks = all ? PosterLook.allCases : [state.selected]
+        let chosen: [PosterSlot] = all ? state.slots.filter { $0.final != nil } : (state.selected.map { [$0] } ?? [])
         state.saving = true
         defer { state.saving = false }
         var saved = 0
-        for look in looks {
-            guard let cg = state.finals[look], let data = jpegData(cg) else { continue }
+        for (n, slot) in chosen.enumerated() {
+            guard let cg = slot.final, let data = jpegData(cg) else { continue }
             let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("PhotoForge-\(UUID().uuidString).jpg")
             defer { try? FileManager.default.removeItem(at: tmp) }
             do {
                 try data.write(to: tmp)
-                _ = try await model.saveDerivative(fileURL: tmp, suggestedName: "Poster \(look.rawValue) \(stamp()) (AI edited).jpg", album: "PhotoForge Creations")
+                let number = chosen.count > 1 ? " \(n + 1)" : ""
+                _ = try await model.saveDerivative(fileURL: tmp, suggestedName: "Poster\(number) \(slot.look.rawValue) \(stamp()) (AI edited).jpg", album: "PhotoForge Creations")
                 saved += 1
             } catch { model.banner = "Couldn't save: \(error.localizedDescription)"; return }
         }
@@ -243,21 +372,20 @@ struct PosterSetSheet: View {
     }
 
     private func exportPDF() {
-        let look = state.selected
-        guard let art = state.arts[look] else { return }
+        guard let slot = state.selected, let art = slot.art else { return }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.pdf]
-        panel.nameFieldStringValue = ((state.titles[look] ?? "").isEmpty ? "Poster" : state.titles[look]!) + ".pdf"
+        panel.nameFieldStringValue = (slot.title.isEmpty ? "Poster" : slot.title) + ".pdf"
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        if PosterSet.pdf(art: art, look: look, text: state.text(for: look), size: Self.size, seed: seedFor(look), to: url) {
+        if PosterSet.pdf(art: art, look: slot.look, text: state.text(for: slot), size: Self.size, seed: state.seed(for: slot), to: url) {
             model.banner = "Exported \(url.lastPathComponent). The words stay editable text in Preview, Pages or Illustrator."
         } else { model.banner = "Couldn't write the PDF." }
     }
 
-    /// The photo turning into the poster, then the poster "boiling" like hand-drawn animation.
+    /// The photo turning into the poster, then the poster "boiling" (or, for the character looks, bobbing) like hand-drawn animation.
     private func animate(_ format: MotionWriter.Format, toLibrary: Bool) async {
-        let look = state.selected
-        guard let photo = state.photo, let poster = state.finals[look] else { return }
+        guard let slot = state.selected, let photo = state.photo, let poster = slot.final else { return }
+        let look = slot.look
         let dest: URL
         let name = "Poster \(look.rawValue) \(stamp())"
         if toLibrary {
@@ -272,11 +400,12 @@ struct PosterSetSheet: View {
         state.saving = true
         state.working = format == .gif ? "Making the GIF…" : "Making the video…"
         defer { state.saving = false; state.working = nil }
-        let seed = seedFor(look)
+        let seed = state.seed(for: slot)
         let width = format == .gif ? 540 : 720
+        let lively = look.lively
         let r: Result<Void, Error> = await Offload.run {
             Result {
-                let frames = PosterSet.animationFrames(photo: photo, poster: poster, width: width, frameCount: 60, seed: seed)
+                let frames = PosterSet.animationFrames(photo: photo, poster: poster, width: width, frameCount: lively ? 72 : 60, seed: seed, lively: lively)
                 guard let first = frames.first else { throw CocoaError(.fileWriteUnknown) }
                 let w = try MotionWriter(url: dest, format: format, width: first.width, height: first.height, fps: 12, frameCount: frames.count, gifMaxSide: 720)
                 for f in frames { try w.add(f) }

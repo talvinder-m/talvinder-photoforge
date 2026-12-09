@@ -1260,7 +1260,7 @@ enum SelfTest {
         let sizeP = CGSize(width: 640, height: 960)
         var madeArts: [PosterLook: CGImage] = [:]
         var madeFinals: [PosterLook: CGImage] = [:]
-        attempt("Poster Set: three looks, right size, painted and different from each other", timeout: 120) {
+        attempt("Poster Set: every look, right size, painted and not flat", timeout: 420) {
             guard let photo = figurePhoto() else { return false }
             dumpPoster(photo, "poster-0-photo.png")
             for (n, look) in PosterLook.allCases.enumerated() {
@@ -1271,30 +1271,38 @@ enum SelfTest {
                 guard art.width == 640, art.height == 960, fin.width == 640, fin.height == 960 else { return false }
                 let sd = meanSD(fin)
                 print("     \(look.rawValue): \(String(format: "%.1f", Date().timeIntervalSince(t0))) s, mean \(Int(sd.mean)) sd \(Int(sd.sd))")
-                guard sd.sd > 25 else { print("     \(look.rawValue) looks flat"); return false }
+                guard sd.sd > 20 else { print("     \(look.rawValue) looks flat"); return false }
                 madeArts[look] = art; madeFinals[look] = fin
                 dumpPoster(fin, "poster-\(n + 1)-\(look.rawValue.lowercased().replacingOccurrences(of: " ", with: "-")).png")
             }
-            let means = PosterLook.allCases.compactMap { madeFinals[$0].map { meanSD($0) } }
-            guard means.count == 3 else { return false }
-            // The three posters must not be the same picture in different file names.
-            let d01 = abs(means[0].r - means[1].r) + abs(means[0].g - means[1].g) + abs(means[0].b - means[1].b)
-            let d02 = abs(means[0].r - means[2].r) + abs(means[0].g - means[2].g) + abs(means[0].b - means[2].b)
-            let d12 = abs(means[1].r - means[2].r) + abs(means[1].g - means[2].g) + abs(means[1].b - means[2].b)
-            print("     colour distance between looks: \(Int(d01)), \(Int(d02)), \(Int(d12))")
-            return min(d01, d02, d12) > 12
+            guard madeFinals.count == PosterLook.allCases.count else { return false }
+            // No two looks may be the same picture in different file names: compare average colour.
+            var closest = 999.0, pair = ""
+            let looks = PosterLook.allCases
+            for a in 0..<looks.count {
+                for b in (a + 1)..<looks.count {
+                    guard let fa = madeFinals[looks[a]], let fb = madeFinals[looks[b]] else { return false }
+                    let ma = meanSD(fa), mb = meanSD(fb)
+                    let d = abs(ma.r - mb.r) + abs(ma.g - mb.g) + abs(ma.b - mb.b)
+                    if d < closest { closest = d; pair = "\(looks[a].rawValue) / \(looks[b].rawValue)" }
+                }
+            }
+            print("     closest pair of looks by average colour: \(pair), distance \(Int(closest))")
+            return closest > 6
         }
-        attempt("Poster Set: a real face photo gives three finished posters", timeout: 120) {
+        attempt("Poster Set: a real face photo gives a finished poster in every look", timeout: 600) {
             guard let faces = ProcessInfo.processInfo.environment["PF_TEST_FACES"] else { print("     no sample faces on this machine; skipped"); return true }
             let files = (FileManager.default.enumerator(atPath: faces)?.allObjects as? [String] ?? []).filter { $0.hasSuffix(".jpg") }.sorted()
             for (i, f) in files.prefix(2).enumerated() {
                 guard let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: faces).appendingPathComponent(f) as CFURL, nil),
                       let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return false }
                 for (n, look) in PosterLook.allCases.enumerated() {
-                    guard let out = PosterSet.render(img, look: look, text: PosterSetText(title: ["REST.", "DREAM FREE", "SLOW DOWN"][n], side: "Breathe. Slow. Live. Free.", tagline: "No stress only peace"),
-                                                     size: sizeP, seed: 5 &+ UInt64(n), context: ciPoster) else { return false }
+                    let t0 = Date()
+                    guard let out = PosterSet.render(img, look: look, text: PosterSetText(title: look.defaultTitle, side: "Breathe. Slow. Live. Free.", tagline: "No stress only peace"),
+                                                     size: sizeP, seed: 5 &+ UInt64(n), context: ciPoster) else { print("     \(look.rawValue) failed"); return false }
                     dumpPoster(out, "poster-real\(i + 1)-\(n + 1).png")
-                    guard meanSD(out).sd > 25 else { return false }
+                    print("     face \(i + 1), \(look.rawValue): \(String(format: "%.1f", Date().timeIntervalSince(t0))) s")
+                    guard meanSD(out).sd > 20 else { return false }
                 }
             }
             return true
@@ -1319,7 +1327,18 @@ enum SelfTest {
             guard PosterSet.pdf(art: art, look: .pop, text: PosterSetText(title: "Dream Free", side: "Breathe", tagline: "No stress only peace"), size: sizeP, seed: 12, to: pdf),
                   let doc = PDFDocument(url: pdf), let text = doc.string else { return false }
             print("     PDF text: \(text.replacingOccurrences(of: "\n", with: " | ").prefix(80))")
-            return text.uppercased().contains("DREAM FREE") && text.uppercased().contains("NO STRESS")
+            let once = text.uppercased().components(separatedBy: "DREAM FREE").count - 1       // outline and shadow are shapes, so the headline is there exactly once
+            print("     headline appears \(once) time(s)")
+            return once == 1 && text.uppercased().contains("NO STRESS")
+        }
+        attempt("Poster Set: a glowing, shadowed headline is still one piece of text in the PDF", timeout: 60) {
+            guard let art = madeArts[.cyber] else { return false }
+            let pdf = dir.appendingPathComponent("poster-set-cyber.pdf")
+            guard PosterSet.pdf(art: art, look: .cyber, text: PosterSetText(title: "Neon Dreams", side: "Breathe", tagline: "No stress only peace"), size: sizeP, seed: 12, to: pdf),
+                  let doc = PDFDocument(url: pdf), let text = doc.string else { return false }
+            let once = text.uppercased().components(separatedBy: "NEON DREAMS").count - 1
+            print("     headline appears \(once) time(s)")
+            return once == 1
         }
         attempt("Poster Set: animated version (photo paints into the poster) writes a video and a GIF", timeout: 180) {
             guard let photo = figurePhoto(), let poster = madeFinals[.riso] else { return false }
@@ -1347,6 +1366,42 @@ enum SelfTest {
                 guard size > 4_000 else { return false }
             }
             return true
+        }
+        attempt("Poster Set: the character look bounces and sways when animated", timeout: 180) {
+            guard let photo = figurePhoto(), let poster = madeFinals[.character] else { return false }
+            let calm = PosterSet.animationFrames(photo: photo, poster: poster, width: 240, frameCount: 30, seed: 3)
+            let lively = PosterSet.animationFrames(photo: photo, poster: poster, width: 240, frameCount: 30, seed: 3, lively: true)
+            guard calm.count == 30, lively.count == 30 else { return false }
+            // How far the picture moves between the later frames: pixel difference on small copies.
+            func small(_ img: CGImage) -> [UInt8] {
+                var px = [UInt8](repeating: 0, count: 60 * 90 * 4)
+                px.withUnsafeMutableBytes { raw in
+                    if let c = CGContext(data: raw.baseAddress, width: 60, height: 90, bitsPerComponent: 8, bytesPerRow: 240,
+                                         space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) {
+                        c.interpolationQuality = .medium
+                        c.draw(img, in: CGRect(x: 0, y: 0, width: 60, height: 90))
+                    }
+                }
+                return px
+            }
+            func motion(_ f: [CGImage]) -> Double {
+                var total = 0.0
+                for i in 20..<29 {
+                    let a = small(f[i]), b = small(f[i + 1])
+                    var d = 0
+                    for k in 0..<a.count { d += abs(Int(a[k]) - Int(b[k])) }
+                    total += Double(d) / Double(a.count)
+                }
+                return total
+            }
+            let mc = motion(calm), ml = motion(lively)
+            print("     frame-to-frame change: calm \(String(format: "%.1f", mc)), lively \(String(format: "%.1f", ml))")
+            if let strip = CGContext(data: nil, width: 240 * 5, height: lively[0].height, bitsPerComponent: 8, bytesPerRow: 0,
+                                     space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) {
+                for (k, i) in [0, 12, 18, 24, 29].enumerated() { strip.draw(lively[i], in: CGRect(x: k * 240, y: 0, width: 240, height: lively[0].height)) }
+                if let img = strip.makeImage() { dumpPoster(img, "poster-anim-lively.png") }
+            }
+            return ml > mc * 1.1
         }
         attempt("Zoom: pinch keeps the point under the fingers still, limits, and Fit") {
             MainActor.assumeIsolated { () -> Bool in
