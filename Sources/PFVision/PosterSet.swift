@@ -317,10 +317,13 @@ public enum PosterSet {
                         weights: [0.14, 0.16, 0.26, 0.26, 0.18], ink: RGB8(16, 14, 24), edgePercentile: 0.9, halftone: 0.3, grain: 0, cell: 9, outline: 0, sticker: 0)
         case .cityPop:
             return Spec(palette: [RGB8(48, 24, 102), RGB8(132, 70, 176), RGB8(255, 104, 170), RGB8(255, 178, 122), RGB8(255, 238, 210)],
-                        weights: [0.14, 0.2, 0.26, 0.24, 0.16], ink: RGB8(44, 18, 80), edgePercentile: 0.93, halftone: 0, grain: 0.02, cell: 8, outline: 3, sticker: 0)
+                        weights: [0.14, 0.2, 0.26, 0.24, 0.16], ink: RGB8(44, 18, 80), edgePercentile: 0.93, halftone: 0, grain: 0, cell: 8, outline: 3, sticker: 0)
         case .cyber:
             return Spec(palette: [RGB8(6, 3, 20), RGB8(44, 14, 120), RGB8(255, 30, 170), RGB8(0, 235, 255), RGB8(236, 255, 255)],
                         weights: [0.2, 0.2, 0.24, 0.24, 0.12], ink: RGB8(0, 8, 30), edgePercentile: 0.93, halftone: 0, grain: 0, cell: 8, outline: 4, sticker: 0)
+        case .animeStill:
+            return Spec(palette: [RGB8(54, 58, 112), RGB8(108, 110, 174), RGB8(212, 150, 176), RGB8(248, 204, 178), RGB8(255, 242, 226)],
+                        weights: [0.12, 0.2, 0.26, 0.26, 0.16], ink: RGB8(46, 38, 84), edgePercentile: 0.95, halftone: 0, grain: 0, cell: 8, outline: 0, sticker: 0)
         case .riso:
             return Spec(palette: [RGB8(58, 32, 66), RGB8(142, 42, 84), RGB8(214, 72, 62), RGB8(240, 162, 96), RGB8(248, 228, 196)],
                         weights: [0.12, 0.2, 0.24, 0.26, 0.18], ink: RGB8(58, 32, 66), edgePercentile: 0.965, halftone: 0.22, grain: 0.05, cell: 9, outline: 0, sticker: 0)
@@ -335,6 +338,7 @@ public enum PosterSet {
         var rgba: [UInt8]       // W×H×4, top row first
         var mask: [UInt8]?      // W×H, 255 = subject
         var crop: CGRect = .zero    // the part of the photo that was used (photo pixels, top-left origin)
+        var target: CGRect = .zero  // where on the canvas that part sits (canvas pixels, top-left origin); .zero = all of it
     }
 
     /// `lift` moves the framing up by that share of its height, so the subject sits lower (room for a headline).

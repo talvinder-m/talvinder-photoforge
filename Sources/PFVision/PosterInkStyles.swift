@@ -131,14 +131,15 @@ extension PosterSet {
             for x in 0..<W {
                 let i = y * W + x
                 let fx = Float(x) / fw
-                if m01[i] > 0.5 {
+                if fy > 0.865 && fy < 0.93 {
+                    covPink[i] = 1                       // the bar the tagline sits on prints over everything
+                } else if m01[i] > 0.5 {
                     let d = clamp01(1 - (sm[i] - lo) / span)
                     covPink[i] = clamp01((d - 0.28) * 14)
                     covBlue[i] = max(clamp01((d - 0.6) * 14), lines[i] * 0.9)
                 } else if halo[i] < 0.5 {
                     let dist = (((Float(x) - circle.x) * (Float(x) - circle.x)) + ((Float(y) - circle.y) * (Float(y) - circle.y))).squareRoot()
-                    var pk: Float = dist < circle.r ? 1 : 0
-                    if fy > 0.865 && fy < 0.93 { pk = 1 }
+                    let pk: Float = dist < circle.r ? 1 : 0
                     var bl: Float = 0
                     if fx < 0.5 && fy > 0.45 && fy < 0.85 {
                         let t = Float(y) / stripe
@@ -180,8 +181,9 @@ extension PosterSet {
     }
 
     /// Where the eyes are, in canvas pixels (empty when no face is found).
-    static func cartoonEyes(_ photo: CGImage, crop: CGRect, W: Int, H: Int) -> [CartoonEye] {
+    static func cartoonEyes(_ photo: CGImage, crop: CGRect, target: CGRect, W: Int, H: Int) -> [CartoonEye] {
         guard crop.width > 1, crop.height > 1 else { return [] }
+        let t = target == .zero ? CGRect(x: 0, y: 0, width: CGFloat(W), height: CGFloat(H)) : target
         var img = photo
         var k: CGFloat = 1
         let longest = CGFloat(max(photo.width, photo.height))
@@ -207,7 +209,7 @@ extension PosterSet {
                 var mapped: [CGPoint] = []
                 for q in pts {
                     let px = q.x / k, py = (ih - q.y) / k
-                    mapped.append(CGPoint(x: (px - crop.minX) / crop.width * CGFloat(W), y: (py - crop.minY) / crop.height * CGFloat(H)))
+                    mapped.append(CGPoint(x: t.minX + (px - crop.minX) / crop.width * t.width, y: t.minY + (py - crop.minY) / crop.height * t.height))
                 }
                 let xs = mapped.map { $0.x }, ys = mapped.map { $0.y }
                 guard let x0 = xs.min(), let x1 = xs.max(), let y0 = ys.min(), let y1 = ys.max() else { continue }
@@ -220,7 +222,7 @@ extension PosterSet {
         return out
     }
 
-    static let eyeBulge: Float = 0.42
+    static let eyeBulge: Float = 0.5
 
     /// Magnifies the pixels around `centre` (a lens bulge), reading from `src` and writing into `dst`.
     static func bulge(into dst: inout [UInt8], from src: [UInt8], W: Int, H: Int, centre c: CGPoint, radius R: CGFloat) {
@@ -275,14 +277,14 @@ extension PosterSet {
             }
         }
         let radius = 3, span = 2 * radius + 1
-        let sigmaS: Float = 2.2, sigmaR: Float = 30
+        let sigmaS: Float = 2.4, sigmaR: Float = 42
         var spatial = [Float](repeating: 0, count: span * span)
         for dy in -radius...radius {
             for dx in -radius...radius { spatial[(dy + radius) * span + dx + radius] = exp(-Float(dx * dx + dy * dy) / (2 * sigmaS * sigmaS)) }
         }
         var lut = [Float](repeating: 0, count: 1024)
         for i in 0..<1024 { lut[i] = exp(-(Float(i) * 200) / (2 * sigmaR * sigmaR * 3)) }
-        for _ in 0..<2 {
+        for _ in 0..<3 {
             var out = small
             small.withUnsafeBufferPointer { src in
                 out.withUnsafeMutableBufferPointer { dst in
@@ -353,29 +355,29 @@ extension PosterSet {
         }
 
         // Big eyes first (the pixels around each eye are pushed outwards), then smoothing.
-        let eyes = cartoonEyes(photo, crop: prep.crop, W: W, H: H)
+        let eyes = cartoonEyes(photo, crop: prep.crop, target: prep.target, W: W, H: H)
         var src = prep.rgba
         if !eyes.isEmpty {
             let original = prep.rgba
-            for e in eyes { bulge(into: &src, from: original, W: W, H: H, centre: e.c, radius: e.w * 1.15) }
+            for e in eyes { bulge(into: &src, from: original, W: W, H: H, centre: e.c, radius: e.w * 1.3) }
         }
         let soft = cartoonSmooth(src, W: W, H: H)
 
         // Cel shading: a handful of flat tones, a little more colour, and nothing quite black.
         var cel = [UInt8](repeating: 255, count: n * 4)
-        let levels: Float = 5
+        let levels: Float = 4
         for i in 0..<n {
             let o = i * 4
             let r = Float(soft[o]) / 255, g = Float(soft[o + 1]) / 255, b = Float(soft[o + 2]) / 255
-            let y = 0.299 * r + 0.587 * g + 0.114 * b
+            let y = min(1, (0.299 * r + 0.587 * g + 0.114 * b) * 1.1)
             let t = y * levels
             let fl = floor(t)
             let q = (fl + smooth01((t - fl - 0.42) / 0.16)) / levels
-            let qq = 0.14 + 0.86 * q
+            let qq = 0.2 + 0.8 * q
             let ratio = min(2.2, max(0.55, (qq + 0.01) / (y + 0.01)))
             var cr = r * ratio, cg = g * ratio, cb = b * ratio
             let gray = 0.299 * cr + 0.587 * cg + 0.114 * cb
-            cr = gray + (cr - gray) * 1.3; cg = gray + (cg - gray) * 1.3; cb = gray + (cb - gray) * 1.3
+            cr = gray + (cr - gray) * 1.2; cg = gray + (cg - gray) * 1.2; cb = gray + (cb - gray) * 1.2
             cel[o] = UInt8(clamp01(cr) * 255); cel[o + 1] = UInt8(clamp01(cg) * 255); cel[o + 2] = UInt8(clamp01(cb) * 255)
         }
 
@@ -383,11 +385,11 @@ extension PosterSet {
         let m01: [Float] = maskFloats(subjectMode ? prep.mask : nil, count: n)
         let sl = boxBlur(lumaOf(soft, count: n), w: W, h: H, radius: 1, passes: 1)
         let mag = edgeMap(sl, W: W, H: H)
-        let thr = max(0.05, percentile(mag, inside: m01, 0.9))
+        let thr = max(0.05, percentile(mag, inside: m01, 0.93))
         let celMag = edgeMap(boxBlur(lumaOf(cel, count: n), w: W, h: H, radius: 1, passes: 1), W: W, H: H)
         var lineBin = [Float](repeating: 0, count: n)
         for i in 0..<n {
-            if mag[i] > thr { lineBin[i] = 1 } else if celMag[i] > 0.1 { lineBin[i] = 0.45 }
+            if mag[i] > thr { lineBin[i] = 1 } else if celMag[i] > 0.14 { lineBin[i] = 0.3 }
         }
         let thick = max(1, Int(1.5 * scale))
         let line = boxBlur(lineBin, w: W, h: H, radius: thick, passes: 1).map { min(1, $0 * 2.2) }
@@ -418,10 +420,10 @@ extension PosterSet {
         // Rosy cheeks, inked eyes and sparkles.
         for e in eyes {
             let cheek = CGPoint(x: e.c.x, y: fh - (e.c.y + e.w * 1.15))
-            blob(ctx, cheek, e.w * 1.2, RGB8(255, 110, 150), 0.3)
+            blob(ctx, cheek, e.w * 1.2, RGB8(255, 110, 150), 0.18)
         }
         for e in eyes {
-            let R = e.w * 1.15
+            let R = e.w * 1.3
             let pts = e.outline.map { bulged($0, centre: e.c, radius: R) }
             let path = CGMutablePath()
             for (i, q) in pts.enumerated() {
@@ -435,7 +437,7 @@ extension PosterSet {
             ctx.setLineJoin(.round)
             ctx.addPath(path); ctx.strokePath()
             ctx.restoreGState()
-            let big = e.w * 1.3
+            let big = e.w * 1.45
             let hi1 = CGPoint(x: e.c.x - big * 0.14, y: fh - (e.c.y - big * 0.1))
             let hi2 = CGPoint(x: e.c.x + big * 0.1, y: fh - (e.c.y + big * 0.09))
             ctx.setFillColor(RGB8(255, 255, 255).cg)

@@ -95,7 +95,9 @@ extension PosterSet {
         var rng = RNG(seed: seed)
         // The picture sits a little lower so the headline has room above it.
         let lift: Double = look == .multiExposure ? 0 : (look == .character ? 0.03 : 0.05)
-        let prepared = prepare(photo, W: W, H: H, wantSubject: true, context: context, lift: lift)
+        var prepared = prepare(photo, W: W, H: H, wantSubject: true, context: context, lift: lift)
+        // No separate subject (a close-up face, a landscape): show the photo in a rounded window so the scene around it is still visible.
+        if prepared.mask == nil, look != .multiExposure, look != .indie, let w = windowPrepared(photo, W: W, H: H) { prepared = w }
         let subjectMode = prepared.mask != nil
         switch look {
         case .comic: comicArt(cv, prepared, subjectMode, &rng)
@@ -108,6 +110,27 @@ extension PosterSet {
         default: break
         }
         return cv.image()
+    }
+
+    /// The photo fitted into a rounded window in the middle of the poster, with a matching mask.
+    static func windowPrepared(_ photo: CGImage, W: Int, H: Int) -> Prepared? {
+        let target = CGRect(x: 0.09 * Double(W), y: 0.19 * Double(H), width: 0.82 * Double(W), height: 0.6 * Double(H)).integral
+        let pw = Double(photo.width), ph = Double(photo.height)
+        let c = SubjectTools.smartCrop(photo, aspect: Double(target.width / target.height))
+        let crop = CGRect(x: c[0] * pw, y: c[1] * ph, width: c[2] * pw, height: c[3] * ph).integral.intersection(CGRect(x: 0, y: 0, width: pw, height: ph))
+        guard crop.width > 1, crop.height > 1, let cv = Canvas(w: W, h: H) else { return nil }
+        cv.ctx.interpolationQuality = .high
+        cv.ctx.draw(photo.cropping(to: crop) ?? photo, in: CGRect(x: target.minX, y: CGFloat(H) - target.maxY, width: target.width, height: target.height))
+        let rgba = Array(UnsafeBufferPointer(start: cv.p, count: W * H * 4))
+        var mask = [UInt8](repeating: 0, count: W * H)
+        let r = 0.16 * Double(W), cx = Double(target.midX), cy = Double(target.midY), hw = Double(target.width) / 2, hh = Double(target.height) / 2
+        for y in max(0, Int(target.minY))..<min(H, Int(target.maxY)) {
+            for x in max(0, Int(target.minX))..<min(W, Int(target.maxX)) {
+                let dx = max(abs(Double(x) + 0.5 - cx) - (hw - r), 0), dy = max(abs(Double(y) + 0.5 - cy) - (hh - r), 0)
+                if dx * dx + dy * dy <= r * r { mask[y * W + x] = 255 }
+            }
+        }
+        return Prepared(rgba: rgba, mask: mask, crop: crop, target: target)
     }
 
     // MARK: Drawing tools
