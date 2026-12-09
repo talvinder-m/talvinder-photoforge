@@ -78,7 +78,7 @@ public enum PosterSet {
         // 3. The illustrated photo.
         let spec = Self.spec(for: look)
         paint(cv, prepared: prepared, spec: spec, sticker: look == .pop, inset: look == .riso ? Int(fw * 0.035) : 0,
-              seed: rng.next(), subjectMode: subjectMode)
+              bottomBand: look == .riso ? Int(fh * 0.185) : 0, seed: rng.next(), subjectMode: subjectMode)
 
         // 4. Decorations on top, and the patches the text sits on.
         switch look {
@@ -138,15 +138,20 @@ public enum PosterSet {
                 line(text.signature, font: "MarkerFelt-Wide", rect: r(0.62, 0.95, 0.34, 0.04), ctx: ctx, fill: white, stroke: black, strokeWidth: W * 0.003)
             }
         case .riso:
-            line(text.title.uppercased(), font: "Didot-Bold", rect: r(0.1, 0.835, 0.8, 0.08), ctx: ctx, fill: RGB8(58, 32, 66).cg, tracking: W * 0.01)
-            line(text.tagline, font: "AmericanTypewriter", rect: r(0.1, 0.92, 0.8, 0.03), ctx: ctx, fill: RGB8(190, 50, 70).cg, tracking: W * 0.004)
+            let ink = RGB8(58, 32, 66).cg, paper = RGB8(243, 232, 208).cg
+            // A paper label for the slogan, so it reads on any picture; title and tagline sit on the paper below.
             let lines = text.sideLines
             if !lines.isEmpty {
-                line(lines.joined(separator: "  ·  ").uppercased(), font: "AmericanTypewriter-Bold", rect: r(0.1, 0.07, 0.8, 0.025), ctx: ctx,
-                     fill: RGB8(240, 228, 204).cg, tracking: W * 0.003)
+                let label = r(0.07, 0.05, 0.86, 0.034)
+                ctx.setFillColor(paper)
+                ctx.fill(label)
+                line(lines.joined(separator: "  ·  ").uppercased(), font: "AmericanTypewriter-Bold", rect: label.insetBy(dx: W * 0.012, dy: H * 0.006), ctx: ctx,
+                     fill: ink, tracking: W * 0.002)
             }
+            line(text.title.uppercased(), font: "Didot-Bold", rect: r(0.08, 0.835, 0.84, 0.08), ctx: ctx, fill: ink, tracking: W * 0.008)
+            line(text.tagline, font: "AmericanTypewriter", rect: r(0.1, 0.926, 0.8, 0.028), ctx: ctx, fill: RGB8(190, 50, 70).cg, tracking: W * 0.003)
             if !text.signature.isEmpty {
-                line(text.signature, font: "AmericanTypewriter", rect: r(0.62, 0.955, 0.28, 0.025), ctx: ctx, fill: RGB8(58, 32, 66).cg)
+                line(text.signature, font: "AmericanTypewriter", rect: r(0.64, 0.96, 0.28, 0.022), ctx: ctx, fill: ink)
             }
         }
     }
@@ -245,7 +250,9 @@ public enum PosterSet {
         var weights: [Double]
         var ink: RGB8
         var edgePercentile: Double
-        var dither: Float
+        var halftone: Float       // size of the dot pattern pushed into the tone bands (0 = flat colour)
+        var grain: Float          // random print grain
+        var cell: Float           // halftone dot spacing, px per 1600 of width
         var outline: Int          // px per 1600 of width
         var sticker: Int
     }
@@ -254,13 +261,13 @@ public enum PosterSet {
         switch look {
         case .mural:
             return Spec(palette: [RGB8(31, 18, 48), RGB8(96, 48, 152), RGB8(204, 32, 48), RGB8(234, 152, 58), RGB8(248, 228, 192)],
-                        weights: [0.15, 0.2, 0.2, 0.29, 0.16], ink: RGB8(18, 12, 24), edgePercentile: 0.9, dither: 0, outline: 7, sticker: 0)
+                        weights: [0.15, 0.2, 0.2, 0.29, 0.16], ink: RGB8(18, 12, 24), edgePercentile: 0.9, halftone: 0, grain: 0, cell: 8, outline: 7, sticker: 0)
         case .pop:
             return Spec(palette: [RGB8(20, 16, 52), RGB8(32, 76, 214), RGB8(255, 48, 126), RGB8(255, 208, 22), RGB8(255, 247, 232)],
-                        weights: [0.14, 0.18, 0.24, 0.28, 0.16], ink: RGB8(16, 12, 40), edgePercentile: 0.9, dither: 0, outline: 5, sticker: 15)
+                        weights: [0.14, 0.18, 0.24, 0.28, 0.16], ink: RGB8(16, 12, 40), edgePercentile: 0.9, halftone: 0, grain: 0, cell: 8, outline: 5, sticker: 15)
         case .riso:
             return Spec(palette: [RGB8(58, 32, 66), RGB8(142, 42, 84), RGB8(214, 72, 62), RGB8(240, 162, 96), RGB8(248, 228, 196)],
-                        weights: [0.12, 0.2, 0.24, 0.26, 0.18], ink: RGB8(58, 32, 66), edgePercentile: 0.965, dither: 0.14, outline: 0, sticker: 0)
+                        weights: [0.12, 0.2, 0.24, 0.26, 0.18], ink: RGB8(58, 32, 66), edgePercentile: 0.965, halftone: 0.22, grain: 0.05, cell: 9, outline: 0, sticker: 0)
         }
     }
 
@@ -339,7 +346,7 @@ public enum PosterSet {
 
     // MARK: The illustration itself (palette from tone, ink lines, outlines)
 
-    static func paint(_ cv: Canvas, prepared: Prepared, spec: Spec, sticker: Bool, inset: Int, seed: UInt64, subjectMode: Bool) {
+    static func paint(_ cv: Canvas, prepared: Prepared, spec: Spec, sticker: Bool, inset: Int, bottomBand: Int, seed: UInt64, subjectMode: Bool) {
         let W = cv.w, H = cv.h, n = W * H
         let scale = Float(W) / 1600
         var luma = [Float](repeating: 0, count: n)
@@ -400,11 +407,12 @@ public enum PosterSet {
         let p = cv.p
         let ink = spec.ink
         let pal = spec.palette
+        let cell = max(2, spec.cell * scale)
         for y in 0..<H {
             for x in 0..<W {
                 let j = y * W + x
                 let o = j * 4
-                if !subjectMode && (x < inset || y < inset || x >= W - inset || y >= H - inset) { continue }
+                if !subjectMode && (x < inset || y < inset || x >= W - inset || y >= H - max(inset, bottomBand)) { continue }
                 var r = Float(p[o]), g = Float(p[o + 1]), b = Float(p[o + 2])
                 if !c2.isEmpty, c2[j] > 0 {
                     let a = c2[j]; r += (255 - r) * a; g += (255 - g) * a; b += (255 - b) * a
@@ -414,9 +422,14 @@ public enum PosterSet {
                 }
                 if c0[j] > 0 {
                     var v = smooth[j]
-                    if spec.dither > 0 { v += (hash2(x, y, seed) - 0.5) * spec.dither }
+                    if spec.halftone > 0 || spec.grain > 0 {
+                        // Dots on a 45° grid, plus a little print grain.
+                        let u = (Float(x) + Float(y)) * 0.70710678 / cell, w2 = (Float(x) - Float(y)) * 0.70710678 / cell
+                        v += (cos(u * 6.2831853) + cos(w2 * 6.2831853)) * 0.25 * spec.halftone + (hash2(x / 2, y / 2, seed) - 0.5) * spec.grain
+                    }
+                    // A small margin, so a flat area that sits exactly on a threshold doesn't flicker between two colours.
                     var band = 0
-                    while band < th.count && v >= th[band] { band += 1 }
+                    while band < th.count && v >= th[band] + 0.004 { band += 1 }
                     let c = pal[band]
                     var cr = Float(c.r), cg = Float(c.g), cb = Float(c.b)
                     let l = line[j]
@@ -655,7 +668,7 @@ public enum PosterSet {
         guard box.width > 10 else { return }
         for _ in 0..<count {
             let x = box.minX + CGFloat(rng.float()) * box.width
-            let w = max(3, box.height * (0.02 + 0.03 * CGFloat(rng.float())))
+            let w = max(4, box.height * (0.05 + 0.06 * CGFloat(rng.float())))
             let len = maxLength * (0.25 + 0.75 * CGFloat(rng.float()))
             let top = box.minY + w
             ctx.setFillColor(color)

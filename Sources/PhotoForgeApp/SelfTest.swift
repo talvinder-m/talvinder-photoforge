@@ -1284,6 +1284,21 @@ enum SelfTest {
             print("     colour distance between looks: \(Int(d01)), \(Int(d02)), \(Int(d12))")
             return min(d01, d02, d12) > 12
         }
+        attempt("Poster Set: a real face photo gives three finished posters", timeout: 120) {
+            guard let faces = ProcessInfo.processInfo.environment["PF_TEST_FACES"] else { print("     no sample faces on this machine; skipped"); return true }
+            let files = (FileManager.default.enumerator(atPath: faces)?.allObjects as? [String] ?? []).filter { $0.hasSuffix(".jpg") }.sorted()
+            for (i, f) in files.prefix(2).enumerated() {
+                guard let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: faces).appendingPathComponent(f) as CFURL, nil),
+                      let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return false }
+                for (n, look) in PosterLook.allCases.enumerated() {
+                    guard let out = PosterSet.render(img, look: look, text: PosterSetText(title: ["REST.", "DREAM FREE", "SLOW DOWN"][n], side: "Breathe. Slow. Live. Free.", tagline: "No stress only peace"),
+                                                     size: sizeP, seed: 5 &+ UInt64(n), context: ciPoster) else { return false }
+                    dumpPoster(out, "poster-real\(i + 1)-\(n + 1).png")
+                    guard meanSD(out).sd > 25 else { return false }
+                }
+            }
+            return true
+        }
         attempt("Poster Set: the words are drawn, and changing them changes the poster", timeout: 60) {
             guard let art = madeArts[.mural], let a = madeFinals[.mural] else { return false }
             // Top-left of the mural is where the title goes: it must differ between art and finished poster.
