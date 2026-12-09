@@ -1332,7 +1332,7 @@ enum SelfTest {
                 z.size = CGSize(width: 400, height: 300)
                 let p = CGPoint(x: 300, y: 80)
                 // Which point of the picture is under p, before and after?
-                func under(_ q: CGPoint) -> CGPoint {
+                @MainActor func under(_ q: CGPoint) -> CGPoint {
                     CGPoint(x: z.size.width / 2 + (q.x - z.size.width / 2 - z.offset.width) / z.scale,
                             y: z.size.height / 2 + (q.y - z.size.height / 2 - z.offset.height) / z.scale)
                 }
