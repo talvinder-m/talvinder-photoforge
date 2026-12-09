@@ -72,6 +72,7 @@ struct PhotoGridView: View {
     @AppStorage("grid.grouping") private var grouping: GridGrouping = .month
     @AppStorage("grid.tileSize") private var tileSize: Double = 140
     @AppStorage("grid.showPreview") private var showPreview = true
+    @AppStorage("preview.showFaces") private var previewFaces = false
     @State private var sel = GridSelection()
     @State private var data = GridData()
     @State private var loaded = false
@@ -289,6 +290,7 @@ struct PhotoGridView: View {
         .sheet(item: $batchRequest) { r in BatchEditSheet(request: r).environment(model) }
         .sheet(item: Binding(get: { model.createRequest }, set: { model.createRequest = $0 })) { r in CreateSheet(request: r).environment(model) }
         .sheet(item: Binding(get: { model.animateRequest }, set: { model.animateRequest = $0 })) { r in AnimateSheet(request: r).environment(model) }
+        .sheet(item: Binding(get: { model.posterSetRequest }, set: { model.posterSetRequest = $0 })) { r in PosterSetSheet(request: r).environment(model) }
         .inspector(isPresented: $showPreview) {
             PreviewPane(asset: sel.focused)
                 .inspectorColumnWidth(min: 260, ideal: 340, max: 620)
@@ -333,6 +335,19 @@ struct PhotoGridView: View {
                         .help("Copy the original files to a folder (⇧⌘E). You can also drag them to Finder, or ⌘C then ⌘V in Finder.")
                     Button { queue(Array(sel.ids)) } label: { Label("Queue for Removal", systemImage: "tray.and.arrow.down") }
                         .help("Add the selected photos to the Removal Queue (nothing is deleted yet)")
+                }
+                if let f = sel.focused, !f.isVideo, filter != .sensitive {
+                    // The same actions as under the preview, here so they never depend on that pane.
+                    Button { model.editingAsset = f } label: { Label("Edit", systemImage: "slider.horizontal.3") }
+                        .help("Edit the photo you clicked (Return)")
+                    Button { model.requestUpscale(f) } label: { Label("Upscale", systemImage: "arrow.up.left.and.arrow.down.right") }
+                        .help("Upscale the photo you clicked to 2K with AI")
+                    Button { previewFaces.toggle(); if previewFaces { showPreview = true } } label: {
+                        Label("Tag Faces", systemImage: previewFaces ? "person.crop.square.fill" : "person.crop.square")
+                    }
+                    .help(previewFaces ? "Hide the face boxes in the preview" : "Show the faces in the preview, so you can say who they are")
+                    Button { model.posterSetRequest = PosterSetRequest(assetID: f.id) } label: { Label("Posters", systemImage: "rectangle.3.group") }
+                        .help("Turn the photo you clicked into three illustrated posters")
                 }
                 Button { showPreview.toggle() } label: { Label("Preview", systemImage: "sidebar.right") }
                     .help(showPreview ? "Hide the preview pane" : "Show the preview pane")
@@ -547,8 +562,10 @@ struct GridCell: View {
                 }
             }
         }
-        Button("Upscale to 2K…") { model.upscaleRequest = row }
-            .disabled(max(row.pixelWidth, row.pixelHeight) >= 2048)
+        if !row.isVideo && actions.filter != .sensitive {
+            Button("Poster Set…") { model.posterSetRequest = PosterSetRequest(assetID: row.id) }
+        }
+        Button("Upscale to 2K…") { model.requestUpscale(row) }
         Divider()
         Button("Add to Removal Queue") { actions.queueForRemoval(ids) }
         Button("Exclude from Duplicate Scans") { Task { await model.excludeFromScans(ids) } }
@@ -664,93 +681,169 @@ final class ThumbnailCache: @unchecked Sendable {
     func configure(megabytes: Int) { cache.totalCostLimit = megabytes * 1_000_000 }
 }
 
-/// Right-hand preview pane: large preview on top, details below. Resizable and hideable.
+/// Right-hand preview pane: the picture on top (pinch to zoom), details below, and the actions pinned at the bottom
+/// so they are always in the same place and never scroll away.
 struct PreviewPane: View {
     @Environment(AppModel.self) private var model
     let asset: AssetRow?
-    @State private var showFaces = false
+    @AppStorage("preview.showFaces") private var showFaces = false
     @State private var name = ""
     @State private var renaming = false
+    @State private var zoom = ZoomModel()
+    @State private var searchedFaces: Set<Int64> = []
+    @State private var findingFaces = false
 
     var body: some View {
         if let a = asset {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        if renaming {
-                            TextField("Name", text: $name).textFieldStyle(.roundedBorder)
-                                .onSubmit {
-                                    renaming = false
-                                    Task { await model.rename([a.id], to: [BatchRename.clean(name)], renameFiles: model.isManagedLibrary, writeToPhotos: false) }
-                                }
-                        } else {
-                            Text(a.displayName).font(.headline).lineLimit(2).textSelection(.enabled)
-                            Spacer()
-                            Button { name = BatchRename.stripExtension(a.displayName); renaming = true } label: { Image(systemName: "pencil") }
-                                .buttonStyle(.borderless).help("Rename")
-                        }
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        header(a)
+                        picture(a)
+                        PreviewDetails(asset: a)
                     }
-                    if a.isVideo {
-                        AssetThumbnail(localIdentifier: a.localIdentifier, side: 900, contentMode: .fit)
-                            .aspectRatio(CGFloat(max(a.pixelWidth, 16)) / CGFloat(max(a.pixelHeight, 9)), contentMode: .fit)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .overlay { Image(systemName: "play.circle.fill").font(.system(size: 44)).foregroundStyle(.white).shadow(radius: 4) }
-                            .onTapGesture { model.playRequest = a }
-                        Button { model.playRequest = a } label: { Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity) }
-                            .buttonStyle(.borderedProminent)
-                    } else {
-                        FaceTaggingImage(asset: a, showFaces: showFaces)
-                            .onTapGesture(count: 2) { model.editingAsset = a }
-                        HStack {
-                            Button { model.editingAsset = a } label: { Label("Edit", systemImage: "slider.horizontal.3").frame(maxWidth: .infinity) }
-                                .buttonStyle(.borderedProminent)
-                            Button { model.upscaleRequest = a } label: { Label("Upscale", systemImage: "arrow.up.left.and.arrow.down.right").frame(maxWidth: .infinity) }
-                                .disabled(max(a.pixelWidth, a.pixelHeight) >= 2048)
-                                .help("Upscale to 2K with AI")
-                        }
-                        Toggle(isOn: $showFaces) { Label("Show & tag faces", systemImage: "person.crop.square") }
-                            .toggleStyle(.switch)
-                            .help("Show detected faces. Click a face to say who it is, or drag a box around a face that was missed.")
-                    }
-                    Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
-                        InfoRow("Date", a.creationDate?.formatted(date: .abbreviated, time: .shortened) ?? "Unknown")
-                        InfoRow("Size", "\(a.pixelWidth) × \(a.pixelHeight)  (\(String(format: "%.1f", Double(a.pixelWidth * a.pixelHeight) / 1e6)) MP)")
-                        InfoRow("Type", a.isVideo ? "Video · \(MediaFiles.duration(a.duration))" : a.subtypeMask & 4 != 0 ? "Screenshot" : a.subtypeMask & 8 != 0 ? "Live Photo" : "Photo")
-                        if let f = a.originalFilename, f != a.displayName { InfoRow("File", f) }
-                        InfoRow("Favorite", a.favorite ? "Yes" : "No")
-                        InfoRow("Stored", a.storageLabel)
-                        if let s = a.sharpness { InfoRow("Sharpness", Self.pct(s)) }
-                        if let e = a.exposure { InfoRow("Exposure", Self.pct(e)) }
-                        if let n = a.noise { InfoRow("Low noise", Self.pct(n)) }
-                        if a.burstIdentifier != nil { InfoRow("Burst", "Part of a burst") }
-                    }
-                    .font(.callout)
-                    CategoryChips(asset: a)
-                    AssetTagsRow(asset: a)
-                    let people = model.people.filter { p in p.faces.contains { $0.assetID == a.id } }
-                    if !people.isEmpty {
-                        Divider()
-                        Text("People").font(.headline)
-                        ForEach(people) { p in Label(p.title, systemImage: "person.crop.circle") }
-                    }
-                    let inAlbums = model.albumsContaining(a.id)
-                    if !inAlbums.isEmpty {
-                        Divider()
-                        Text("Albums").font(.headline)
-                        ForEach(inAlbums) { al in
-                            Button { model.selection = .album(al.id) } label: { Label(al.title, systemImage: "rectangle.stack") }.buttonStyle(.link)
-                        }
-                    }
+                    .padding()
                 }
-                .padding()
+                if !a.isVideo {
+                    Divider()
+                    PreviewActionBar(asset: a, showFaces: $showFaces, findingFaces: findingFaces)
+                }
             }
-            .onChange(of: a.id) { renaming = false }
+            .onChange(of: a.id) { renaming = false; zoom.reset() }
+            .onChange(of: showFaces) { zoom.reset() }
+            .task(id: showFaces ? a.id : -1) { await findFacesIfNeeded(a) }
         } else {
             ContentUnavailableView("No selection", systemImage: "photo",
                                    description: Text("Click a photo to preview it here. Double-click to edit. ⌘-click to select several."))
         }
     }
 
+    @ViewBuilder private func header(_ a: AssetRow) -> some View {
+        HStack {
+            if renaming {
+                TextField("Name", text: $name).textFieldStyle(.roundedBorder)
+                    .onSubmit {
+                        renaming = false
+                        Task { await model.rename([a.id], to: [BatchRename.clean(name)], renameFiles: model.isManagedLibrary, writeToPhotos: false) }
+                    }
+            } else {
+                Text(a.displayName).font(.headline).lineLimit(2).textSelection(.enabled)
+                Spacer()
+                Button { name = BatchRename.stripExtension(a.displayName); renaming = true } label: { Image(systemName: "pencil") }
+                    .buttonStyle(.borderless).help("Rename")
+            }
+        }
+    }
+
+    @ViewBuilder private func picture(_ a: AssetRow) -> some View {
+        if a.isVideo {
+            AssetThumbnail(localIdentifier: a.localIdentifier, side: 900, contentMode: .fit)
+                .aspectRatio(CGFloat(max(a.pixelWidth, 16)) / CGFloat(max(a.pixelHeight, 9)), contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay { Image(systemName: "play.circle.fill").font(.system(size: 44)).foregroundStyle(.white).shadow(radius: 4) }
+                .onTapGesture { model.playRequest = a }
+            Button { model.playRequest = a } label: { Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity) }
+                .buttonStyle(.borderedProminent)
+        } else {
+            ZoomableView(zoom: zoom, panByDrag: !showFaces) {
+                FaceTaggingImage(asset: a, showFaces: showFaces, side: zoom.isZoomed ? 3000 : 1200)
+                    .onTapGesture(count: 2) { model.editingAsset = a }
+            }
+            .aspectRatio(CGFloat(max(a.pixelWidth, 1)) / CGFloat(max(a.pixelHeight, 1)), contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            if zoom.isZoomed {
+                Text(showFaces ? "Zoomed. Drag with two fingers to move around." : "Zoomed. Drag to move around, or press Fit.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// "Show & tag faces" on a photo that was never scanned: look for faces right now.
+    private func findFacesIfNeeded(_ a: AssetRow) async {
+        guard showFaces, !a.isVideo, !searchedFaces.contains(a.id), model.faces(in: a.id).isEmpty else { return }
+        searchedFaces.insert(a.id)
+        findingFaces = true
+        defer { findingFaces = false }
+        let n = await model.findFaces(in: a)
+        if n == 0 && model.faces(in: a.id).isEmpty { model.banner = "No faces found in this photo. Drag a box around a face to add it." }
+    }
+}
+
+/// Edit / Upscale / Tag faces / Posters, pinned under the preview.
+struct PreviewActionBar: View {
+    @Environment(AppModel.self) private var model
+    let asset: AssetRow
+    @Binding var showFaces: Bool
+    var findingFaces = false
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                Button { model.editingAsset = asset } label: { Label("Edit", systemImage: "slider.horizontal.3").frame(maxWidth: .infinity) }
+                    .buttonStyle(.borderedProminent)
+                    .help("Open the editor (or double-click the photo)")
+                Button { model.requestUpscale(asset) } label: { Label("Upscale", systemImage: "arrow.up.left.and.arrow.down.right").frame(maxWidth: .infinity) }
+                    .help("Upscale to 2K with AI")
+            }
+            HStack(spacing: 6) {
+                Toggle(isOn: $showFaces) {
+                    HStack(spacing: 4) {
+                        if findingFaces { ProgressView().controlSize(.small) } else { Image(systemName: "person.crop.square") }
+                        Text(showFaces ? "Hide faces" : "Tag faces")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .toggleStyle(.button)
+                .help("Show the faces in this photo. Click one to say who it is, or drag a box around a face that was missed.")
+                Button { model.posterSetRequest = PosterSetRequest(assetID: asset.id) } label: { Label("Posters", systemImage: "rectangle.3.group").frame(maxWidth: .infinity) }
+                    .help("Turn this photo into three illustrated posters")
+            }
+        }
+        .padding(10)
+        .background(.bar)
+    }
+}
+
+/// The facts under the preview. Kept separate so typing a new name or zooming doesn't redo them.
+struct PreviewDetails: View {
+    @Environment(AppModel.self) private var model
+    let asset: AssetRow
+
+    var body: some View {
+        let a = asset
+        Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
+            InfoRow("Date", a.creationDate?.formatted(date: .abbreviated, time: .shortened) ?? "Unknown")
+            InfoRow("Size", "\(a.pixelWidth) × \(a.pixelHeight)  (\(String(format: "%.1f", Double(a.pixelWidth * a.pixelHeight) / 1e6)) MP)")
+            InfoRow("Type", a.isVideo ? "Video · \(MediaFiles.duration(a.duration))" : a.subtypeMask & 4 != 0 ? "Screenshot" : a.subtypeMask & 8 != 0 ? "Live Photo" : "Photo")
+            if let f = a.originalFilename, f != a.displayName { InfoRow("File", f) }
+            InfoRow("Favorite", a.favorite ? "Yes" : "No")
+            InfoRow("Stored", a.storageLabel)
+            if let s = a.sharpness { InfoRow("Sharpness", PreviewPane.pct(s)) }
+            if let e = a.exposure { InfoRow("Exposure", PreviewPane.pct(e)) }
+            if let n = a.noise { InfoRow("Low noise", PreviewPane.pct(n)) }
+            if a.burstIdentifier != nil { InfoRow("Burst", "Part of a burst") }
+        }
+        .font(.callout)
+        CategoryChips(asset: a)
+        AssetTagsRow(asset: a)
+        let people = model.people(in: a.id)
+        if !people.isEmpty {
+            Divider()
+            Text("People").font(.headline)
+            ForEach(people) { p in Label(p.title, systemImage: "person.crop.circle") }
+        }
+        let inAlbums = model.albumsContaining(a.id)
+        if !inAlbums.isEmpty {
+            Divider()
+            Text("Albums").font(.headline)
+            ForEach(inAlbums) { al in
+                Button { model.selection = .album(al.id) } label: { Label(al.title, systemImage: "rectangle.stack") }.buttonStyle(.link)
+            }
+        }
+    }
+}
+
+extension PreviewPane {
     static func pct(_ v: Double) -> String { "\(Int((v * 100).rounded()))%" }
 }
 

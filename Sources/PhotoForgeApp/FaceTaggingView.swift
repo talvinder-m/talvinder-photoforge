@@ -8,6 +8,7 @@ struct FaceTaggingImage: View {
     @Environment(AppModel.self) private var model
     let asset: AssetRow
     let showFaces: Bool
+    var side: Double = 1200
     @State private var editingFace: Int64?
     @State private var dragStart: CGPoint?
     @State private var dragRect: CGRect?
@@ -16,7 +17,7 @@ struct FaceTaggingImage: View {
     private var aspect: CGFloat { CGFloat(max(asset.pixelWidth, 1)) / CGFloat(max(asset.pixelHeight, 1)) }
 
     var body: some View {
-        AssetThumbnail(localIdentifier: asset.localIdentifier, side: 1200, contentMode: .fit)
+        AssetThumbnail(localIdentifier: asset.localIdentifier, side: side, contentMode: .fit)
             .aspectRatio(aspect, contentMode: .fit)
             .overlay {
                 if showFaces {

@@ -197,7 +197,7 @@ jobs:
         run: |
           mkdir -p /tmp/results
           cp *.log /tmp/results/ 2>/dev/null || true
-          cp /tmp/sd-*.png /tmp/results/ 2>/dev/null || true
+          cp /tmp/sd-*.png /tmp/poster-*.png /tmp/results/ 2>/dev/null || true
           {
             echo "commit: ${GITHUB_SHA}"
             echo "build: ${{ steps.build.outcome }}"

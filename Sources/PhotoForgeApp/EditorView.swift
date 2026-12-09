@@ -249,9 +249,11 @@ struct EditorView: View {
                 if sideBySide {
                     HStack(spacing: 2) { imageView(state.original, label: "Original"); imageView(state.preview, label: "Edited") }
                 } else if showOriginal {
-                    imageView(state.original, label: "Original")
+                    ZoomableView(zoom: zoom, panByDrag: true) { imageView(state.original, label: "Original") }
                 } else {
-                    imageView(state.preview, label: nil, paintable: (state.tool == .remove || (state.tool == .generate && model.canGenerate)) && state.aiLabel == nil)
+                    let paintable = (state.tool == .remove || (state.tool == .generate && model.canGenerate)) && state.aiLabel == nil
+                    // While painting, dragging paints: move around with two fingers (or scroll) instead.
+                    ZoomableView(zoom: zoom, panByDrag: !paintable) { imageView(state.preview, label: nil, paintable: paintable) }
                 }
                 if let label = state.aiLabel { aiOverlay(label) }
             }
@@ -263,6 +265,9 @@ struct EditorView: View {
                 showOriginal = press.phase == .down
                 return .handled
             }
+            .onKeyPress(characters: CharacterSet(charactersIn: "+=")) { _ in zoom.step(1.5); return .handled }
+            .onKeyPress(characters: CharacterSet(charactersIn: "-_")) { _ in zoom.step(1 / 1.5); return .handled }
+            .onKeyPress(characters: CharacterSet(charactersIn: "0")) { _ in zoom.reset(); return .handled }
             .onKeyPress(characters: CharacterSet(charactersIn: "[]")) { press in
                 guard state.tool == .remove || state.tool == .generate else { return .ignored }
                 brushSize = min(0.25, max(0.005, brushSize * (press.characters == "]" ? 1.25 : 0.8)))
@@ -272,6 +277,7 @@ struct EditorView: View {
     }
 
     @AppStorage("editor.brush") private var brushSize = 0.04
+    @State private var zoom = ZoomModel()
     @AppStorage("remove.best") private var removeBest = MachineProfile.detect().isAppleSilicon
     @State private var hover: CGPoint?
 

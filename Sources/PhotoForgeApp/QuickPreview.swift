@@ -10,6 +10,7 @@ struct QuickPreview: View {
     let sel: GridSelection
     @Binding var current: AssetRow?
     @FocusState private var focused: Bool
+    @State private var zoom = ZoomModel()
 
     var body: some View {
         if let row = current {
@@ -34,10 +35,13 @@ struct QuickPreview: View {
                         if row.isVideo {
                             VideoPlayerScreen(asset: row).id(row.id)
                         } else {
-                            AssetThumbnail(localIdentifier: row.localIdentifier, side: 2400, contentMode: .fit)
-                                .aspectRatio(CGFloat(max(row.pixelWidth, 1)) / CGFloat(max(row.pixelHeight, 1)), contentMode: .fit)
-                                .id(row.id)
-                                .onTapGesture(count: 2) { model.editingAsset = row; close() }
+                            ZoomableView(zoom: zoom) {
+                                AssetThumbnail(localIdentifier: row.localIdentifier, side: zoom.isZoomed ? 4096 : 2400, contentMode: .fit)
+                                    .aspectRatio(CGFloat(max(row.pixelWidth, 1)) / CGFloat(max(row.pixelHeight, 1)), contentMode: .fit)
+                                    .id(row.id)
+                                    .onTapGesture(count: 2) { model.editingAsset = row; close() }
+                            }
+                            .aspectRatio(CGFloat(max(row.pixelWidth, 1)) / CGFloat(max(row.pixelHeight, 1)), contentMode: .fit)
                         }
                         HStack {
                             navButton("chevron.left", enabled: step(-1) != nil) { go(-1) }
@@ -55,7 +59,7 @@ struct QuickPreview: View {
                         }
                         Button { model.playRequest = row; close() } label: { Label("Open in Window", systemImage: "macwindow") }
                             .opacity(row.isVideo ? 1 : 0).disabled(!row.isVideo)
-                        Text("← → to browse · Space or Esc to close").font(.caption).foregroundStyle(.white.opacity(0.5))
+                        Text("Pinch or ⌘-scroll to zoom · + − 0 · ← → to browse · Space or Esc to close").font(.caption).foregroundStyle(.white.opacity(0.5))
                     }
                     .buttonStyle(.borderless).foregroundStyle(.white)
                     .padding(.bottom, 12)
@@ -71,6 +75,10 @@ struct QuickPreview: View {
                 if row.isVideo { model.playRequest = row } else { model.editingAsset = row }
                 close(); return .handled
             }
+            .onKeyPress(characters: CharacterSet(charactersIn: "+=")) { _ in zoom.step(1.5); return .handled }
+            .onKeyPress(characters: CharacterSet(charactersIn: "-_")) { _ in zoom.step(1 / 1.5); return .handled }
+            .onKeyPress(characters: CharacterSet(charactersIn: "0")) { _ in zoom.reset(); return .handled }
+            .onChange(of: row.id) { zoom.reset() }
             .onKeyPress(keys: [.leftArrow, .upArrow], phases: [.down, .repeat]) { _ in go(-1); return .handled }
             .onKeyPress(keys: [.rightArrow, .downArrow], phases: [.down, .repeat]) { _ in go(1); return .handled }
             .transition(.opacity)

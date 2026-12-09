@@ -1231,6 +1231,131 @@ enum SelfTest {
             #endif
         }
 
+        // 28. Poster Set (three illustrated posters from one photo), zoom maths
+        print("— Poster Set and zoom —")
+        func dumpPoster(_ img: CGImage, _ name: String) {
+            guard let out = ProcessInfo.processInfo.environment["PF_TEST_DUMP"],
+                  let d = CGImageDestinationCreateWithURL(URL(fileURLWithPath: out).appendingPathComponent(name) as CFURL, UTType.png.identifier as CFString, 1, nil) else { return }
+            CGImageDestinationAddImage(d, img, nil); CGImageDestinationFinalize(d)
+        }
+        /// A plain wall with a figure in front: head, hair, shoulders, a flower.
+        func figurePhoto() -> CGImage? {
+            let W = 600, H = 800
+            guard let c = CGContext(data: nil, width: W, height: H, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+            for i in 0..<40 {
+                let t = CGFloat(i) / 40
+                c.setFillColor(CGColor(srgbRed: 0.55 + 0.2 * t, green: 0.62 + 0.15 * t, blue: 0.7 - 0.1 * t, alpha: 1))
+                c.fill(CGRect(x: 0, y: CGFloat(i) * 20, width: 600, height: 21))
+            }
+            c.setFillColor(CGColor(srgbRed: 0.25, green: 0.2, blue: 0.3, alpha: 1)); c.fillEllipse(in: CGRect(x: 80, y: -260, width: 440, height: 560))   // shoulders
+            c.setFillColor(CGColor(srgbRed: 0.1, green: 0.08, blue: 0.1, alpha: 1)); c.fillEllipse(in: CGRect(x: 190, y: 330, width: 220, height: 280))   // hair
+            c.setFillColor(CGColor(srgbRed: 0.85, green: 0.65, blue: 0.52, alpha: 1)); c.fillEllipse(in: CGRect(x: 215, y: 320, width: 170, height: 230))  // face
+            c.setFillColor(CGColor(srgbRed: 0.1, green: 0.08, blue: 0.1, alpha: 1))
+            c.fillEllipse(in: CGRect(x: 250, y: 440, width: 22, height: 12)); c.fillEllipse(in: CGRect(x: 330, y: 440, width: 22, height: 12))
+            c.setFillColor(CGColor(srgbRed: 0.7, green: 0.25, blue: 0.3, alpha: 1)); c.fillEllipse(in: CGRect(x: 275, y: 370, width: 50, height: 20))
+            return c.makeImage()
+        }
+        let ciPoster = CIContext(options: [.useSoftwareRenderer: true])
+        let sizeP = CGSize(width: 640, height: 960)
+        var madeArts: [PosterLook: CGImage] = [:]
+        var madeFinals: [PosterLook: CGImage] = [:]
+        attempt("Poster Set: three looks, right size, painted and different from each other", timeout: 120) {
+            guard let photo = figurePhoto() else { return false }
+            dumpPoster(photo, "poster-0-photo.png")
+            for (n, look) in PosterLook.allCases.enumerated() {
+                let t0 = Date()
+                guard let art = PosterSet.art(photo, look: look, size: sizeP, seed: 11 &+ UInt64(n), context: ciPoster),
+                      let fin = PosterSet.compose(art: art, look: look, text: PosterSetText(title: "REST.", side: "Breathe. Slow. Live. Free.", tagline: "No stress only peace", signature: "PF"),
+                                                  size: sizeP, seed: 11 &+ UInt64(n)) else { print("     \(look.rawValue) failed"); return false }
+                guard art.width == 640, art.height == 960, fin.width == 640, fin.height == 960 else { return false }
+                let sd = meanSD(fin)
+                print("     \(look.rawValue): \(String(format: "%.1f", Date().timeIntervalSince(t0))) s, mean \(Int(sd.mean)) sd \(Int(sd.sd))")
+                guard sd.sd > 25 else { print("     \(look.rawValue) looks flat"); return false }
+                madeArts[look] = art; madeFinals[look] = fin
+                dumpPoster(fin, "poster-\(n + 1)-\(look.rawValue.lowercased().replacingOccurrences(of: " ", with: "-")).png")
+            }
+            let means = PosterLook.allCases.compactMap { madeFinals[$0].map { meanSD($0) } }
+            guard means.count == 3 else { return false }
+            // The three posters must not be the same picture in different file names.
+            let d01 = abs(means[0].r - means[1].r) + abs(means[0].g - means[1].g) + abs(means[0].b - means[1].b)
+            let d02 = abs(means[0].r - means[2].r) + abs(means[0].g - means[2].g) + abs(means[0].b - means[2].b)
+            let d12 = abs(means[1].r - means[2].r) + abs(means[1].g - means[2].g) + abs(means[1].b - means[2].b)
+            print("     colour distance between looks: \(Int(d01)), \(Int(d02)), \(Int(d12))")
+            return min(d01, d02, d12) > 12
+        }
+        attempt("Poster Set: the words are drawn, and changing them changes the poster", timeout: 60) {
+            guard let art = madeArts[.mural], let a = madeFinals[.mural] else { return false }
+            // Top-left of the mural is where the title goes: it must differ between art and finished poster.
+            let box = CGRect(x: 640 * 0.04, y: 960 * 0.035, width: 640 * 0.66, height: 960 * 0.17)
+            guard let artTop = art.cropping(to: box), let finTop = a.cropping(to: box) else { return false }
+            let dTitle = abs(meanSD(artTop).mean - meanSD(finTop).mean) + abs(meanSD(artTop).sd - meanSD(finTop).sd)
+            guard let b = PosterSet.compose(art: art, look: .mural, text: PosterSetText(title: "DREAM FREE", side: "Breathe. Slow. Live. Free.", tagline: "No stress only peace"),
+                                            size: sizeP, seed: 11),
+                  let bTop = b.cropping(to: box) else { return false }
+            let dEdit = abs(meanSD(bTop).mean - meanSD(finTop).mean) + abs(meanSD(bTop).sd - meanSD(finTop).sd)
+            print("     title area: art vs poster \(String(format: "%.1f", dTitle)); other words vs REST. \(String(format: "%.1f", dEdit))")
+            return dTitle > 3 && dEdit > 0.5
+        }
+        attempt("Poster Set: PDF keeps the words as real text", timeout: 60) {
+            guard let art = madeArts[.pop] else { return false }
+            let pdf = dir.appendingPathComponent("poster-set.pdf")
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            guard PosterSet.pdf(art: art, look: .pop, text: PosterSetText(title: "Dream Free", side: "Breathe", tagline: "No stress only peace"), size: sizeP, seed: 12, to: pdf),
+                  let doc = PDFDocument(url: pdf), let text = doc.string else { return false }
+            print("     PDF text: \(text.replacingOccurrences(of: "\n", with: " | ").prefix(80))")
+            return text.uppercased().contains("DREAM FREE") && text.uppercased().contains("NO STRESS")
+        }
+        attempt("Poster Set: animated version (photo paints into the poster) writes a video and a GIF", timeout: 180) {
+            guard let photo = figurePhoto(), let poster = madeFinals[.riso] else { return false }
+            let t0 = Date()
+            let frames = PosterSet.animationFrames(photo: photo, poster: poster, width: 240, frameCount: 24, seed: 3)
+            guard frames.count == 24, let first = frames.first, let last = frames.last else { return false }
+            // First frame is the photo, the last is the poster.
+            let f0 = meanSD(first), fN = meanSD(last), pm = meanSD(poster)
+            print("     \(frames.count) frames \(first.width)×\(first.height) in \(String(format: "%.1f", Date().timeIntervalSince(t0))) s; first mean \(Int(f0.mean)), last mean \(Int(fN.mean)), poster mean \(Int(pm.mean))")
+            guard abs(fN.mean - pm.mean) < 25, abs(f0.mean - pm.mean) > 3 || abs(f0.r - pm.r) > 6 else { return false }
+            for fmt in [MotionWriter.Format.video, .gif] {
+                let url = dir.appendingPathComponent("poster-anim.\(fmt == .gif ? "gif" : "mp4")")
+                let w = try MotionWriter(url: url, format: fmt, width: first.width, height: first.height, fps: 12, frameCount: frames.count, gifMaxSide: 480)
+                for f in frames { try w.add(f) }
+                try w.finish()
+                let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
+                print("     \(fmt.rawValue): \(size / 1024) KB")
+                guard size > 4_000 else { return false }
+            }
+            return true
+        }
+        attempt("Zoom: pinch keeps the point under the fingers still, limits, and Fit") {
+            MainActor.assumeIsolated { () -> Bool in
+                let z = ZoomModel()
+                z.size = CGSize(width: 400, height: 300)
+                let p = CGPoint(x: 300, y: 80)
+                // Which point of the picture is under p, before and after?
+                func under(_ q: CGPoint) -> CGPoint {
+                    CGPoint(x: z.size.width / 2 + (q.x - z.size.width / 2 - z.offset.width) / z.scale,
+                            y: z.size.height / 2 + (q.y - z.size.height / 2 - z.offset.height) / z.scale)
+                }
+                let before = under(p)
+                z.zoom(to: 3, anchor: p)
+                let after = under(p)
+                z.zoom(by: 1.5, anchor: p)
+                let after2 = under(p)
+                var ok = abs(before.x - after.x) < 0.5 && abs(before.y - after.y) < 0.5 && abs(before.x - after2.x) < 0.5 && abs(before.y - after2.y) < 0.5
+                ok = ok && abs(z.scale - 4.5) < 0.001
+                z.pan(CGSize(width: 5000, height: -5000))
+                let mx = (z.scale - 1) * 200, my = (z.scale - 1) * 150
+                ok = ok && abs(z.offset.width - mx) < 0.01 && abs(z.offset.height + my) < 0.01      // can't be dragged out of view
+                z.zoom(to: 99, anchor: p)
+                ok = ok && z.scale == ZoomModel.maxScale
+                z.step(0.001)
+                ok = ok && z.scale == 1 && z.offset == .zero && !z.isZoomed                        // zooming out all the way is Fit
+                z.zoom(to: 2, anchor: p); z.reset()
+                ok = ok && z.scale == 1 && z.offset == .zero
+                return ok
+            }
+        }
+
         print(failures == 0 ? "SELFTEST OK" : "SELFTEST FAILED (\(failures))")
         exit(failures == 0 ? 0 : 1)
     }

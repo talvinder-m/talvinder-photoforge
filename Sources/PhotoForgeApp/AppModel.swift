@@ -128,6 +128,8 @@ final class AppModel {
     var createRequest: CreateRequest?
     /// 3D motion, living photo, morph (opened from the grid).
     var animateRequest: AnimateRequest?
+    /// One photo → three illustrated posters (opened from the preview, toolbar or context menu).
+    var posterSetRequest: PosterSetRequest?
     let superRes = SuperResolution(modelsDirectory: Bundle.main.resourceURL?.appendingPathComponent("Models"),
                                    computeUnits: MachineProfile.detect().mlComputeUnits)
 
@@ -208,7 +210,9 @@ final class AppModel {
 
     var currentJob: UUID?
     private var loadingSettings = false
-    var storedFaces: [StoredFace] = []
+    var storedFaces: [StoredFace] = [] { didSet { faceIndexCache = nil } }
+    /// Faces grouped by photo, built the first time it's needed after `storedFaces` changes (so the preview pane isn't slow on big libraries).
+    @ObservationIgnored var faceIndexCache: [Int64: [StoredFace]]?
     var importStatus: ImportProgress?
 
     // This Mac

@@ -557,7 +557,38 @@ extension AppModel {
 // MARK: - Faces: identify by hand, suggestions, face data
 
 extension AppModel {
-    func faces(in assetID: Int64) -> [StoredFace] { storedFaces.filter { $0.assetID == assetID } }
+    func faces(in assetID: Int64) -> [StoredFace] {
+        if faceIndexCache == nil { faceIndexCache = Dictionary(grouping: storedFaces, by: \.assetID) }
+        return faceIndexCache?[assetID] ?? []
+    }
+
+    /// The people (named or not) who appear in one photo.
+    func people(in assetID: Int64) -> [PersonVM] {
+        let owners = Set(faces(in: assetID).compactMap { faceOwnerIndex[$0.id] })
+        return owners.isEmpty ? [] : people.filter { owners.contains($0.id) }
+    }
+
+    /// Upscale (to 2K). Photos that are already that big or bigger get an explanation instead of a button that does nothing.
+    func requestUpscale(_ asset: AssetRow) {
+        if max(asset.pixelWidth, asset.pixelHeight) >= 2048 {
+            banner = "This photo is already \(asset.pixelWidth) × \(asset.pixelHeight), so there's nothing to upscale. Upscale is for small or old photos (under 2K). Use Edit to improve this one."
+            return
+        }
+        upscaleRequest = asset
+    }
+
+    /// The preview's "Tag faces" on a photo that was never scanned: look for faces in it right now.
+    @discardableResult
+    func findFaces(in asset: AssetRow) async -> Int {
+        guard db != nil, cipher != nil,
+              let img = try? await mediaSource.analysisImage(for: asset.localIdentifier, maxDimension: 1600, allowNetwork: true) else { return 0 }
+        let found: [DetectedFace] = await Offload.run(.utility) { (try? FaceDetector().detect(in: img)) ?? [] }
+        var added = 0
+        for f in found.sorted(by: { $0.pixelSize > $1.pixelSize }).prefix(8) {
+            if await addManualFace(asset: asset, box: f.boundingBox) != nil { added += 1 }
+        }
+        return added
+    }
 
     func person(forFace id: Int64) -> PersonVM? {
         guard let pid = faceOwnerIndex[id] else { return nil }
