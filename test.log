@@ -1,0 +1,164 @@
+[0/1] Planning build
+Building for debugging...
+[0/10] /Users/runner/work/talvinder-photoforge/talvinder-photoforge/.build/arm64-apple-macosx/debug/PhotoForgePackageTests.derived/runner.swift
+[0/10] Write sources
+[8/13] Write swift-version--79AA4F9932D1E87A.txt
+[10/17] Emitting module PFEditingTests
+[11/17] Compiling PFEditingTests EditingAndPolicyTests.swift
+[12/19] Emitting module PFPeopleTests
+[13/19] Compiling PFPeopleTests ClusteringTests.swift
+[14/19] Emitting module PFDatabaseTests
+[15/19] Compiling PFDatabaseTests DatabaseTests.swift
+[16/24] Compiling PFCoreTests AlbumRuleTests.swift
+[17/24] Emitting module PFCoreTests
+[18/24] Compiling PFCoreTests BatchRenameTests.swift
+[19/24] Emitting module PFClassifyTests
+[20/24] Compiling PFClassifyTests ClassificationRuleTests.swift
+[21/24] Emitting module PFSimilarityTests
+[22/24] Compiling PFSimilarityTests SimilarityTests.swift
+[23/26] Emitting module PhotoForgePackageTests
+[24/26] Compiling PhotoForgePackageTests runner.swift
+[24/26] Write Objects.LinkFileList
+[25/26] Linking PhotoForgePackageTests
+Build complete! (6.65s)
+Test Suite 'All tests' started at 2026-12-10 04:22:28.356.
+Test Suite 'All tests' passed at 2026-12-10 04:22:28.358.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "Duplicate grouping and best-shot scoring" started.
+◇ Suite "Perceptual hashing" started.
+◇ Suite FaceNeighborCacheTests started.
+◇ Suite "App database" started.
+◇ Suite "Quality metrics" started.
+◇ Suite "Constrained face clustering" started.
+◇ Suite "Photo classification rules" started.
+◇ Suite "Generative edit policy" started.
+◇ Suite AlbumRuleTests started.
+◇ Suite "Edit stack" started.
+◇ Suite "Batch rename" started.
+◇ Test bestShotIsExplained() started.
+◇ Test exactAndNearDuplicatesAreSeparateGroups() started.
+◇ Test excludedAssetsNeverAppear() started.
+◇ Test notSimilarFeedbackIsRespected() started.
+◇ Test storageRoundTripPreservesBits() started.
+◇ Test dHashDetectsGradientDirection() started.
+◇ Test bkTreeMatchesBruteForce() started.
+◇ Test exposureChangeDoesNotMoveHash() started.
+◇ Test matchesBruteForce() started.
+◇ Test incrementalEqualsFullBuild() started.
+◇ Test missingFactorsAreNotPenalised() started.
+◇ Test constraintsRejectBadData() started.
+◇ Test differentScenesAreFarApart() started.
+◇ Test migrationCreatesSchema() started.
+◇ Test deleteAllFaceDataRemovesEverythingFaceRelated() started.
+◇ Test recoversDistinctPeople() started.
+◇ Test lowQualityFacesGoToReviewNotToAPerson() started.
+◇ Test clusteringIsDeterministic() started.
+◇ Test removedFacesDisappear() started.
+◇ Test confirmedPersonsAreStableAndNeverMerged() started.
+◇ Test cannotLinkSeparatesFaces() started.
+◇ Test adaptiveThresholdRisesForPoorPairs() started.
+◇ Test mustLinkKeepsFacesTogether() started.
+◇ Test screenshotFullOfTextIsNotADocument() started.
+◇ Test noiseEstimateIsCalibrated() started.
+◇ Test sharpBeatsBlurred() started.
+◇ Test socialMedia() started.
+◇ Test qrCode() started.
+◇ Test noDuplicateTableEntries() started.
+◇ Test plainPhotoWithASignIsNotADocument() started.
+◇ Test whatsappByNameAndByShape() started.
+◇ Test documentAndReceipt() started.
+◇ Test screenshotBySubtypeAndName() started.
+◇ Test adultModeOffIsASoftBlock() started.
+◇ Test neverSexualisesARealPersonEvenWithAdultModeOn() started.
+◇ Test lawfulOwnAdultMediaCanBeEditedLocallyWhenEnabled() started.
+◇ Test cameraPhoto() started.
+◇ Test peopleTogether() started.
+◇ Test nameContainsIgnoresCase() started.
+◇ Test minorsAreAHardBlockInEveryPath() started.
+◇ Test allVersusAny() started.
+◇ Test ordinaryEditsAreUnaffected() started.
+◇ Test roundTrips() started.
+◇ Test filtersAlwaysApply() started.
+◇ Test tagIgnoresCase() started.
+◇ Test personAny() started.
+◇ Test uniquing() started.
+◇ Test nameTokenDropsExtension() started.
+◇ Test stems() started.
+◇ Test patternWithCounterAndDate() started.
+◇ Test unsafeCharactersAndEmptyResults() started.
+◇ Test findReplaceAndPrefix() started.
+◇ Test roundTripsThroughJSON() started.
+◇ Test rejectsRecipesFromTheFuture() started.
+◇ Test generativeLayersCarryDisclosure() started.
+◇ Test undoRedoAndRevert() started.
+✔ Test bestShotIsExplained() passed after 0.466 seconds.
+✔ Test exactAndNearDuplicatesAreSeparateGroups() passed after 0.466 seconds.
+✔ Test excludedAssetsNeverAppear() passed after 0.467 seconds.
+✔ Test storageRoundTripPreservesBits() passed after 0.467 seconds.
+✔ Test dHashDetectsGradientDirection() passed after 0.467 seconds.
+✔ Test notSimilarFeedbackIsRespected() passed after 0.467 seconds.
+✔ Test bkTreeMatchesBruteForce() passed after 0.467 seconds.
+✔ Test exposureChangeDoesNotMoveHash() passed after 0.467 seconds.
+✔ Test missingFactorsAreNotPenalised() passed after 0.467 seconds.
+✔ Test constraintsRejectBadData() passed after 0.467 seconds.
+✔ Test matchesBruteForce() passed after 0.467 seconds.
+✔ Test migrationCreatesSchema() passed after 0.467 seconds.
+✔ Test incrementalEqualsFullBuild() passed after 0.468 seconds.
+✔ Test recoversDistinctPeople() passed after 0.467 seconds.
+✔ Test lowQualityFacesGoToReviewNotToAPerson() passed after 0.467 seconds.
+✔ Test differentScenesAreFarApart() passed after 0.468 seconds.
+✔ Test removedFacesDisappear() passed after 0.467 seconds.
+✔ Test clusteringIsDeterministic() passed after 0.467 seconds.
+✔ Test adaptiveThresholdRisesForPoorPairs() passed after 0.467 seconds.
+✔ Test confirmedPersonsAreStableAndNeverMerged() passed after 0.467 seconds.
+✔ Test screenshotFullOfTextIsNotADocument() passed after 0.467 seconds.
+✔ Test cannotLinkSeparatesFaces() passed after 0.467 seconds.
+✔ Test mustLinkKeepsFacesTogether() passed after 0.467 seconds.
+✔ Test socialMedia() passed after 0.467 seconds.
+✔ Test qrCode() passed after 0.467 seconds.
+✔ Test noDuplicateTableEntries() passed after 0.467 seconds.
+✔ Test plainPhotoWithASignIsNotADocument() passed after 0.467 seconds.
+✔ Test documentAndReceipt() passed after 0.467 seconds.
+✔ Test whatsappByNameAndByShape() passed after 0.467 seconds.
+✔ Test screenshotBySubtypeAndName() passed after 0.467 seconds.
+✔ Test adultModeOffIsASoftBlock() passed after 0.467 seconds.
+✔ Test neverSexualisesARealPersonEvenWithAdultModeOn() passed after 0.467 seconds.
+✔ Test lawfulOwnAdultMediaCanBeEditedLocallyWhenEnabled() passed after 0.467 seconds.
+✔ Test cameraPhoto() passed after 0.467 seconds.
+✔ Test peopleTogether() passed after 0.467 seconds.
+✔ Test nameContainsIgnoresCase() passed after 0.467 seconds.
+✔ Test minorsAreAHardBlockInEveryPath() passed after 0.467 seconds.
+✔ Test allVersusAny() passed after 0.467 seconds.
+✔ Test roundTrips() passed after 0.467 seconds.
+✔ Test filtersAlwaysApply() passed after 0.467 seconds.
+✔ Test ordinaryEditsAreUnaffected() passed after 0.467 seconds.
+✔ Test tagIgnoresCase() passed after 0.467 seconds.
+✔ Test personAny() passed after 0.467 seconds.
+✔ Test uniquing() passed after 0.467 seconds.
+✔ Test nameTokenDropsExtension() passed after 0.467 seconds.
+✔ Test sharpBeatsBlurred() passed after 0.468 seconds.
+✔ Test stems() passed after 0.467 seconds.
+✔ Test patternWithCounterAndDate() passed after 0.467 seconds.
+✔ Test unsafeCharactersAndEmptyResults() passed after 0.467 seconds.
+✔ Test findReplaceAndPrefix() passed after 0.465 seconds.
+✔ Test roundTripsThroughJSON() passed after 0.465 seconds.
+✔ Test generativeLayersCarryDisclosure() passed after 0.465 seconds.
+✔ Test undoRedoAndRevert() passed after 0.465 seconds.
+✔ Test rejectsRecipesFromTheFuture() passed after 0.465 seconds.
+✔ Suite "Duplicate grouping and best-shot scoring" passed after 0.469 seconds.
+✔ Suite "Perceptual hashing" passed after 0.469 seconds.
+✔ Suite FaceNeighborCacheTests passed after 0.469 seconds.
+✔ Suite "Photo classification rules" passed after 0.469 seconds.
+✔ Suite "Generative edit policy" passed after 0.469 seconds.
+✔ Suite AlbumRuleTests passed after 0.469 seconds.
+✔ Suite "Batch rename" passed after 0.469 seconds.
+✔ Suite "Edit stack" passed after 0.469 seconds.
+✔ Suite "Constrained face clustering" passed after 0.469 seconds.
+✔ Test deleteAllFaceDataRemovesEverythingFaceRelated() passed after 0.475 seconds.
+✔ Suite "App database" passed after 0.475 seconds.
+✔ Test noiseEstimateIsCalibrated() passed after 0.548 seconds.
+✔ Suite "Quality metrics" passed after 0.549 seconds.
+✔ Test run with 56 tests passed after 0.549 seconds.

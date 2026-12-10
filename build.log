@@ -1,0 +1,2077 @@
+Fetching https://github.com/groue/GRDB.swift.git
+[1/116046] Fetching grdb.swift
+Fetched https://github.com/groue/GRDB.swift.git from cache (28.51s)
+Computing version for https://github.com/groue/GRDB.swift.git
+Computed https://github.com/groue/GRDB.swift.git at 7.12.1 (29.53s)
+Creating working copy for https://github.com/groue/GRDB.swift.git
+Working copy of https://github.com/groue/GRDB.swift.git resolved at 7.12.1
+Building for debugging...
+[0/21] Write sources
+[0/21] Write PhotoForgeApp-entitlement.plist
+[0/21] Write sources
+[12/21] Copying PrivacyInfo.xcprivacy
+[14/21] Copying Info.plist
+[14/21] Write sources
+[16/21] Copying VLCKit.framework
+[17/21] Write swift-version--79AA4F9932D1E87A.txt
+[19/88] Emitting module PFDiffusion
+[20/94] Emitting module GRDB
+[21/118] Compiling GRDB Configuration.swift
+[22/118] Compiling GRDB Cursor.swift
+[23/118] Compiling PFCore Models.swift
+[24/118] Emitting module PFCore
+[25/119] Compiling PFCore Offload.swift
+[26/132] Compiling GRDB FetchRequest.swift
+[27/132] Compiling GRDB Row.swift
+[28/132] Compiling GRDB RowAdapter.swift
+[29/132] Compiling GRDB RowDecodingError.swift
+[30/132] Compiling GRDB SQL.swift
+[31/132] Compiling GRDB SQLInterpolation.swift
+[32/132] Compiling GRDB SQLRequest.swift
+[33/132] Compiling GRDB SchedulingWatchdog.swift
+[34/132] Compiling GRDB SerializedDatabase.swift
+[35/132] Compiling GRDB Statement.swift
+[36/132] Compiling GRDB StatementAuthorizer.swift
+[37/132] Compiling GRDB StatementColumnConvertible.swift
+[38/132] Compiling GRDB CGFloat.swift
+[39/132] Compiling GRDB Data.swift
+[40/132] Compiling GRDB DatabaseDateComponents.swift
+[41/132] Compiling GRDB DatabaseValueConvertible+ReferenceConvertible.swift
+[42/132] Compiling GRDB Date.swift
+[43/132] Compiling GRDB Decimal.swift
+[44/132] Compiling GRDB NSData.swift
+[45/132] Compiling GRDB NSNull.swift
+[46/132] Compiling GRDB NSNumber.swift
+[47/132] Compiling GRDB NSString.swift
+[48/132] Compiling GRDB SQLiteDateParser.swift
+[49/132] Compiling GRDB URL.swift
+[50/156] Emitting module PFVision
+[51/161] Compiling GRDB UUID.swift
+[52/161] Compiling GRDB DatabaseValueConvertible+Decodable.swift
+[53/161] Compiling GRDB DatabaseValueConvertible+Encodable.swift
+[54/161] Compiling GRDB DatabaseValueConvertible+RawRepresentable.swift
+[55/161] Compiling GRDB JSONRequiredEncoder.swift
+[56/161] Compiling GRDB Optional.swift
+[57/161] Compiling GRDB StandardLibrary.swift
+[58/161] Compiling GRDB TransactionClock.swift
+[59/161] Compiling GRDB TransactionObserver.swift
+[60/161] Compiling GRDB WALSnapshot.swift
+[61/161] Compiling GRDB WALSnapshotTransaction.swift
+[62/161] Compiling GRDB Database+Dump.swift
+[63/161] Compiling GRDB DatabaseReader+dump.swift
+[64/161] Compiling GRDB DumpFormat.swift
+[65/161] Compiling GRDB DebugDumpFormat.swift
+[66/161] Compiling GRDB JSONDumpFormat.swift
+[67/161] Compiling GRDB LineDumpFormat.swift
+[68/161] Compiling GRDB ListDumpFormat.swift
+[69/161] Compiling GRDB QuoteDumpFormat.swift
+[70/161] Compiling GRDB FTS3.swift
+[71/161] Compiling GRDB FTS3Pattern.swift
+[72/161] Compiling GRDB FTS3TokenizerDescriptor.swift
+[73/161] Compiling GRDB FTS4.swift
+[74/161] Compiling GRDB FTS5.swift
+[75/185] Compiling PFVision Animator.swift
+[76/185] Compiling PFVision Compositing.swift
+[77/185] Compiling PFVision EmbeddingPipeline.swift
+[78/185] Compiling PFVision FaceDetector.swift
+[79/185] Compiling PFVision Inpainter.swift
+[80/185] Compiling PFVision MergeTools.swift
+[81/185] Compiling PFVision MotionExport.swift
+[82/185] Compiling PFVision PhaseCorrelation.swift
+[83/185] Compiling PFVision Poster.swift
+[84/185] Compiling PFVision PosterInkStyles.swift
+[85/185] Compiling PFVision PosterSet.swift
+[86/185] Compiling PFVision PosterStyles.swift
+[87/185] Compiling PFVision RestoreTools.swift
+[88/185] Compiling PFVision SensitiveDetector.swift
+[89/185] Compiling PFVision SubjectTools.swift
+[90/185] Compiling PFVision SuperResolution.swift
+[91/185] Compiling PFVision VisionFeaturePrintEmbedder.swift
+[92/185] Compiling PFDiffusion TorchRandomSource.swift
+[93/185] Compiling PFDiffusion Unet.swift
+[94/185] Compiling GRDB DatabaseSnapshotPool.swift
+[95/185] Compiling GRDB DatabaseValue.swift
+[96/185] Compiling GRDB DatabaseValueConvertible.swift
+[97/185] Compiling GRDB DatabaseWriter.swift
+[98/185] Compiling GRDB DispatchQueueActor.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFDiffusion/Scheduler.swift:77:21: warning: 'cblas_saxpy' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 75 |                     assert(buffer.count == scalarCount)
+ 76 |                     // scalars[j] = w * values[i].scalars[j]
+ 77 |                     cblas_saxpy(Int32(scalarCount), w, buffer.baseAddress, 1, scalars.baseAddress, 1)
+    |                     `- warning: 'cblas_saxpy' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 78 |                 }
+ 79 |             }
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFDiffusion/Scheduler.swift:77:21: warning: 'cblas_saxpy' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 75 |                     assert(buffer.count == scalarCount)
+ 76 |                     // scalars[j] = w * values[i].scalars[j]
+ 77 |                     cblas_saxpy(Int32(scalarCount), w, buffer.baseAddress, 1, scalars.baseAddress, 1)
+    |                     `- warning: 'cblas_saxpy' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 78 |                 }
+ 79 |             }
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFDiffusion/Scheduler.swift:77:21: warning: 'cblas_saxpy' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 75 |                     assert(buffer.count == scalarCount)
+ 76 |                     // scalars[j] = w * values[i].scalars[j]
+ 77 |                     cblas_saxpy(Int32(scalarCount), w, buffer.baseAddress, 1, scalars.baseAddress, 1)
+    |                     `- warning: 'cblas_saxpy' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 78 |                 }
+ 79 |             }
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFDiffusion/Scheduler.swift:77:21: warning: 'cblas_saxpy' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 75 |                     assert(buffer.count == scalarCount)
+ 76 |                     // scalars[j] = w * values[i].scalars[j]
+ 77 |                     cblas_saxpy(Int32(scalarCount), w, buffer.baseAddress, 1, scalars.baseAddress, 1)
+    |                     `- warning: 'cblas_saxpy' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 78 |                 }
+ 79 |             }
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFDiffusion/Scheduler.swift:77:21: warning: 'cblas_saxpy' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 75 |                     assert(buffer.count == scalarCount)
+ 76 |                     // scalars[j] = w * values[i].scalars[j]
+ 77 |                     cblas_saxpy(Int32(scalarCount), w, buffer.baseAddress, 1, scalars.baseAddress, 1)
+    |                     `- warning: 'cblas_saxpy' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 78 |                 }
+ 79 |             }
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFDiffusion/Scheduler.swift:77:21: warning: 'cblas_saxpy' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 75 |                     assert(buffer.count == scalarCount)
+ 76 |                     // scalars[j] = w * values[i].scalars[j]
+ 77 |                     cblas_saxpy(Int32(scalarCount), w, buffer.baseAddress, 1, scalars.baseAddress, 1)
+    |                     `- warning: 'cblas_saxpy' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 78 |                 }
+ 79 |             }
+[105/209] Compiling GRDB FTS5CustomTokenizer.swift
+[106/209] Compiling GRDB FTS5Pattern.swift
+[107/209] Compiling GRDB FTS5Tokenizer.swift
+[108/209] Compiling GRDB FTS5TokenizerDescriptor.swift
+[109/209] Compiling GRDB FTS5WrapperTokenizer.swift
+[110/209] Compiling GRDB Fixits.swift
+[111/209] Compiling GRDB JSONColumn.swift
+[112/209] Compiling GRDB SQLJSONExpressible.swift
+[113/209] Compiling GRDB SQLJSONFunctions.swift
+[114/209] Compiling GRDB DatabaseMigrator.swift
+[115/209] Compiling GRDB Migration.swift
+[116/209] Compiling GRDB FTS3+QueryInterface.swift
+[117/209] Compiling GRDB FTS5+QueryInterface.swift
+[118/209] Compiling GRDB ForeignKey.swift
+[119/209] Compiling GRDB Association.swift
+[120/209] Compiling GRDB AssociationAggregate.swift
+[121/209] Compiling GRDB BelongsToAssociation.swift
+[122/209] Compiling GRDB HasManyAssociation.swift
+[123/209] Compiling GRDB HasManyThroughAssociation.swift
+[124/209] Compiling GRDB HasOneAssociation.swift
+[125/209] Compiling GRDB HasOneThroughAssociation.swift
+[126/209] Compiling GRDB JoinAssociation.swift
+[127/209] Compiling GRDB CommonTableExpression.swift
+[128/209] Compiling GRDB QueryInterfaceRequest.swift
+[134/233] Compiling GRDB ForeignKeyDefinition.swift
+[135/233] Compiling GRDB IndexDefinition.swift
+[136/233] Compiling GRDB TableAlteration.swift
+[137/233] Compiling GRDB TableDefinition.swift
+[138/233] Compiling GRDB VirtualTableModule.swift
+[139/233] Compiling GRDB TableRecord+Association.swift
+[140/233] Compiling GRDB TableRecord+QueryInterfaceRequest.swift
+[141/233] Compiling GRDB EncodableRecord+Encodable.swift
+[142/233] Compiling GRDB EncodableRecord.swift
+[143/233] Compiling GRDB FetchableRecord+Decodable.swift
+[144/233] Compiling GRDB FetchableRecord+TableRecord.swift
+[145/233] Compiling GRDB FetchableRecord.swift
+[146/233] Compiling GRDB MutablePersistableRecord+DAO.swift
+[147/233] Compiling GRDB MutablePersistableRecord+Delete.swift
+[148/233] Compiling GRDB MutablePersistableRecord+Insert.swift
+[149/233] Compiling GRDB MutablePersistableRecord+Save.swift
+[150/233] Compiling GRDB MutablePersistableRecord+Update.swift
+[151/233] Compiling GRDB MutablePersistableRecord+Upsert.swift
+[152/233] Compiling GRDB MutablePersistableRecord.swift
+[153/233] Compiling GRDB PersistableRecord+Insert.swift
+[154/233] Compiling GRDB PersistableRecord+Save.swift
+[155/233] Compiling GRDB PersistableRecord+Upsert.swift
+[156/233] Compiling GRDB PersistableRecord.swift
+[157/233] Compiling GRDB Record.swift
+[171/236] Compiling GRDB TableRecord.swift
+[172/236] Compiling GRDB CaseInsensitiveIdentifier.swift
+[173/236] Compiling GRDB Inflections+English.swift
+[174/236] Compiling GRDB Inflections.swift
+[175/236] Compiling GRDB Mutex.swift
+[176/236] Compiling GRDB OnDemandFuture.swift
+[177/236] Compiling GRDB OrderedDictionary.swift
+[178/236] Compiling GRDB Pool.swift
+[179/236] Compiling GRDB ReadWriteLock.swift
+[180/236] Compiling GRDB ReceiveValuesOn.swift
+[181/236] Compiling GRDB Refinable.swift
+[182/236] Compiling GRDB Utils.swift
+[183/236] Compiling GRDB DatabaseCancellable.swift
+[184/236] Compiling GRDB ValueConcurrentObserver.swift
+[185/236] Compiling GRDB ValueWriteOnlyObserver.swift
+[186/236] Compiling GRDB Fetch.swift
+[187/236] Compiling GRDB Map.swift
+[188/236] Compiling GRDB RemoveDuplicates.swift
+[189/236] Compiling GRDB Trace.swift
+[190/236] Compiling GRDB ValueReducer.swift
+[191/236] Compiling GRDB SharedValueObservation.swift
+[192/236] Compiling GRDB ValueObservation.swift
+[193/236] Compiling GRDB ValueObservationScheduler.swift
+[194/236] Compiling GRDB resource_bundle_accessor.swift
+[195/236] Compiling PFSimilarity DuplicateScoring.swift
+[196/236] Emitting module PFSimilarity
+[197/236] Compiling PFSimilarity PerceptualHash.swift
+[198/237] Compiling PFSimilarity QualityMetrics.swift
+[199/237] Compiling GRDB RequestProtocols.swift
+[200/237] Compiling GRDB Column.swift
+[201/237] Compiling GRDB DatabasePromise.swift
+[202/237] Compiling GRDB SQLAssociation.swift
+[203/237] Compiling GRDB SQLCollection.swift
+[204/237] Compiling GRDB SQLExpression.swift
+[205/237] Compiling GRDB SQLForeignKeyRequest.swift
+[206/237] Compiling GRDB SQLFunctions.swift
+[207/237] Compiling GRDB SQLOperators.swift
+[208/237] Compiling GRDB SQLOrdering.swift
+[209/237] Compiling GRDB SQLRelation.swift
+[210/237] Compiling GRDB SQLSelection.swift
+[211/237] Compiling GRDB SQLSubquery.swift
+[212/237] Compiling GRDB Table.swift
+[213/237] Compiling GRDB SQLColumnGenerator.swift
+[214/237] Compiling GRDB SQLGenerationContext.swift
+[215/237] Compiling GRDB SQLIndexGenerator.swift
+[216/237] Compiling GRDB SQLQueryGenerator.swift
+[217/237] Compiling GRDB SQLTableAlterationGenerator.swift
+[218/237] Compiling GRDB SQLTableGenerator.swift
+[219/237] Compiling GRDB TableAlias.swift
+[220/237] Compiling GRDB SQLInterpolation+QueryInterface.swift
+[221/237] Compiling GRDB ColumnDefinition.swift
+[222/237] Compiling GRDB Database+SchemaDefinition.swift
+[223/242] Emitting module PFSafety
+[224/242] Compiling PFSafety GenerativeEditPolicy.swift
+[225/245] Emitting module PFPeople
+[226/245] Compiling PFPeople FaceNeighborCache.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFPeople/FaceNeighborCache.swift:73:21: warning: 'cblas_sgemm' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 71 |                 sims.withUnsafeMutableBufferPointer { out in
+ 72 |                     // out[rows × n] = M[start..<start+rows] · Mᵀ
+ 73 |                     cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasTrans, Int32(rows), Int32(n), Int32(dim),
+    |                     `- warning: 'cblas_sgemm' was deprecated in macOS 13.3: An updated CBLAS interface supporting ILP64 is available.  Please compile with -DACCELERATE_NEW_LAPACK to access the new headers and -DACCELERATE_LAPACK_ILP64 for ILP64 support.
+ 74 |                                 1, m.baseAddress! + start * dim, Int32(dim), m.baseAddress!, Int32(dim),
+ 75 |                                 0, out.baseAddress!, Int32(n))
+[227/245] Compiling PFPeople ConstrainedClustering.swift
+[228/247] Emitting module PFJobs
+[229/247] Compiling PFJobs JobManager.swift
+[242/255] Compiling PFEditing EditRenderer.swift
+[243/255] Emitting module PFEditing
+[244/255] Compiling PFEditing EditStack.swift
+[245/258] Compiling PFPhotosBridge MediaFiles.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFPhotosBridge/MediaFiles.swift:49:40: warning: 'duration' was deprecated in macOS 13.0: Use load(.duration) instead
+ 47 |             if nativeVideoExtensions.contains(url.pathExtension.lowercased()) {
+ 48 |                 let a = AVURLAsset(url: url)
+ 49 |                 d = CMTimeGetSeconds(a.duration)
+    |                                        `- warning: 'duration' was deprecated in macOS 13.0: Use load(.duration) instead
+ 50 |                 if let t = a.tracks(withMediaType: .video).first {
+ 51 |                     let s = t.naturalSize.applying(t.preferredTransform)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFPhotosBridge/MediaFiles.swift:50:30: warning: 'tracks(withMediaType:)' was deprecated in macOS 13.0: Use loadTracks(withMediaType:) instead
+ 48 |                 let a = AVURLAsset(url: url)
+ 49 |                 d = CMTimeGetSeconds(a.duration)
+ 50 |                 if let t = a.tracks(withMediaType: .video).first {
+    |                              `- warning: 'tracks(withMediaType:)' was deprecated in macOS 13.0: Use loadTracks(withMediaType:) instead
+ 51 |                     let s = t.naturalSize.applying(t.preferredTransform)
+ 52 |                     w = Int(abs(s.width)); h = Int(abs(s.height))
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFPhotosBridge/MediaFiles.swift:51:31: warning: 'naturalSize' was deprecated in macOS 13.0: Use load(.naturalSize) instead
+ 49 |                 d = CMTimeGetSeconds(a.duration)
+ 50 |                 if let t = a.tracks(withMediaType: .video).first {
+ 51 |                     let s = t.naturalSize.applying(t.preferredTransform)
+    |                               `- warning: 'naturalSize' was deprecated in macOS 13.0: Use load(.naturalSize) instead
+ 52 |                     w = Int(abs(s.width)); h = Int(abs(s.height))
+ 53 |                 }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFPhotosBridge/MediaFiles.swift:51:54: warning: 'preferredTransform' was deprecated in macOS 13.0: Use load(.preferredTransform) instead
+ 49 |                 d = CMTimeGetSeconds(a.duration)
+ 50 |                 if let t = a.tracks(withMediaType: .video).first {
+ 51 |                     let s = t.naturalSize.applying(t.preferredTransform)
+    |                                                      `- warning: 'preferredTransform' was deprecated in macOS 13.0: Use load(.preferredTransform) instead
+ 52 |                     w = Int(abs(s.width)); h = Int(abs(s.height))
+ 53 |                 }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFPhotosBridge/MediaFiles.swift:54:26: warning: 'creationDate' was deprecated in macOS 13.0: Use load(.creationDate) instead
+ 52 |                     w = Int(abs(s.width)); h = Int(abs(s.height))
+ 53 |                 }
+ 54 |                 date = a.creationDate?.dateValue
+    |                          `- warning: 'creationDate' was deprecated in macOS 13.0: Use load(.creationDate) instead
+ 55 |             }
+ 56 |             return Probe(mediaType: "video", width: w, height: h, captureDate: date, duration: d.isFinite ? d : 0, isScreenshot: false)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFPhotosBridge/MediaFiles.swift:54:40: warning: 'dateValue' was deprecated in macOS 13.0: Use load(.dateValue) instead
+ 52 |                     w = Int(abs(s.width)); h = Int(abs(s.height))
+ 53 |                 }
+ 54 |                 date = a.creationDate?.dateValue
+    |                                        `- warning: 'dateValue' was deprecated in macOS 13.0: Use load(.dateValue) instead
+ 55 |             }
+ 56 |             return Probe(mediaType: "video", width: w, height: h, captureDate: date, duration: d.isFinite ? d : 0, isScreenshot: false)
+[246/259] Emitting module PFPhotosBridge
+[247/259] Compiling PFPhotosBridge FileLibrarySource.swift
+[248/259] Compiling PFClassify PhotoAnalyzer.swift
+[249/259] Compiling PFClassify Categories.swift
+[250/259] Emitting module PFClassify
+[251/259] Emitting module PFDatabase
+[252/259] Compiling PFDatabase LibraryRegistry.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFDatabase/LibraryRegistry.swift:110:9: warning: result of 'try?' is unused
+108 |         }
+109 |         let db = try AppDatabase.open(at: legacy)
+110 |         try? db.backup(reason: "before-split", keep: 5)
+    |         `- warning: result of 'try?' is unused
+111 |         let sources = try db.sourceIDs()
+112 |         let systemID: Int64
+[253/259] Compiling PFDatabase Migrations.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFDatabase/LibraryRegistry.swift:110:9: warning: result of 'try?' is unused
+108 |         }
+109 |         let db = try AppDatabase.open(at: legacy)
+110 |         try? db.backup(reason: "before-split", keep: 5)
+    |         `- warning: result of 'try?' is unused
+111 |         let sources = try db.sourceIDs()
+112 |         let systemID: Int64
+[254/259] Compiling PFDatabase AppDatabase.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFDatabase/AppDatabase.swift:30:13: warning: result of 'try?' is unused
+ 28 |         let (applied, complete) = try pool.read { d in (try migrator.appliedMigrations(d), try migrator.hasCompletedMigrations(d)) }
+ 29 |         if !applied.isEmpty && !complete {
+ 30 |             try? db.backup(reason: "before-upgrade")
+    |             `- warning: result of 'try?' is unused
+ 31 |         }
+ 32 |         try migrator.migrate(pool)
+[255/259] Compiling PFDatabase LibraryData.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFDatabase/AppDatabase.swift:30:13: warning: result of 'try?' is unused
+ 28 |         let (applied, complete) = try pool.read { d in (try migrator.appliedMigrations(d), try migrator.hasCompletedMigrations(d)) }
+ 29 |         if !applied.isEmpty && !complete {
+ 30 |             try? db.backup(reason: "before-upgrade")
+    |             `- warning: result of 'try?' is unused
+ 31 |         }
+ 32 |         try migrator.migrate(pool)
+[256/260] Compiling PFDatabase Repository.swift
+[257/260] Compiling PFPhotosBridge PhotoLibraryService.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFPhotosBridge/PhotoLibraryService.swift:259:17: warning: capture of 'manager' with non-sendable type 'PHCachingImageManager' in a '@Sendable' closure
+257 |                 opts.isSynchronous = true                  // on this background queue
+258 |                 var result: Result<CGImage, Error> = .failure(PhotoForgeError.corruptImage)
+259 |                 manager.requestImage(for: asset, targetSize: CGSize(width: maxDimension, height: maxDimension),
+    |                 `- warning: capture of 'manager' with non-sendable type 'PHCachingImageManager' in a '@Sendable' closure
+260 |                                      contentMode: .aspectFit, options: opts) { image, info in
+261 |                     if let err = info?[PHImageErrorKey] as? Error { result = .failure(err); return }
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/Photos.framework/Headers/PHImageManager.h:212:12: note: class 'PHCachingImageManager' does not conform to the 'Sendable' protocol
+210 | 
+211 | OS_EXPORT
+212 | @interface PHCachingImageManager : PHImageManager
+    |            `- note: class 'PHCachingImageManager' does not conform to the 'Sendable' protocol
+213 | 
+214 | // During fast scrolling clients should set this to improve responsiveness
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFPhotosBridge/PhotoLibraryService.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Photos'
+  1 | import Foundation
+  2 | import ImageIO
+  3 | import Photos
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'Photos'
+  4 | import AppKit
+  5 | import CryptoKit
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PFPhotosBridge/PhotoLibraryService.swift:287:17: warning: capture of 'manager' with non-sendable type 'PHCachingImageManager' in a '@Sendable' closure
+285 |                 opts.isSynchronous = true
+286 |                 var out: NSImage?
+287 |                 manager.requestImage(for: asset, targetSize: CGSize(width: side, height: side),
+    |                 `- warning: capture of 'manager' with non-sendable type 'PHCachingImageManager' in a '@Sendable' closure
+288 |                                      contentMode: .aspectFill, options: opts) { image, _ in
+289 |                     // Render to a bitmap here so drawing it later costs nothing.
+
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk/System/Library/Frameworks/Photos.framework/Headers/PHImageManager.h:212:12: note: class 'PHCachingImageManager' does not conform to the 'Sendable' protocol
+210 | 
+211 | OS_EXPORT
+212 | @interface PHCachingImageManager : PHImageManager
+    |            `- note: class 'PHCachingImageManager' does not conform to the 'Sendable' protocol
+213 | 
+214 | // During fast scrolling clients should set this to improve responsiveness
+[258/283] Emitting module PhotoForgeApp
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+[259/293] Compiling PhotoForgeApp PhotoForgeApp.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/VideoPlayerView.swift:166:48: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+164 |         Task { @MainActor in
+165 |             position = Double(player.position)
+166 |             timeText = player.time.stringValue ?? ""
+    |                                                `- warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+167 |             if let len = player.media?.length.stringValue, !len.isEmpty { lengthText = len }
+168 |         }
+[260/293] Compiling PhotoForgeApp PosterSetViews.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/VideoPlayerView.swift:166:48: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+164 |         Task { @MainActor in
+165 |             position = Double(player.position)
+166 |             timeText = player.time.stringValue ?? ""
+    |                                                `- warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+167 |             if let len = player.media?.length.stringValue, !len.isEmpty { lengthText = len }
+168 |         }
+[261/293] Compiling PhotoForgeApp QuickPreview.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/VideoPlayerView.swift:166:48: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+164 |         Task { @MainActor in
+165 |             position = Double(player.position)
+166 |             timeText = player.time.stringValue ?? ""
+    |                                                `- warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+167 |             if let len = player.media?.length.stringValue, !len.isEmpty { lengthText = len }
+168 |         }
+[262/293] Compiling PhotoForgeApp SelfTest.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/VideoPlayerView.swift:166:48: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+164 |         Task { @MainActor in
+165 |             position = Double(player.position)
+166 |             timeText = player.time.stringValue ?? ""
+    |                                                `- warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+167 |             if let len = player.media?.length.stringValue, !len.isEmpty { lengthText = len }
+168 |         }
+[263/293] Compiling PhotoForgeApp SettingsViews.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/VideoPlayerView.swift:166:48: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+164 |         Task { @MainActor in
+165 |             position = Double(player.position)
+166 |             timeText = player.time.stringValue ?? ""
+    |                                                `- warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+167 |             if let len = player.media?.length.stringValue, !len.isEmpty { lengthText = len }
+168 |         }
+[264/293] Compiling PhotoForgeApp SlideshowView.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/VideoPlayerView.swift:166:48: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+164 |         Task { @MainActor in
+165 |             position = Double(player.position)
+166 |             timeText = player.time.stringValue ?? ""
+    |                                                `- warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+167 |             if let len = player.media?.length.stringValue, !len.isEmpty { lengthText = len }
+168 |         }
+[265/293] Compiling PhotoForgeApp UpscaleView.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/VideoPlayerView.swift:166:48: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+164 |         Task { @MainActor in
+165 |             position = Double(player.position)
+166 |             timeText = player.time.stringValue ?? ""
+    |                                                `- warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+167 |             if let len = player.media?.length.stringValue, !len.isEmpty { lengthText = len }
+168 |         }
+[266/293] Compiling PhotoForgeApp VideoPlayerView.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/VideoPlayerView.swift:166:48: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+164 |         Task { @MainActor in
+165 |             position = Double(player.position)
+166 |             timeText = player.time.stringValue ?? ""
+    |                                                `- warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+167 |             if let len = player.media?.length.stringValue, !len.isEmpty { lengthText = len }
+168 |         }
+[267/293] Compiling PhotoForgeApp WindowSupport.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/VideoPlayerView.swift:166:48: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+164 |         Task { @MainActor in
+165 |             position = Double(player.position)
+166 |             timeText = player.time.stringValue ?? ""
+    |                                                `- warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+167 |             if let len = player.media?.length.stringValue, !len.isEmpty { lengthText = len }
+168 |         }
+[268/293] Compiling PhotoForgeApp ZoomPan.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/VideoPlayerView.swift:166:48: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+164 |         Task { @MainActor in
+165 |             position = Double(player.position)
+166 |             timeText = player.time.stringValue ?? ""
+    |                                                `- warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+167 |             if let len = player.media?.length.stringValue, !len.isEmpty { lengthText = len }
+168 |         }
+[269/293] Compiling PhotoForgeApp AnalysisJob.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AnimateViews.swift:215:141: warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 62 |     @State private var active: Stroke?
+ 63 |     static let previewSide = 540
+ 64 |     static let outputSide = 1080
+    |                `- note: static property declared here
+ 65 |     static let fps = 30
+ 66 | 
+    :
+213 |         for r in rows.prefix(12) {
+214 |             guard let data = try? await model.mediaSource.fullImageData(for: r.localIdentifier) else { continue }
+215 |             let cg: CGImage? = await Offload.run { EditRenderer.image(from: data).flatMap { renderer.cgImage($0, maxDimension: CGFloat(Self.outputSide)) } }
+    |                                                                                                                                             `- warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+216 |             if let cg { out.append(cg) }
+217 |         }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Features.swift:313:21: warning: result of 'try?' is unused
+311 |                         folders[key] = f; parent = f
+312 |                     }
+313 |                     try? db.createAlbum(title: m.path.last ?? "Album", parentID: parent, isFolder: false, sourceID: sid, assetIDs: members)
+    |                     `- warning: result of 'try?' is unused
+314 |                 }
+315 |             }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Organize.swift:87:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+85 |         guard let db else { return }
+86 |         let sid = activeLibraryID
+87 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+   |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+88 |         reloadAlbums()
+89 |     }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:186:27: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 184 | 
+ 185 |     func thumbnail(for key: String, side: Double) async -> NSImage? {
+ 186 |         await mediaSource.thumbnail(for: key, side: side)
+     |                           `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 187 |     }
+ 188 | 
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:556:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 554 |             (try db.assets(sourceID: sid), try db.stats(sourceID: sid), try db.removalQueue(sourceID: sid), try db.activity())
+ 555 |         }
+ 556 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 557 |         let scores: [Int64: (score: Double?, override: Bool?)]? = try? await Offload.run { () throws -> [Int64: (score: Double?, override: Bool?)] in
+ 558 |             try db.sensitiveScores(sourceID: sid)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:561:45: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 559 |         }
+ 560 |         if let scores { sensitiveScores = scores; recomputeSensitive() }
+ 561 |         if let raw = try? await Offload.run { try db.categoryMembers(sourceID: sid) } {
+     |                                             `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 562 |             var m: [PhotoCategory: Set<Int64>] = [:]
+ 563 |             for (k, v) in raw { if let c = PhotoCategory(rawValue: k) { m[c] = v } }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:833:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 831 |         guard let db else { return }
+ 832 |         let sid = activeLibraryID
+ 833 |         if let q = try? await Offload.run { try db.removalQueue(sourceID: sid) } { removalQueue = q }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 834 |         applyQueueFilter()
+ 835 |     }
+[270/293] Compiling PhotoForgeApp AnimateViews.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AnimateViews.swift:215:141: warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 62 |     @State private var active: Stroke?
+ 63 |     static let previewSide = 540
+ 64 |     static let outputSide = 1080
+    |                `- note: static property declared here
+ 65 |     static let fps = 30
+ 66 | 
+    :
+213 |         for r in rows.prefix(12) {
+214 |             guard let data = try? await model.mediaSource.fullImageData(for: r.localIdentifier) else { continue }
+215 |             let cg: CGImage? = await Offload.run { EditRenderer.image(from: data).flatMap { renderer.cgImage($0, maxDimension: CGFloat(Self.outputSide)) } }
+    |                                                                                                                                             `- warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+216 |             if let cg { out.append(cg) }
+217 |         }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Features.swift:313:21: warning: result of 'try?' is unused
+311 |                         folders[key] = f; parent = f
+312 |                     }
+313 |                     try? db.createAlbum(title: m.path.last ?? "Album", parentID: parent, isFolder: false, sourceID: sid, assetIDs: members)
+    |                     `- warning: result of 'try?' is unused
+314 |                 }
+315 |             }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Organize.swift:87:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+85 |         guard let db else { return }
+86 |         let sid = activeLibraryID
+87 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+   |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+88 |         reloadAlbums()
+89 |     }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:186:27: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 184 | 
+ 185 |     func thumbnail(for key: String, side: Double) async -> NSImage? {
+ 186 |         await mediaSource.thumbnail(for: key, side: side)
+     |                           `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 187 |     }
+ 188 | 
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:556:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 554 |             (try db.assets(sourceID: sid), try db.stats(sourceID: sid), try db.removalQueue(sourceID: sid), try db.activity())
+ 555 |         }
+ 556 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 557 |         let scores: [Int64: (score: Double?, override: Bool?)]? = try? await Offload.run { () throws -> [Int64: (score: Double?, override: Bool?)] in
+ 558 |             try db.sensitiveScores(sourceID: sid)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:561:45: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 559 |         }
+ 560 |         if let scores { sensitiveScores = scores; recomputeSensitive() }
+ 561 |         if let raw = try? await Offload.run { try db.categoryMembers(sourceID: sid) } {
+     |                                             `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 562 |             var m: [PhotoCategory: Set<Int64>] = [:]
+ 563 |             for (k, v) in raw { if let c = PhotoCategory(rawValue: k) { m[c] = v } }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:833:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 831 |         guard let db else { return }
+ 832 |         let sid = activeLibraryID
+ 833 |         if let q = try? await Offload.run { try db.removalQueue(sourceID: sid) } { removalQueue = q }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 834 |         applyQueueFilter()
+ 835 |     }
+[271/293] Compiling PhotoForgeApp AppModel+Export.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AnimateViews.swift:215:141: warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 62 |     @State private var active: Stroke?
+ 63 |     static let previewSide = 540
+ 64 |     static let outputSide = 1080
+    |                `- note: static property declared here
+ 65 |     static let fps = 30
+ 66 | 
+    :
+213 |         for r in rows.prefix(12) {
+214 |             guard let data = try? await model.mediaSource.fullImageData(for: r.localIdentifier) else { continue }
+215 |             let cg: CGImage? = await Offload.run { EditRenderer.image(from: data).flatMap { renderer.cgImage($0, maxDimension: CGFloat(Self.outputSide)) } }
+    |                                                                                                                                             `- warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+216 |             if let cg { out.append(cg) }
+217 |         }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Features.swift:313:21: warning: result of 'try?' is unused
+311 |                         folders[key] = f; parent = f
+312 |                     }
+313 |                     try? db.createAlbum(title: m.path.last ?? "Album", parentID: parent, isFolder: false, sourceID: sid, assetIDs: members)
+    |                     `- warning: result of 'try?' is unused
+314 |                 }
+315 |             }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Organize.swift:87:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+85 |         guard let db else { return }
+86 |         let sid = activeLibraryID
+87 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+   |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+88 |         reloadAlbums()
+89 |     }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:186:27: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 184 | 
+ 185 |     func thumbnail(for key: String, side: Double) async -> NSImage? {
+ 186 |         await mediaSource.thumbnail(for: key, side: side)
+     |                           `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 187 |     }
+ 188 | 
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:556:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 554 |             (try db.assets(sourceID: sid), try db.stats(sourceID: sid), try db.removalQueue(sourceID: sid), try db.activity())
+ 555 |         }
+ 556 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 557 |         let scores: [Int64: (score: Double?, override: Bool?)]? = try? await Offload.run { () throws -> [Int64: (score: Double?, override: Bool?)] in
+ 558 |             try db.sensitiveScores(sourceID: sid)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:561:45: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 559 |         }
+ 560 |         if let scores { sensitiveScores = scores; recomputeSensitive() }
+ 561 |         if let raw = try? await Offload.run { try db.categoryMembers(sourceID: sid) } {
+     |                                             `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 562 |             var m: [PhotoCategory: Set<Int64>] = [:]
+ 563 |             for (k, v) in raw { if let c = PhotoCategory(rawValue: k) { m[c] = v } }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:833:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 831 |         guard let db else { return }
+ 832 |         let sid = activeLibraryID
+ 833 |         if let q = try? await Offload.run { try db.removalQueue(sourceID: sid) } { removalQueue = q }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 834 |         applyQueueFilter()
+ 835 |     }
+[272/293] Compiling PhotoForgeApp AppModel+Features.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AnimateViews.swift:215:141: warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 62 |     @State private var active: Stroke?
+ 63 |     static let previewSide = 540
+ 64 |     static let outputSide = 1080
+    |                `- note: static property declared here
+ 65 |     static let fps = 30
+ 66 | 
+    :
+213 |         for r in rows.prefix(12) {
+214 |             guard let data = try? await model.mediaSource.fullImageData(for: r.localIdentifier) else { continue }
+215 |             let cg: CGImage? = await Offload.run { EditRenderer.image(from: data).flatMap { renderer.cgImage($0, maxDimension: CGFloat(Self.outputSide)) } }
+    |                                                                                                                                             `- warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+216 |             if let cg { out.append(cg) }
+217 |         }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Features.swift:313:21: warning: result of 'try?' is unused
+311 |                         folders[key] = f; parent = f
+312 |                     }
+313 |                     try? db.createAlbum(title: m.path.last ?? "Album", parentID: parent, isFolder: false, sourceID: sid, assetIDs: members)
+    |                     `- warning: result of 'try?' is unused
+314 |                 }
+315 |             }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Organize.swift:87:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+85 |         guard let db else { return }
+86 |         let sid = activeLibraryID
+87 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+   |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+88 |         reloadAlbums()
+89 |     }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:186:27: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 184 | 
+ 185 |     func thumbnail(for key: String, side: Double) async -> NSImage? {
+ 186 |         await mediaSource.thumbnail(for: key, side: side)
+     |                           `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 187 |     }
+ 188 | 
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:556:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 554 |             (try db.assets(sourceID: sid), try db.stats(sourceID: sid), try db.removalQueue(sourceID: sid), try db.activity())
+ 555 |         }
+ 556 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 557 |         let scores: [Int64: (score: Double?, override: Bool?)]? = try? await Offload.run { () throws -> [Int64: (score: Double?, override: Bool?)] in
+ 558 |             try db.sensitiveScores(sourceID: sid)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:561:45: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 559 |         }
+ 560 |         if let scores { sensitiveScores = scores; recomputeSensitive() }
+ 561 |         if let raw = try? await Offload.run { try db.categoryMembers(sourceID: sid) } {
+     |                                             `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 562 |             var m: [PhotoCategory: Set<Int64>] = [:]
+ 563 |             for (k, v) in raw { if let c = PhotoCategory(rawValue: k) { m[c] = v } }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:833:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 831 |         guard let db else { return }
+ 832 |         let sid = activeLibraryID
+ 833 |         if let q = try? await Offload.run { try db.removalQueue(sourceID: sid) } { removalQueue = q }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 834 |         applyQueueFilter()
+ 835 |     }
+[273/293] Compiling PhotoForgeApp AppModel+Generate.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AnimateViews.swift:215:141: warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 62 |     @State private var active: Stroke?
+ 63 |     static let previewSide = 540
+ 64 |     static let outputSide = 1080
+    |                `- note: static property declared here
+ 65 |     static let fps = 30
+ 66 | 
+    :
+213 |         for r in rows.prefix(12) {
+214 |             guard let data = try? await model.mediaSource.fullImageData(for: r.localIdentifier) else { continue }
+215 |             let cg: CGImage? = await Offload.run { EditRenderer.image(from: data).flatMap { renderer.cgImage($0, maxDimension: CGFloat(Self.outputSide)) } }
+    |                                                                                                                                             `- warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+216 |             if let cg { out.append(cg) }
+217 |         }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Features.swift:313:21: warning: result of 'try?' is unused
+311 |                         folders[key] = f; parent = f
+312 |                     }
+313 |                     try? db.createAlbum(title: m.path.last ?? "Album", parentID: parent, isFolder: false, sourceID: sid, assetIDs: members)
+    |                     `- warning: result of 'try?' is unused
+314 |                 }
+315 |             }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Organize.swift:87:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+85 |         guard let db else { return }
+86 |         let sid = activeLibraryID
+87 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+   |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+88 |         reloadAlbums()
+89 |     }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:186:27: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 184 | 
+ 185 |     func thumbnail(for key: String, side: Double) async -> NSImage? {
+ 186 |         await mediaSource.thumbnail(for: key, side: side)
+     |                           `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 187 |     }
+ 188 | 
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:556:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 554 |             (try db.assets(sourceID: sid), try db.stats(sourceID: sid), try db.removalQueue(sourceID: sid), try db.activity())
+ 555 |         }
+ 556 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 557 |         let scores: [Int64: (score: Double?, override: Bool?)]? = try? await Offload.run { () throws -> [Int64: (score: Double?, override: Bool?)] in
+ 558 |             try db.sensitiveScores(sourceID: sid)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:561:45: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 559 |         }
+ 560 |         if let scores { sensitiveScores = scores; recomputeSensitive() }
+ 561 |         if let raw = try? await Offload.run { try db.categoryMembers(sourceID: sid) } {
+     |                                             `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 562 |             var m: [PhotoCategory: Set<Int64>] = [:]
+ 563 |             for (k, v) in raw { if let c = PhotoCategory(rawValue: k) { m[c] = v } }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:833:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 831 |         guard let db else { return }
+ 832 |         let sid = activeLibraryID
+ 833 |         if let q = try? await Offload.run { try db.removalQueue(sourceID: sid) } { removalQueue = q }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 834 |         applyQueueFilter()
+ 835 |     }
+[274/293] Compiling PhotoForgeApp AppModel+Organize.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AnimateViews.swift:215:141: warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 62 |     @State private var active: Stroke?
+ 63 |     static let previewSide = 540
+ 64 |     static let outputSide = 1080
+    |                `- note: static property declared here
+ 65 |     static let fps = 30
+ 66 | 
+    :
+213 |         for r in rows.prefix(12) {
+214 |             guard let data = try? await model.mediaSource.fullImageData(for: r.localIdentifier) else { continue }
+215 |             let cg: CGImage? = await Offload.run { EditRenderer.image(from: data).flatMap { renderer.cgImage($0, maxDimension: CGFloat(Self.outputSide)) } }
+    |                                                                                                                                             `- warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+216 |             if let cg { out.append(cg) }
+217 |         }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Features.swift:313:21: warning: result of 'try?' is unused
+311 |                         folders[key] = f; parent = f
+312 |                     }
+313 |                     try? db.createAlbum(title: m.path.last ?? "Album", parentID: parent, isFolder: false, sourceID: sid, assetIDs: members)
+    |                     `- warning: result of 'try?' is unused
+314 |                 }
+315 |             }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Organize.swift:87:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+85 |         guard let db else { return }
+86 |         let sid = activeLibraryID
+87 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+   |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+88 |         reloadAlbums()
+89 |     }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:186:27: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 184 | 
+ 185 |     func thumbnail(for key: String, side: Double) async -> NSImage? {
+ 186 |         await mediaSource.thumbnail(for: key, side: side)
+     |                           `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 187 |     }
+ 188 | 
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:556:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 554 |             (try db.assets(sourceID: sid), try db.stats(sourceID: sid), try db.removalQueue(sourceID: sid), try db.activity())
+ 555 |         }
+ 556 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 557 |         let scores: [Int64: (score: Double?, override: Bool?)]? = try? await Offload.run { () throws -> [Int64: (score: Double?, override: Bool?)] in
+ 558 |             try db.sensitiveScores(sourceID: sid)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:561:45: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 559 |         }
+ 560 |         if let scores { sensitiveScores = scores; recomputeSensitive() }
+ 561 |         if let raw = try? await Offload.run { try db.categoryMembers(sourceID: sid) } {
+     |                                             `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 562 |             var m: [PhotoCategory: Set<Int64>] = [:]
+ 563 |             for (k, v) in raw { if let c = PhotoCategory(rawValue: k) { m[c] = v } }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:833:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 831 |         guard let db else { return }
+ 832 |         let sid = activeLibraryID
+ 833 |         if let q = try? await Offload.run { try db.removalQueue(sourceID: sid) } { removalQueue = q }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 834 |         applyQueueFilter()
+ 835 |     }
+[275/293] Compiling PhotoForgeApp AppModel+Review.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AnimateViews.swift:215:141: warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 62 |     @State private var active: Stroke?
+ 63 |     static let previewSide = 540
+ 64 |     static let outputSide = 1080
+    |                `- note: static property declared here
+ 65 |     static let fps = 30
+ 66 | 
+    :
+213 |         for r in rows.prefix(12) {
+214 |             guard let data = try? await model.mediaSource.fullImageData(for: r.localIdentifier) else { continue }
+215 |             let cg: CGImage? = await Offload.run { EditRenderer.image(from: data).flatMap { renderer.cgImage($0, maxDimension: CGFloat(Self.outputSide)) } }
+    |                                                                                                                                             `- warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+216 |             if let cg { out.append(cg) }
+217 |         }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Features.swift:313:21: warning: result of 'try?' is unused
+311 |                         folders[key] = f; parent = f
+312 |                     }
+313 |                     try? db.createAlbum(title: m.path.last ?? "Album", parentID: parent, isFolder: false, sourceID: sid, assetIDs: members)
+    |                     `- warning: result of 'try?' is unused
+314 |                 }
+315 |             }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Organize.swift:87:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+85 |         guard let db else { return }
+86 |         let sid = activeLibraryID
+87 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+   |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+88 |         reloadAlbums()
+89 |     }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:186:27: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 184 | 
+ 185 |     func thumbnail(for key: String, side: Double) async -> NSImage? {
+ 186 |         await mediaSource.thumbnail(for: key, side: side)
+     |                           `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 187 |     }
+ 188 | 
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:556:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 554 |             (try db.assets(sourceID: sid), try db.stats(sourceID: sid), try db.removalQueue(sourceID: sid), try db.activity())
+ 555 |         }
+ 556 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 557 |         let scores: [Int64: (score: Double?, override: Bool?)]? = try? await Offload.run { () throws -> [Int64: (score: Double?, override: Bool?)] in
+ 558 |             try db.sensitiveScores(sourceID: sid)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:561:45: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 559 |         }
+ 560 |         if let scores { sensitiveScores = scores; recomputeSensitive() }
+ 561 |         if let raw = try? await Offload.run { try db.categoryMembers(sourceID: sid) } {
+     |                                             `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 562 |             var m: [PhotoCategory: Set<Int64>] = [:]
+ 563 |             for (k, v) in raw { if let c = PhotoCategory(rawValue: k) { m[c] = v } }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:833:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 831 |         guard let db else { return }
+ 832 |         let sid = activeLibraryID
+ 833 |         if let q = try? await Offload.run { try db.removalQueue(sourceID: sid) } { removalQueue = q }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 834 |         applyQueueFilter()
+ 835 |     }
+[276/293] Compiling PhotoForgeApp AppModel.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AnimateViews.swift:215:141: warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 62 |     @State private var active: Stroke?
+ 63 |     static let previewSide = 540
+ 64 |     static let outputSide = 1080
+    |                `- note: static property declared here
+ 65 |     static let fps = 30
+ 66 | 
+    :
+213 |         for r in rows.prefix(12) {
+214 |             guard let data = try? await model.mediaSource.fullImageData(for: r.localIdentifier) else { continue }
+215 |             let cg: CGImage? = await Offload.run { EditRenderer.image(from: data).flatMap { renderer.cgImage($0, maxDimension: CGFloat(Self.outputSide)) } }
+    |                                                                                                                                             `- warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+216 |             if let cg { out.append(cg) }
+217 |         }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Features.swift:313:21: warning: result of 'try?' is unused
+311 |                         folders[key] = f; parent = f
+312 |                     }
+313 |                     try? db.createAlbum(title: m.path.last ?? "Album", parentID: parent, isFolder: false, sourceID: sid, assetIDs: members)
+    |                     `- warning: result of 'try?' is unused
+314 |                 }
+315 |             }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Organize.swift:87:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+85 |         guard let db else { return }
+86 |         let sid = activeLibraryID
+87 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+   |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+88 |         reloadAlbums()
+89 |     }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:186:27: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 184 | 
+ 185 |     func thumbnail(for key: String, side: Double) async -> NSImage? {
+ 186 |         await mediaSource.thumbnail(for: key, side: side)
+     |                           `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 187 |     }
+ 188 | 
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:556:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 554 |             (try db.assets(sourceID: sid), try db.stats(sourceID: sid), try db.removalQueue(sourceID: sid), try db.activity())
+ 555 |         }
+ 556 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 557 |         let scores: [Int64: (score: Double?, override: Bool?)]? = try? await Offload.run { () throws -> [Int64: (score: Double?, override: Bool?)] in
+ 558 |             try db.sensitiveScores(sourceID: sid)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:561:45: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 559 |         }
+ 560 |         if let scores { sensitiveScores = scores; recomputeSensitive() }
+ 561 |         if let raw = try? await Offload.run { try db.categoryMembers(sourceID: sid) } {
+     |                                             `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 562 |             var m: [PhotoCategory: Set<Int64>] = [:]
+ 563 |             for (k, v) in raw { if let c = PhotoCategory(rawValue: k) { m[c] = v } }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:833:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 831 |         guard let db else { return }
+ 832 |         let sid = activeLibraryID
+ 833 |         if let q = try? await Offload.run { try db.removalQueue(sourceID: sid) } { removalQueue = q }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 834 |         applyQueueFilter()
+ 835 |     }
+[277/293] Compiling PhotoForgeApp BatchEdit.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AnimateViews.swift:215:141: warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 62 |     @State private var active: Stroke?
+ 63 |     static let previewSide = 540
+ 64 |     static let outputSide = 1080
+    |                `- note: static property declared here
+ 65 |     static let fps = 30
+ 66 | 
+    :
+213 |         for r in rows.prefix(12) {
+214 |             guard let data = try? await model.mediaSource.fullImageData(for: r.localIdentifier) else { continue }
+215 |             let cg: CGImage? = await Offload.run { EditRenderer.image(from: data).flatMap { renderer.cgImage($0, maxDimension: CGFloat(Self.outputSide)) } }
+    |                                                                                                                                             `- warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+216 |             if let cg { out.append(cg) }
+217 |         }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Features.swift:313:21: warning: result of 'try?' is unused
+311 |                         folders[key] = f; parent = f
+312 |                     }
+313 |                     try? db.createAlbum(title: m.path.last ?? "Album", parentID: parent, isFolder: false, sourceID: sid, assetIDs: members)
+    |                     `- warning: result of 'try?' is unused
+314 |                 }
+315 |             }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Organize.swift:87:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+85 |         guard let db else { return }
+86 |         let sid = activeLibraryID
+87 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+   |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+88 |         reloadAlbums()
+89 |     }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:186:27: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 184 | 
+ 185 |     func thumbnail(for key: String, side: Double) async -> NSImage? {
+ 186 |         await mediaSource.thumbnail(for: key, side: side)
+     |                           `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 187 |     }
+ 188 | 
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:556:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 554 |             (try db.assets(sourceID: sid), try db.stats(sourceID: sid), try db.removalQueue(sourceID: sid), try db.activity())
+ 555 |         }
+ 556 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 557 |         let scores: [Int64: (score: Double?, override: Bool?)]? = try? await Offload.run { () throws -> [Int64: (score: Double?, override: Bool?)] in
+ 558 |             try db.sensitiveScores(sourceID: sid)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:561:45: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 559 |         }
+ 560 |         if let scores { sensitiveScores = scores; recomputeSensitive() }
+ 561 |         if let raw = try? await Offload.run { try db.categoryMembers(sourceID: sid) } {
+     |                                             `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 562 |             var m: [PhotoCategory: Set<Int64>] = [:]
+ 563 |             for (k, v) in raw { if let c = PhotoCategory(rawValue: k) { m[c] = v } }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:833:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 831 |         guard let db else { return }
+ 832 |         let sid = activeLibraryID
+ 833 |         if let q = try? await Offload.run { try db.removalQueue(sourceID: sid) } { removalQueue = q }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 834 |         applyQueueFilter()
+ 835 |     }
+[278/293] Compiling PhotoForgeApp CreateViews.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AnimateViews.swift:215:141: warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 62 |     @State private var active: Stroke?
+ 63 |     static let previewSide = 540
+ 64 |     static let outputSide = 1080
+    |                `- note: static property declared here
+ 65 |     static let fps = 30
+ 66 | 
+    :
+213 |         for r in rows.prefix(12) {
+214 |             guard let data = try? await model.mediaSource.fullImageData(for: r.localIdentifier) else { continue }
+215 |             let cg: CGImage? = await Offload.run { EditRenderer.image(from: data).flatMap { renderer.cgImage($0, maxDimension: CGFloat(Self.outputSide)) } }
+    |                                                                                                                                             `- warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+216 |             if let cg { out.append(cg) }
+217 |         }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Features.swift:313:21: warning: result of 'try?' is unused
+311 |                         folders[key] = f; parent = f
+312 |                     }
+313 |                     try? db.createAlbum(title: m.path.last ?? "Album", parentID: parent, isFolder: false, sourceID: sid, assetIDs: members)
+    |                     `- warning: result of 'try?' is unused
+314 |                 }
+315 |             }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Organize.swift:87:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+85 |         guard let db else { return }
+86 |         let sid = activeLibraryID
+87 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+   |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+88 |         reloadAlbums()
+89 |     }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:186:27: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 184 | 
+ 185 |     func thumbnail(for key: String, side: Double) async -> NSImage? {
+ 186 |         await mediaSource.thumbnail(for: key, side: side)
+     |                           `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 187 |     }
+ 188 | 
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:556:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 554 |             (try db.assets(sourceID: sid), try db.stats(sourceID: sid), try db.removalQueue(sourceID: sid), try db.activity())
+ 555 |         }
+ 556 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 557 |         let scores: [Int64: (score: Double?, override: Bool?)]? = try? await Offload.run { () throws -> [Int64: (score: Double?, override: Bool?)] in
+ 558 |             try db.sensitiveScores(sourceID: sid)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:561:45: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 559 |         }
+ 560 |         if let scores { sensitiveScores = scores; recomputeSensitive() }
+ 561 |         if let raw = try? await Offload.run { try db.categoryMembers(sourceID: sid) } {
+     |                                             `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 562 |             var m: [PhotoCategory: Set<Int64>] = [:]
+ 563 |             for (k, v) in raw { if let c = PhotoCategory(rawValue: k) { m[c] = v } }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:833:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 831 |         guard let db else { return }
+ 832 |         let sid = activeLibraryID
+ 833 |         if let q = try? await Offload.run { try db.removalQueue(sourceID: sid) } { removalQueue = q }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 834 |         applyQueueFilter()
+ 835 |     }
+[279/293] Compiling PhotoForgeApp DuplicatesViews.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AnimateViews.swift:215:141: warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 62 |     @State private var active: Stroke?
+ 63 |     static let previewSide = 540
+ 64 |     static let outputSide = 1080
+    |                `- note: static property declared here
+ 65 |     static let fps = 30
+ 66 | 
+    :
+213 |         for r in rows.prefix(12) {
+214 |             guard let data = try? await model.mediaSource.fullImageData(for: r.localIdentifier) else { continue }
+215 |             let cg: CGImage? = await Offload.run { EditRenderer.image(from: data).flatMap { renderer.cgImage($0, maxDimension: CGFloat(Self.outputSide)) } }
+    |                                                                                                                                             `- warning: main actor-isolated static property 'outputSide' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+216 |             if let cg { out.append(cg) }
+217 |         }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Features.swift:313:21: warning: result of 'try?' is unused
+311 |                         folders[key] = f; parent = f
+312 |                     }
+313 |                     try? db.createAlbum(title: m.path.last ?? "Album", parentID: parent, isFolder: false, sourceID: sid, assetIDs: members)
+    |                     `- warning: result of 'try?' is unused
+314 |                 }
+315 |             }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel+Organize.swift:87:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+85 |         guard let db else { return }
+86 |         let sid = activeLibraryID
+87 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+   |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+88 |         reloadAlbums()
+89 |     }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:186:27: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 184 | 
+ 185 |     func thumbnail(for key: String, side: Double) async -> NSImage? {
+ 186 |         await mediaSource.thumbnail(for: key, side: side)
+     |                           `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+ 187 |     }
+ 188 | 
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:556:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 554 |             (try db.assets(sourceID: sid), try db.stats(sourceID: sid), try db.removalQueue(sourceID: sid), try db.activity())
+ 555 |         }
+ 556 |         if let t = try? await Offload.run { try db.userTags(sourceID: sid) } { userTags = t }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 557 |         let scores: [Int64: (score: Double?, override: Bool?)]? = try? await Offload.run { () throws -> [Int64: (score: Double?, override: Bool?)] in
+ 558 |             try db.sensitiveScores(sourceID: sid)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:561:45: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 559 |         }
+ 560 |         if let scores { sensitiveScores = scores; recomputeSensitive() }
+ 561 |         if let raw = try? await Offload.run { try db.categoryMembers(sourceID: sid) } {
+     |                                             `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 562 |             var m: [PhotoCategory: Set<Int64>] = [:]
+ 563 |             for (k, v) in raw { if let c = PhotoCategory(rawValue: k) { m[c] = v } }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:833:43: warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 831 |         guard let db else { return }
+ 832 |         let sid = activeLibraryID
+ 833 |         if let q = try? await Offload.run { try db.removalQueue(sourceID: sid) } { removalQueue = q }
+     |                                           `- warning: trailing closure in this context is confusable with the body of the statement; pass as a parenthesized argument to silence this warning
+ 834 |         applyQueueFilter()
+ 835 |     }
+[280/293] Compiling PhotoForgeApp EditorView.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:56: warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                        `- warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:73: warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                                         `- warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LocalAPIServer.swift:269:61: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+267 |                     if let e = need(.thumbnails) { return e }
+268 |                     let size = min(2048, max(64, Double(req.query["size"] ?? "") ?? 512))
+269 |                     guard let img = await model.mediaSource.thumbnail(for: asset.localIdentifier, side: size),
+    |                                                             `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+270 |                           let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil),
+271 |                           let jpeg = Self.jpeg(cg) else { return .error(404, "No thumbnail available") }
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/PeopleViews.swift:283:37: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+281 |         if let p = face.cropPath {
+282 |             let url = model.faceCropDir.appendingPathComponent(p)
+283 |             let img = await Offload.run { () -> NSImage? in
+    |                                     `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+284 |                 guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+285 |                       let cg = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+[281/293] Compiling PhotoForgeApp FaceCalibrationRun.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:56: warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                        `- warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:73: warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                                         `- warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LocalAPIServer.swift:269:61: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+267 |                     if let e = need(.thumbnails) { return e }
+268 |                     let size = min(2048, max(64, Double(req.query["size"] ?? "") ?? 512))
+269 |                     guard let img = await model.mediaSource.thumbnail(for: asset.localIdentifier, side: size),
+    |                                                             `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+270 |                           let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil),
+271 |                           let jpeg = Self.jpeg(cg) else { return .error(404, "No thumbnail available") }
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/PeopleViews.swift:283:37: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+281 |         if let p = face.cropPath {
+282 |             let url = model.faceCropDir.appendingPathComponent(p)
+283 |             let img = await Offload.run { () -> NSImage? in
+    |                                     `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+284 |                 guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+285 |                       let cg = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+[282/293] Compiling PhotoForgeApp FaceModels.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:56: warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                        `- warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:73: warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                                         `- warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LocalAPIServer.swift:269:61: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+267 |                     if let e = need(.thumbnails) { return e }
+268 |                     let size = min(2048, max(64, Double(req.query["size"] ?? "") ?? 512))
+269 |                     guard let img = await model.mediaSource.thumbnail(for: asset.localIdentifier, side: size),
+    |                                                             `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+270 |                           let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil),
+271 |                           let jpeg = Self.jpeg(cg) else { return .error(404, "No thumbnail available") }
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/PeopleViews.swift:283:37: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+281 |         if let p = face.cropPath {
+282 |             let url = model.faceCropDir.appendingPathComponent(p)
+283 |             let img = await Offload.run { () -> NSImage? in
+    |                                     `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+284 |                 guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+285 |                       let cg = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+[283/293] Compiling PhotoForgeApp FaceTaggingView.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:56: warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                        `- warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:73: warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                                         `- warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LocalAPIServer.swift:269:61: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+267 |                     if let e = need(.thumbnails) { return e }
+268 |                     let size = min(2048, max(64, Double(req.query["size"] ?? "") ?? 512))
+269 |                     guard let img = await model.mediaSource.thumbnail(for: asset.localIdentifier, side: size),
+    |                                                             `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+270 |                           let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil),
+271 |                           let jpeg = Self.jpeg(cg) else { return .error(404, "No thumbnail available") }
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/PeopleViews.swift:283:37: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+281 |         if let p = face.cropPath {
+282 |             let url = model.faceCropDir.appendingPathComponent(p)
+283 |             let img = await Offload.run { () -> NSImage? in
+    |                                     `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+284 |                 guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+285 |                       let cg = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+[284/293] Compiling PhotoForgeApp GridInteraction.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:56: warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                        `- warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:73: warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                                         `- warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LocalAPIServer.swift:269:61: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+267 |                     if let e = need(.thumbnails) { return e }
+268 |                     let size = min(2048, max(64, Double(req.query["size"] ?? "") ?? 512))
+269 |                     guard let img = await model.mediaSource.thumbnail(for: asset.localIdentifier, side: size),
+    |                                                             `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+270 |                           let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil),
+271 |                           let jpeg = Self.jpeg(cg) else { return .error(404, "No thumbnail available") }
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/PeopleViews.swift:283:37: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+281 |         if let p = face.cropPath {
+282 |             let url = model.faceCropDir.appendingPathComponent(p)
+283 |             let img = await Offload.run { () -> NSImage? in
+    |                                     `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+284 |                 guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+285 |                       let cg = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+[285/293] Compiling PhotoForgeApp LibraryViews.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:56: warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                        `- warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:73: warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                                         `- warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LocalAPIServer.swift:269:61: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+267 |                     if let e = need(.thumbnails) { return e }
+268 |                     let size = min(2048, max(64, Double(req.query["size"] ?? "") ?? 512))
+269 |                     guard let img = await model.mediaSource.thumbnail(for: asset.localIdentifier, side: size),
+    |                                                             `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+270 |                           let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil),
+271 |                           let jpeg = Self.jpeg(cg) else { return .error(404, "No thumbnail available") }
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/PeopleViews.swift:283:37: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+281 |         if let p = face.cropPath {
+282 |             let url = model.faceCropDir.appendingPathComponent(p)
+283 |             let img = await Offload.run { () -> NSImage? in
+    |                                     `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+284 |                 guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+285 |                       let cg = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+[286/293] Compiling PhotoForgeApp LocalAPIServer.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:56: warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                        `- warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:73: warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                                         `- warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LocalAPIServer.swift:269:61: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+267 |                     if let e = need(.thumbnails) { return e }
+268 |                     let size = min(2048, max(64, Double(req.query["size"] ?? "") ?? 512))
+269 |                     guard let img = await model.mediaSource.thumbnail(for: asset.localIdentifier, side: size),
+    |                                                             `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+270 |                           let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil),
+271 |                           let jpeg = Self.jpeg(cg) else { return .error(404, "No thumbnail available") }
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/PeopleViews.swift:283:37: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+281 |         if let p = face.cropPath {
+282 |             let url = model.faceCropDir.appendingPathComponent(p)
+283 |             let img = await Offload.run { () -> NSImage? in
+    |                                     `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+284 |                 guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+285 |                       let cg = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+[287/293] Compiling PhotoForgeApp MachineProfile.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:56: warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                        `- warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:73: warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                                         `- warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LocalAPIServer.swift:269:61: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+267 |                     if let e = need(.thumbnails) { return e }
+268 |                     let size = min(2048, max(64, Double(req.query["size"] ?? "") ?? 512))
+269 |                     guard let img = await model.mediaSource.thumbnail(for: asset.localIdentifier, side: size),
+    |                                                             `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+270 |                           let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil),
+271 |                           let jpeg = Self.jpeg(cg) else { return .error(404, "No thumbnail available") }
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/PeopleViews.swift:283:37: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+281 |         if let p = face.cropPath {
+282 |             let url = model.faceCropDir.appendingPathComponent(p)
+283 |             let img = await Offload.run { () -> NSImage? in
+    |                                     `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+284 |                 guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+285 |                       let cg = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+[288/293] Compiling PhotoForgeApp ModelStore.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:56: warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                        `- warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:73: warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                                         `- warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LocalAPIServer.swift:269:61: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+267 |                     if let e = need(.thumbnails) { return e }
+268 |                     let size = min(2048, max(64, Double(req.query["size"] ?? "") ?? 512))
+269 |                     guard let img = await model.mediaSource.thumbnail(for: asset.localIdentifier, side: size),
+    |                                                             `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+270 |                           let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil),
+271 |                           let jpeg = Self.jpeg(cg) else { return .error(404, "No thumbnail available") }
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/PeopleViews.swift:283:37: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+281 |         if let p = face.cropPath {
+282 |             let url = model.faceCropDir.appendingPathComponent(p)
+283 |             let img = await Offload.run { () -> NSImage? in
+    |                                     `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+284 |                 guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+285 |                       let cg = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+[289/293] Compiling PhotoForgeApp OrganizeViews.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:56: warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                        `- warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:73: warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                                         `- warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LocalAPIServer.swift:269:61: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+267 |                     if let e = need(.thumbnails) { return e }
+268 |                     let size = min(2048, max(64, Double(req.query["size"] ?? "") ?? 512))
+269 |                     guard let img = await model.mediaSource.thumbnail(for: asset.localIdentifier, side: size),
+    |                                                             `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+270 |                           let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil),
+271 |                           let jpeg = Self.jpeg(cg) else { return .error(404, "No thumbnail available") }
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/PeopleViews.swift:283:37: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+281 |         if let p = face.cropPath {
+282 |             let url = model.faceCropDir.appendingPathComponent(p)
+283 |             let img = await Offload.run { () -> NSImage? in
+    |                                     `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+284 |                 guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+285 |                       let cg = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+[290/293] Compiling PhotoForgeApp PeopleViews.swift
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:56: warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                        `- warning: reference to captured var 'memberIDs' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LibraryViews.swift:123:73: warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+121 |         let f = filter, so = sort, gr = grouping, hits = searchHits, version = data.version &+ 1
+122 |         let result = await Offload.run {
+123 |             Self.compute(assets, filter: f, memberIDs: memberIDs, keys: keys, hits: hits, sort: so, grouping: gr, version: version)
+    |                                                                         `- warning: reference to captured var 'keys' in concurrently-executing code; this is an error in the Swift 6 language mode
+124 |         }
+125 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/LocalAPIServer.swift:269:61: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+267 |                     if let e = need(.thumbnails) { return e }
+268 |                     let size = min(2048, max(64, Double(req.query["size"] ?? "") ?? 512))
+269 |                     guard let img = await model.mediaSource.thumbnail(for: asset.localIdentifier, side: size),
+    |                                                             `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to instance method 'thumbnail(for:side:)'; this is an error in the Swift 6 language mode
+270 |                           let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil),
+271 |                           let jpeg = Self.jpeg(cg) else { return .error(404, "No thumbnail available") }
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/ModelStore.swift:38:36: warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 36 |     let directory: URL
+ 37 | 
+ 38 |     init(directory: URL = AppModel.supportDir.appendingPathComponent("Models", isDirectory: true)) {
+    |                                    `- warning: main actor-isolated static property 'supportDir' can not be referenced from a nonisolated context; this is an error in the Swift 6 language mode
+ 39 |         self.directory = directory
+ 40 |         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/AppModel.swift:249:16: note: static property declared here
+ 247 |     let apiServer = LocalAPIServer()
+ 248 | 
+ 249 |     static let supportDir: URL = {
+     |                `- note: static property declared here
+ 250 |         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+ 251 |         return base.appendingPathComponent("PhotoForge", isDirectory: true)
+
+/Users/runner/work/talvinder-photoforge/talvinder-photoforge/Sources/PhotoForgeApp/PeopleViews.swift:283:37: warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+281 |         if let p = face.cropPath {
+282 |             let url = model.faceCropDir.appendingPathComponent(p)
+283 |             let img = await Offload.run { () -> NSImage? in
+    |                                     `- warning: non-sendable result type 'NSImage?' cannot be sent from nonisolated context in call to static method 'run'; this is an error in the Swift 6 language mode
+284 |                 guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+285 |                       let cg = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+
+Swift.Optional:1:21: note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+1 | @frozen public enum Optional<Wrapped> : ~Copyable where Wrapped : ~Copyable {
+  |                     `- note: generic enum 'Optional' does not conform to the 'Sendable' protocol
+2 |     case none
+3 |     case some(Wrapped)
+[290/293] Write Objects.LinkFileList
+[291/293] Linking PhotoForgeApp
+[292/293] Applying PhotoForgeApp
+Build complete! (119.17s)
