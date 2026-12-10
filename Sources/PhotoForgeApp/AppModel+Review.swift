@@ -17,7 +17,8 @@ extension AppModel {
 
     func recomputeSensitive() {
         var ids = Set<Int64>()
-        for (id, v) in sensitiveScores {
+        // Review switched off: nothing is held back, so every photo can be edited, enhanced and used for posters.
+        for (id, v) in sensitiveScores where sensitiveEnabled {
             if let o = v.override { if o { ids.insert(id) } }
             else if let s = v.score, s >= sensitiveLevel { ids.insert(id) }
         }

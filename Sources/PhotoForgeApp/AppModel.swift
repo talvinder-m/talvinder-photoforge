@@ -196,7 +196,8 @@ final class AppModel {
     var faceStrictness = 0.5 { didSet { save("faceStrictness", faceStrictness) } }
     var classifyEnabled = true { didSet { save("classifyEnabled", classifyEnabled) } }
     /// Private review: find photos with nudity or a lot of bare skin.
-    var sensitiveEnabled = true { didSet { save("sensitiveEnabled", sensitiveEnabled) } }
+    /// Off unless you turn it on in Settings. While it is off nothing is flagged, so every photo can be edited, enhanced and made into posters.
+    var sensitiveEnabled = false { didSet { save("sensitiveEnabled", sensitiveEnabled); recomputeSensitive() } }
     /// Score at or above which a photo goes into the review.
     var sensitiveLevel = 0.6 { didSet { save("sensitiveLevel", sensitiveLevel); recomputeSensitive() } }
     /// The review's name in the sidebar (a word of your choosing).
@@ -1097,7 +1098,12 @@ final class AppModel {
         duplicateStrictness = dbl("duplicateStrictness", 0.5)
         faceStrictness = dbl("faceStrictness", 0.5)
         classifyEnabled = bool("classifyEnabled", true)
-        sensitiveEnabled = bool("sensitiveEnabled", true)
+        // The private review is now off by default. People who had it on from the old default are switched off once; they can turn it on again in Settings.
+        if db.setting("sensitiveReviewOffByDefault") == nil {
+            db.setSetting("sensitiveEnabled", "false")
+            db.setSetting("sensitiveReviewOffByDefault", "true")
+        }
+        sensitiveEnabled = bool("sensitiveEnabled", false)
         sensitiveLevel = dbl("sensitiveLevel", 0.6)
     }
 
